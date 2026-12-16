@@ -1,11 +1,11 @@
 # Contributing Integration Recipes
 
-Porto ships JSON recipes, loads local recipe files, and can consume signed remote recipe bundles with an explicit trusted public key. **Official recipes** live in this repository under `recipes/official/`. **Community recipes** will live in a separate curated `getporto/recipes` repository with its own validation CI and signed release workflow; that repository has not been created yet. No default production URL or public key is configured.
+Porto ships JSON recipes, loads local recipe files, and can consume signed remote recipe bundles with an explicit trusted public key. **Official recipes** live in this repository under `recipes/official/`. **Community recipes** live in the separate curated [getporto/recipes](https://github.com/getporto/recipes) repository with its own validation CI and signed release workflow. No default production URL or public key is embedded in the CLI yet.
 
 ## Where to contribute
 
 - **Official recipes and engine changes:** open a pull request in this repository.
-- **Community recipes:** once the separate recipes repository is created, submit a pull request there. Do not add community recipes to this repository. Authors do not need their own repository in the initial workflow.
+- **Community recipes:** submit a pull request to [getporto/recipes](https://github.com/getporto/recipes). Do not add community recipes to this repository. Authors do not need their own repository in the initial workflow.
 - **GitHub issue:** Suggest an integration, report a compatibility gap, or request a new engine step. Include the canonical package ID, framework/runtime versions, and upstream setup instructions.
 - **Website:** A later static form can generate `recipe.json` in the browser and guide the author to the appropriate repository. It needs no backend, and a submission does not publish a recipe.
 
@@ -21,7 +21,7 @@ recipes/
   index.json
 ```
 
-The future community repository will keep curated JSON files with its own index and publication workflow. Bundled recipes are validated by the engine. Markdown beside a recipe is optional documentation; Rust stays in the engine and adapters. Fixture projects can live under `tests/fixtures/recipes/` and use the same recipe ID. `official` means maintained by Porto, not endorsed by the package vendor. `community` means contributed and maintained by an external author and reviewed before inclusion. Promotion changes maintenance ownership, not the stable recipe ID.
+The community repository keeps curated JSON files with its own index and publication workflow. Bundled recipes are validated by the engine. Markdown beside a recipe is optional documentation; Rust stays in the engine and adapters. Fixture projects can live under `tests/fixtures/recipes/` and use the same recipe ID. `official` means maintained by Porto, not endorsed by the package vendor. `community` means contributed and maintained by an external author and reviewed before inclusion. Promotion changes maintenance ownership, not the stable recipe ID.
 
 ## Submission and review
 

@@ -42,7 +42,7 @@ The implemented Integration Plan records the root, declared framework evidence, 
 
 ## Recipe catalog ownership
 
-Official recipes live in this repository under `recipes/official/` so schema and engine changes can be tested together. Community recipes will live in a separate curated repository with its own validation CI and signed release workflow; that repository will be created only with explicit approval and is not part of this workspace. The CLI consumes bundled official recipes, local files, or verified signed remote bundles without requiring a backend.
+Official recipes live in this repository under `recipes/official/` so schema and engine changes can be tested together. Community recipes live in the separate curated [getporto/recipes](https://github.com/getporto/recipes) repository with its own validation CI and signed release workflow. The CLI consumes bundled official recipes, local files, or verified signed remote bundles without requiring a backend.
 
 ## Distribution
 

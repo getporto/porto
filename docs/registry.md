@@ -22,7 +22,7 @@ flowchart TD
     R[Approved release workflow] --> A[Signed release assets]
 ```
 
-`recipes/index.json` is committed alongside official recipe JSON files in this repository. A separate curated community recipes repository is planned to have its own catalog, validation CI, and signed release assets. The index is schema version 1 and contains entries sorted by recipe ID. Paths are relative to the recipe catalog root; the SHA-256 digest covers the exact recipe file bytes. Duplicate recipe IDs, invalid schema, unsafe relative paths, and malformed digests are rejected. Multiple recipes may target the same package for different frameworks; each has its own ID and compatibility context.
+`recipes/index.json` is committed alongside official recipe JSON files in this repository. Community recipes live in [getporto/recipes](https://github.com/getporto/recipes) with their own catalog, validation CI, and signed release assets. The index is schema version 1 and contains entries sorted by recipe ID. Paths are relative to the recipe catalog root; the SHA-256 digest covers the exact recipe file bytes. Duplicate recipe IDs, invalid schema, unsafe relative paths, and malformed digests are rejected. Multiple recipes may target the same package for different frameworks; each has its own ID and compatibility context.
 
 Search works offline by recipe ID, package, alias, or framework:
 
@@ -77,7 +77,16 @@ The manual `Publish Recipes` workflow is the approved publication path. A mainta
 - `porto-recipes-registry.json.sig` — detached Ed25519 signature over the exact bundle bytes
 - `SHA256SUMS` — checksums for those two assets
 
-The workflow never runs on push and does not create releases, tags, or deploy infrastructure. Creating the release tag, configuring the trusted public key, and triggering publication remain explicit maintainer actions. No default official URL or public key is embedded yet, so remote use requires the explicit flags above.
+The workflow never runs on push and does not create releases, tags, or deploy infrastructure. Creating the release tag and triggering publication remain explicit maintainer actions. No default official URL or public key is embedded yet, so remote use requires the explicit flags above.
+
+### Release signing keys
+
+Two separate Ed25519 keys are configured as `RECIPES_SIGNING_KEY` repository secrets, with the corresponding `recipes-publish` environments requiring reviewer approval:
+
+- Official recipes (`getporto/porto`): public key `666cddbd0adf7f0f4231205ec5983286e4800b7355b8613a9a98165ab37726b5`
+- Community recipes (`getporto/recipes`): public key `c9f79a2677b5ca0a2c759898c192cc5c14c9ffd6077948f3828421acc21d3454`
+
+The private keys are held outside the repositories as mode-600 seed files and GitHub secrets; maintainers must back them up securely because GitHub secrets cannot be read back. Losing a key prevents signing new bundles with the same identity and requires distributing a new trusted public key.
 
 ## Pinning, provenance, and cache
 
