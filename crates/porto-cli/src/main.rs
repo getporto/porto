@@ -4,6 +4,7 @@ use std::path::PathBuf;
 mod add;
 mod install;
 mod integrate;
+mod list;
 mod recipe;
 mod remove;
 mod search;
@@ -29,6 +30,8 @@ enum Action {
     Install(install::Args),
     /// Remove a dependency through the project's native package manager
     Remove(remove::Args),
+    /// List direct dependencies declared in project manifests
+    List(list::Args),
     /// Plan and apply a framework-aware package integration
     Integrate(integrate::Args),
     /// Validate or index local Integration Recipes
@@ -54,6 +57,7 @@ fn main() -> std::process::ExitCode {
         Action::Add(args) => return add::run(&root, args),
         Action::Install(args) => return install::run(&root, args),
         Action::Remove(args) => return remove::run(&root, args),
+        Action::List(args) => return list::run(&root, args),
         Action::Integrate(args) => return integrate::run(&root, args),
         Action::Detect | Action::Doctor => {}
         Action::Recipe(_) | Action::Search(_) => {

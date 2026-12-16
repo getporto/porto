@@ -10,7 +10,7 @@ Doctor also probes `composer`, `cargo`, `go`, `node`, `npm`, `pnpm`, `yarn`, and
 
 ## Layer A — Universal package management
 
-Operations delegate to the native manager or its authoritative registry. `add`, `remove`, and `install` are implemented alongside `detect` and `doctor`; the other operations below are planned.
+Operations delegate to the native manager or its authoritative registry; `list` is read-only manifest inspection. `add`, `remove`, `install`, and `list` are implemented alongside `detect` and `doctor`; the other operations below are planned.
 
 | Invocation | Contract |
 |---|---|
@@ -18,7 +18,7 @@ Operations delegate to the native manager or its authoritative registry. `add`, 
 | `porto remove tailwindcss` | Implemented: remove a direct dependency where native semantics support it |
 | `porto install` | Implemented: restore dependencies; `--locked` where supported |
 | `porto update` | Follow native constraints and expose the update scope |
-| `porto list` | Report declared direct dependencies and their ecosystems |
+| `porto list` | Implemented: report declared direct dependencies grouped by ecosystem |
 | `porto search tailwindcss` | Query authoritative metadata and return canonical IDs |
 | `porto outdated` / `porto audit` | Report supported native results; unsupported never means clean |
 
@@ -67,6 +67,17 @@ Capability gaps remain explicit: for example, `go mod tidy` is not a generic rem
 | Go Modules | unsupported explicitly: no generic remove command; removal and tidy depend on imports |
 
 `porto remove` rejects version or tag selectors because removal targets the dependency name; use `porto add PACKAGE@VERSION` to change a requested version. `--dry-run` prints the planned command without executing it. Native nonzero exit codes propagate, and capability gaps are reported explicitly instead of running `go mod tidy` as a pretended generic removal.
+
+### Listing dependencies
+
+`porto list` reads manifests in the selected directory only and reports declared direct dependencies grouped by ecosystem and section. It never launches a native manager, contacts a registry, or modifies files. Use `--php`, `--js`, `--rust`, or `--go` to filter the report; conflicting flags fail.
+
+- **PHP (`composer.json`):** `require` and `require-dev`. Composer platform requirements such as `php`, `ext-*`, `lib-*`, and `composer-*` are omitted.
+- **Rust (`Cargo.toml`):** `dependencies`, `dev-dependencies`, `build-dependencies`, and target-specific equivalents. String versions, `{ version = "..." }`, `path`, and `git` forms are shown; optional fields are not interpreted.
+- **JavaScript (`package.json`):** `dependencies`, `devDependencies`, `peerDependencies`, and `optionalDependencies`.
+- **Go (`go.mod`):** direct `require` entries from single-line and block forms; entries marked `// indirect` are omitted. `replace`/`exclude` and transitive module graph resolution are not performed.
+
+Malformed manifests fail with an explicit parse error. An empty directory exits successfully with `No supported manifests found.`; a manifest with no direct dependencies reports that fact. This command reports declared constraints, not resolved/installed versions from lockfiles.
 
 ## Layer B — Intelligent package integration
 

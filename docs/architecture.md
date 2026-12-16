@@ -5,10 +5,10 @@
 | Crate | Implemented today | Proposed responsibility |
 |---|---|---|
 | `porto-core` | `Project` model and typed preview-only Integration Plan | Shared target and evidence types, capabilities, operation results, and errors |
-| `porto-adapters` | Directory-local detection, native version probes, typed native `add`, `remove`, and `install` delegation with locked-mode capabilities | Project Intelligence, Framework Detectors, Package Manager Adapters, and framework-specific transformations |
+| `porto-adapters` | Directory-local detection, native version probes, typed native `add`, `remove`, and `install` delegation, and manifest-only `list` inspection | Project Intelligence, Framework Detectors, Package Manager Adapters, and framework-specific transformations |
 | `porto-recipes` | Bundled JSON recipes, local recipe loading/validation, static catalog index and signed bundle generation, read-only planning, and approved application | Broader recipe selection and cross-platform execution hardening |
 | `porto-registry` | Ed25519 key/signature tooling, signed remote bundle loading, and verified local cache | Future package metadata Registry Providers and additional remote recipe distribution schemes |
-| `porto-cli` | Clap commands, shared `add`/`remove`/`install` target selection, and Integration Plan rendering | Argument parsing, rendering, approval prompts, and exit status; reusable libraries own rules |
+| `porto-cli` | Clap commands, shared `add`/`remove`/`install` target selection, manifest list filters, and Integration Plan rendering | Argument parsing, rendering, approval prompts, and exit status; reusable libraries own rules |
 
 Keep the five crates. Put execution beside the Recipe Engine initially, with a small injectable native process boundary; separate planning and execution APIs without creating a crate per concern. Dependency direction is CLI to recipes/adapters/registry, recipes to adapters/core, registry to recipes for bundle validation, and adapters to core. Network transport lives in `porto-registry`; the Recipe Engine consumes validated recipe content without making network requests. Library APIs must be usable by a future Tauri app.
 

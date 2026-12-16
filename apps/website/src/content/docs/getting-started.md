@@ -18,6 +18,8 @@ cargo run --locked -p porto-cli -- add stripe --php --dry-run --path /path/to/pr
 
 In a PHP and JavaScript project, `porto add stripe` prompts for an ecosystem in a terminal. `--php` and `--js` select it explicitly. The selected native manager resolves and installs the package when you run without `--dry-run`.
 
+Inspect declared direct dependencies without running native tools with `porto list`; add `--php`, `--js`, `--rust`, or `--go` to filter the report.
+
 Restore dependencies with `porto install`; add `--locked` for the selected manager's frozen mode where supported. Remove a direct dependency with `porto remove PACKAGE` using the same selector rules as `add`; Go Modules removal is reported as unsupported explicitly. Use `--dry-run` to print the native command without running it.
 
 Use `porto add tailwind@3.3.2 --js` to request that version of `tailwindcss`, or `porto add tailwind@latest --js` to request npm's `latest` tag. An omitted version uses the native manager's default.

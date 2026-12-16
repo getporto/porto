@@ -1,6 +1,6 @@
 # Integration-first roadmap
 
-The CLI detects native managers, probes tool versions, delegates `add`, `remove`, and `install` (including explicit locked-mode and Go-removal capability mapping), previews and applies JSON Tailwind/Astro and Filament/Laravel PHP recipes, validates local recipes, generates a static catalog and signed bundle, searches bundled/local indexes and signed remote bundles, caches verified remote bundles, and supports explicit offline verification. Disposable projects validated the Astro build and the Laravel admin panel. A default official registry URL/public key, fixture-based recipe CI, additional native commands (`list`, `update`, `outdated`, `audit`), and cross-platform execution hardening remain open.
+The CLI detects native managers, probes tool versions, delegates `add`, `remove`, and `install` (including explicit locked-mode and Go-removal capability mapping), lists declared direct dependencies with `list`, previews and applies JSON Tailwind/Astro and Filament/Laravel PHP recipes, validates local recipes, generates a static catalog and signed bundle, searches bundled/local indexes and signed remote bundles, caches verified remote bundles, and supports explicit offline verification. Disposable projects validated the Astro build and the Laravel admin panel. A default official registry URL/public key, fixture-based recipe CI, additional native commands (`update`, `outdated`, `audit`), and cross-platform execution hardening remain open.
 
 | Milestone | Scope | Acceptance criteria |
 |---|---|---|
