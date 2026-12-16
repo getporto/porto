@@ -1,0 +1,42 @@
+# Porto
+
+**All packages. One port.**
+
+Porto is a framework-aware package integration tool in development. Its goal is to install, configure, and connect dependencies to existing projects across languages and frameworks with a single command.
+
+Native package managers resolve and install packages. Porto's JSON Integration Recipes describe the work that follows: configuration, framework registration, initialization, and Verification. Native manifests and lockfiles remain the source of truth.
+
+## What works today
+
+The local CLI provides `detect`, `doctor`, `add`, `integrate`, and `recipe validate` for Tailwind CSS 4 on supported Astro projects and Filament 5 on supported Laravel PHP applications. Bundled recipes are JSON files under `recipes/official/`; `integrate --recipe <file>` loads a local JSON recipe, and `recipe validate` checks syntax and an optional fixture plan without executing commands. Detection inspects one directory for PHP/Composer, Rust/Cargo, Go modules, and JavaScript (npm, pnpm, Yarn, and Bun). Doctor also runs version probes on `PATH`. `add` selects a target and delegates to the native manager. Native tools resolve packages, run installation, and own manifest and lockfile changes.
+
+From the repository root, using stable Rust (edition 2024; declared minimum 1.85):
+
+```sh
+cargo run --locked -p porto-cli -- detect --path /path/to/project
+cargo run --locked -p porto-cli -- doctor
+cargo run --locked -p porto-cli -- add stripe --php --dry-run --path /path/to/project
+cargo run --locked -p porto-cli -- integrate tailwindcss --dry-run --path /path/to/astro-project
+cargo run --locked -p porto-cli -- integrate filament/filament --dry-run --path /path/to/laravel-project
+cargo run --locked -p porto-cli -- recipe validate recipes/official/tailwindcss-astro/recipe.json --fixture /path/to/astro-project
+cargo run --locked -p porto-cli -- recipe index --recipes-dir recipes --output recipes/index.json
+cargo run --locked -p porto-cli -- search tailwind
+cargo run --locked -p porto-cli -- integrate tailwindcss --recipe /path/to/recipe.json --dry-run --path /path/to/astro-project
+cargo install --locked --path crates/porto-cli
+```
+
+For a mixed PHP and JavaScript project, `porto add stripe` prompts for the ecosystem in a terminal. Use `--php` or `--js` to skip that prompt; use `--manager` if the JavaScript target has more than one detected manager. `--dry-run` prints the native command and working directory without starting the tool.
+
+`porto add tailwind@3.3.2 --js` uses Porto's `tailwind` alias for `tailwindcss` and requests that version from the native manager. Use `tailwind@latest` for the registry's `latest` tag, or omit the version to use the manager's default. `add` installs the package; the Tailwind integration recipe configures Tailwind **4**.
+
+An [integration plan](docs/specification.md#layer-b--intelligent-package-integration) shows native commands, edits, and planned Verification. Pass `--dry-run` for a read-only preview. The [Filament recipe](docs/specification.md#implemented-filament-integration) asks separately before installing the panel, running pending migrations, or creating a user. Scripts can use `--yes` with explicit action flags and pipe a password through stdin. Recipes are independent JSON files: official recipes live under `recipes/official/` in this repository, while community recipes are planned for a separate curated repository. Contributors can validate local recipes with `recipe validate` and test them with `integrate --recipe`. `recipes/index.json` is the committed static catalog with recipe paths and SHA-256 digests; `porto search` queries the bundled index offline, and `--index` accepts a local index file. `porto search --remote <url> --public-key <hex>` and `integrate --remote ... --public-key ...` download a signed static registry bundle, verify its Ed25519 signature and every embedded recipe digest, and cache only verified content; add `--offline` to use the verified cache without network access. No default production URL or key is embedded yet. Recipe headers may include printable ASCII art and a limited terminal color. See the [Laravel reservations](docs/laravel-integrations.md) for future integrations.
+
+## Design and development
+
+- [Vision and non-goals](docs/vision.md)
+- [Architecture](docs/architecture.md) and [CLI specification](docs/specification.md)
+- [Integration Recipes](docs/recipes.md), [Recipe Registry](docs/registry.md), and [security model](docs/security-model.md)
+- [Competitive analysis](docs/competitive-analysis.md) and [roadmap](docs/roadmap.md)
+- [Contributing](CONTRIBUTING.md) and [website development](apps/website/README.md)
+
+Porto is MIT-licensed. The CLI uses Rust and Clap in a Cargo workspace. The crate is `porto-cli` and the executable is `porto`. Public distribution is planned through GitHub Releases and crates.io. The Astro + Starlight website targets `getporto.dev` on Cloudflare Pages. A future desktop application would use Tauri.

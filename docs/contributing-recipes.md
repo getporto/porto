@@ -1,0 +1,34 @@
+# Contributing Integration Recipes
+
+Porto ships JSON recipes, loads local recipe files, and can consume signed remote recipe bundles with an explicit trusted public key. **Official recipes** live in this repository under `recipes/official/`. **Community recipes** will live in a separate curated `getporto/recipes` repository with its own validation CI and signed release workflow; that repository has not been created yet. No default production URL or public key is configured.
+
+## Where to contribute
+
+- **Official recipes and engine changes:** open a pull request in this repository.
+- **Community recipes:** once the separate recipes repository is created, submit a pull request there. Do not add community recipes to this repository. Authors do not need their own repository in the initial workflow.
+- **GitHub issue:** Suggest an integration, report a compatibility gap, or request a new engine step. Include the canonical package ID, framework/runtime versions, and upstream setup instructions.
+- **Website:** A later static form can generate `recipe.json` in the browser and guide the author to the appropriate repository. It needs no backend, and a submission does not publish a recipe.
+
+## Repository layout
+
+Official recipes in this repository:
+
+```text
+recipes/
+  official/
+    tailwindcss-astro/recipe.json
+    filament-laravel-php/recipe.json
+  index.json
+```
+
+The future community repository will keep curated JSON files with its own index and publication workflow. Bundled recipes are validated by the engine. Markdown beside a recipe is optional documentation; Rust stays in the engine and adapters. Fixture projects can live under `tests/fixtures/recipes/` and use the same recipe ID. `official` means maintained by Porto, not endorsed by the package vendor. `community` means contributed and maintained by an external author and reviewed before inclusion. Promotion changes maintenance ownership, not the stable recipe ID.
+
+## Submission and review
+
+1. **Describe the integration.** Link upstream installation instructions, canonical package IDs and registry, a tested framework/runtime/manager combination, and an existing-project example. Identify why the recipe helps compared with the upstream installer.
+2. **Author declarative JSON.** Follow the [version 1 schema](recipes.md). Use a unique ID, immutable revision, exact compatibility bounds, supported dependencies, and ordered steps. Do not add scripts, credentials, URLs, shell commands, or unsupported operations through fields. Optional `presentation` text allows printable ASCII titles and limited art with safe color names.
+3. **Validate locally.** Run `porto recipe validate <recipe.json>` and then `porto recipe validate <recipe.json> --fixture <disposable-project>`. This checks schema, duplicate keys, capabilities, compatibility, and the read-only plan without changing files or starting tools. In this repository the `Recipes` workflow validates every tracked `recipes/**/recipe.json` file and checks that `recipes/index.json` matches a fresh generation. Refresh it with `porto recipe index --recipes-dir recipes --output recipes/index.json` before committing an official recipe change. `porto search` queries the bundled index offline; local indexes can be supplied with `--index`. Use `porto --path <disposable-project> integrate <package> --recipe <recipe.json>` only against disposable fixtures to test approved behavior. Native installs can run lifecycle code; never use real project data or credentials. Test incompatible versions, pre-existing configuration, failure handling, and repeat behavior.
+4. **Review.** Require domain review of framework correctness and native semantics, plus review of dependencies, compatibility bounds, permissions, and any engine change. Presentation must not include terminal control sequences or misleading claims. Review changes to recipes even when the schema is unchanged. Use the repository issue forms for proposals or recipe problems and the pull request template for validation evidence.
+5. **Release.** After CI and maintainer approval, merge the PR. Publication is a separate manual `Publish Recipes` workflow on an approved existing release tag using the `recipes-publish` environment and the `RECIPES_SIGNING_KEY` secret; it generates and signs `porto-recipes-registry.json`, and attaches the bundle, `.sig`, and `SHA256SUMS` without overwriting. Merging is not publication. Never replace a published revision in place.
+
+Authors do not need Rust knowledge for recipes using existing steps. New operations or transformations require a separate reviewed library contribution and tests.

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "tailwindcss/astro",
+  "version": "0.2.0",
+  "package": "tailwindcss",
+  "framework": "astro",
+  "compatibility": { "min": "5.2.0", "before": "8.0.0" },
+  "dependencies": {
+    "tailwindcss": "^4",
+    "@tailwindcss/vite": "^4"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_tailwind_vite",
+    "astro_tailwind_stylesheet",
+    "astro_tailwind_entry"
+  ]
+}

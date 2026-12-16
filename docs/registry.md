@@ -1,0 +1,89 @@
+# Registry Providers and Recipe Registry
+
+Porto supports a committed static recipe index and signed remote recipe bundles over HTTP(S). It does not query package metadata registries, and there is no default production URL or trusted signing key configured in the binary yet.
+
+## Native metadata
+
+A **Registry Provider** obtains metadata from Packagist, crates.io, npm Registry, Go module infrastructure, or another native source. Registry and ecosystem qualify a canonical package ID. Porto does not mirror registries, host artifacts, replace native source settings, or resolve dependency graphs. It must not bypass configured private sources or send their identifiers or credentials to public services by default.
+
+[Ferry](https://github.com/PrevailExcel/ferry) is a possible optional Registry Provider for Laravel-related PHP, Go, and Rust mappings. Validate the API contract, licensing, provenance, and freshness before adoption. Treat declared parity and inferred lineage as evidence for review, not authority to substitute packages.
+
+## Local and bundled catalog
+
+```mermaid
+flowchart TD
+    P[Porto CLI] --> N[Native package registries]
+    P --> L[Local Integration Recipes]
+    P --> B[Bundled static index]
+    P --> I[Local index file]
+    P --> U[Signed remote recipe bundle]
+    U --> V[Verify Ed25519 signature and recipe digests]
+    V --> C[Verified local cache]
+    R[Approved release workflow] --> A[Signed release assets]
+```
+
+`recipes/index.json` is committed alongside official recipe JSON files in this repository. A separate curated community recipes repository is planned to have its own catalog, validation CI, and signed release assets. The index is schema version 1 and contains entries sorted by recipe ID. Paths are relative to the recipe catalog root; the SHA-256 digest covers the exact recipe file bytes. Duplicate recipe IDs, invalid schema, unsafe relative paths, and malformed digests are rejected. Multiple recipes may target the same package for different frameworks; each has its own ID and compatibility context.
+
+Search works offline by recipe ID, package, alias, or framework:
+
+```sh
+porto search tailwind
+porto search filament
+porto search --index path/to/index.json laravel
+```
+
+`--index` reads a local metadata index file (a directory containing `index.json` is accepted). It reads metadata only and does not install or execute recipes.
+
+## Signed remote bundle
+
+Generate the index and the full signed-catalog payload:
+
+```sh
+porto recipe index --recipes-dir recipes --output recipes/index.json
+porto recipe bundle --recipes-dir recipes --output porto-recipes-registry.json
+```
+
+The bundle is schema version 1 JSON containing `id`, `version`, `package`, `aliases`, `framework`, `path`, `sha256`, and the raw `content` of each validated recipe. The bundle is limited to 4 MiB and 1024 entries on download. Every embedded recipe must pass the same schema checks as a local recipe, and its metadata and SHA-256 must match the embedded bytes.
+
+`porto recipe bundle` only builds an unsigned payload. Maintainers sign its exact bytes into a detached hex signature using an Ed25519 key:
+
+```sh
+porto recipe keygen --output /path/to/signing-key
+# Keep the private key file secret. Store its public key hex in your trusted channel.
+porto recipe sign --input porto-recipes-registry.json --output porto-recipes-registry.json.sig --key-file /path/to/signing-key
+```
+
+The private key file contains a random 32-byte seed encoded as hex. The `keygen` command prints the corresponding public key as 64 hex characters. Do not commit the private key or pass it as a command-line argument for signing; use a protected file or a CI secret file.
+
+Use a signed remote bundle explicitly until a default production source is approved:
+
+```sh
+porto search tailwind --remote https://example.test/releases/download/v1/porto-recipes-registry.json --public-key <64-hex-public-key>
+porto --path /path/to/project integrate tailwindcss --remote https://example.test/releases/download/v1/porto-recipes-registry.json --public-key <64-hex-public-key> --dry-run
+porto search tailwind --remote <same-url> --public-key <same-key> --offline
+```
+
+The CLI downloads the bundle and `<url>.sig` over HTTP(S), verifies the Ed25519 signature over the exact downloaded bytes, validates the bundle schema, and verifies every embedded recipe's metadata and SHA-256 before using or caching it. A bad signature, wrong key, malformed bundle, mismatched digest, or altered recipe is rejected. A failed online download never falls back automatically to a cache. `--offline` reads only the previously verified cache for that URL and still verifies it against the supplied public key.
+
+The cache defaults to `<user cache dir>/porto/recipes`, or `$PORTO_CACHE_DIR/porto/recipes` when set. It stores only bundles that passed verification. Network timeouts are bounded, redirects follow the HTTP client's normal policy, only `http://` and `https://` URLs are accepted, and downloaded responses have strict size limits. A signature proves who published the signed bytes; it does not prove that a recipe is safe or correct, so recipe review and explicit integration approval remain required.
+
+## Distribution and publication
+
+The `Recipes` GitHub Actions workflow validates official recipe files in this repository and checks that `recipes/index.json` is current on relevant pull requests and pushes. Community recipes will use equivalent validation and publication workflows in their separate repository. Recipe CI can later add fixture-based plan validation and isolated native tests.
+
+The manual `Publish Recipes` workflow is the approved publication path. A maintainer selects an existing release tag after review and runs it in the `recipes-publish` environment; configure that environment with required reviewers and set the `RECIPES_SIGNING_KEY` secret to the hex private key seed. The workflow checks out the tag, regenerates and verifies the index, validates recipes, builds the unsigned registry bundle, signs it using a temporary protected key file, generates `SHA256SUMS`, and attaches these assets to the existing release without overwriting them:
+
+- `porto-recipes-registry.json` — validated recipes with metadata and embedded content
+- `porto-recipes-registry.json.sig` — detached Ed25519 signature over the exact bundle bytes
+- `SHA256SUMS` — checksums for those two assets
+
+The workflow never runs on push and does not create releases, tags, or deploy infrastructure. Creating the release tag, configuring the trusted public key, and triggering publication remain explicit maintainer actions. No default official URL or public key is embedded yet, so remote use requires the explicit flags above.
+
+## Pinning, provenance, and cache
+
+1. Configure a source identity and trust root independently of downloaded content. Bind each recipe to source, immutable revision, digest, and the authenticated index release. A mutable branch URL is not a pin; operators should point `--remote` at immutable release assets and distribute the expected public key through a trusted channel.
+2. Verify the detached signature over the exact bundle bytes before parsing, using the trusted public key supplied by the user or build configuration. Then verify the bundle's recipe metadata and SHA-256 digests. A checksum delivered with an untrusted bundle proves neither origin nor freshness.
+3. Use the user-local cache partitioned by URL and verify cached bytes against the trusted key again on offline use. Online refreshes use bounded timeouts and never silently fall back to another source. Offline use reports missing or invalid cache entries explicitly.
+4. Report source, revision, digest, verification status, and compatibility in previews and outcomes. Trust in a publisher does not waive operation approval. Local files and future third-party sources follow the same schema and execution constraints.
+
+See the [security model](security-model.md) for enforcement requirements.

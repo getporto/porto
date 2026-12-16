@@ -1,0 +1,75 @@
+name: Recipe problem
+description: Report a problem with a bundled or local Porto Integration Recipe.
+title: "[Recipe]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not paste API keys, database passwords, private repository URLs, or sensitive project files. Use a disposable fixture or redact details.
+  - type: input
+    id: recipe
+    attributes:
+      label: Recipe ID and version
+      description: For example tailwindcss/astro@0.2.0 or filament/laravel-php@0.1.0.
+      placeholder: recipe/id@version
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Recipe source
+      options:
+        - Bundled in the repository
+        - Local file passed with --recipe
+    validations:
+      required: true
+  - type: input
+    id: framework
+    attributes:
+      label: Framework and runtime versions
+      description: Include package manager and relevant lockfile versions.
+      placeholder: Astro 7.5.2, Node 22.23.5, pnpm 12.29.0
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How did you run it?
+      options:
+        - recipe validate
+        - integrate --dry-run
+        - integrate apply with interactive approval
+        - integrate apply with scripted flags
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Relevant plan or error output
+      description: Include the recipe validation output, plan summary, or failing step message after removing secrets.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: project
+    attributes:
+      label: Project context
+      description: Describe a disposable or minimal project layout that reproduces the issue, including any customization that conflicts with the recipe.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should the plan, verification, or error explain instead?
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I reproduced this on a disposable fixture and removed credentials and private details.
+          required: true
+        - label: I did not use destructive Git recovery or overwrite native lockfiles manually.
+          required: true

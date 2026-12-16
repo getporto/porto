@@ -1,0 +1,51 @@
+name: Bug report
+description: Report a CLI, detection, adapter, validation, or documentation bug.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for bugs outside a specific Integration Recipe. Remove secrets, private package identifiers, and sensitive project content.
+  - type: input
+    id: version
+    attributes:
+      label: Porto version and command
+      description: Output of `porto --version` and the command that failed.
+      placeholder: porto 0.1.0; porto add ...
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and tool versions
+      description: Operating system, architecture, shell, and relevant native manager versions.
+      placeholder: Linux x64; bash; composer 2.x
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal reproduction
+      description: Include fixture files or commands using disposable projects only.
+      placeholder: Steps and fixture layout.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Actual and expected behavior
+      description: Include sanitized output and exit status.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional context
+      description: Optional logs or related links without secrets.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I reproduced this on a disposable fixture and removed credentials and private details.
+          required: true

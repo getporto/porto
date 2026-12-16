@@ -1,0 +1,89 @@
+use clap::{Parser, Subcommand};
+use std::path::PathBuf;
+
+mod add;
+mod integrate;
+mod recipe;
+mod search;
+
+#[derive(Parser)]
+#[command(name = "porto", version, about = "All packages. One port.")]
+struct Cli {
+    #[arg(long, global = true, default_value = ".")]
+    path: PathBuf,
+    #[command(subcommand)]
+    command: Action,
+}
+#[derive(Subcommand)]
+enum Action {
+    /// Detect ecosystems in the selected directory
+    Detect,
+    /// Diagnose project detection and native tools
+    Doctor,
+    /// Add a dependency through the project's native package manager
+    Add(add::Args),
+    /// Plan and apply a framework-aware package integration
+    Integrate(integrate::Args),
+    /// Validate or index local Integration Recipes
+    Recipe(recipe::Args),
+    /// Search the static recipe catalog
+    Search(search::Args),
+}
+fn main() -> std::process::ExitCode {
+    let cli = Cli::parse();
+    match cli.command {
+        Action::Recipe(args) => return recipe::run(args),
+        Action::Search(args) => return search::run(args),
+        _ => {}
+    }
+    let root = match cli.path.canonicalize() {
+        Ok(p) if p.is_dir() => p,
+        _ => {
+            eprintln!("Invalid project directory: {}", cli.path.display());
+            return std::process::ExitCode::FAILURE;
+        }
+    };
+    match cli.command {
+        Action::Add(args) => return add::run(&root, args),
+        Action::Integrate(args) => return integrate::run(&root, args),
+        Action::Detect | Action::Doctor => {}
+        Action::Recipe(_) | Action::Search(_) => {
+            unreachable!("recipe commands do not take a project directory")
+        }
+    }
+    let projects = porto_adapters::detect(&root);
+    println!("Project: {}", root.display());
+    if projects.is_empty() {
+        println!("No supported manifests found.");
+    }
+    for project in &projects {
+        println!(
+            "{}: {}",
+            project.ecosystem,
+            if project.managers.is_empty() {
+                "undetermined".into()
+            } else {
+                project.managers.join(", ")
+            }
+        );
+        if let Some(warning) = &project.warning {
+            println!("  Warning: {warning}");
+        }
+    }
+    if matches!(cli.command, Action::Doctor) {
+        println!("\nNative tools (version probes):");
+        for tool in [
+            "composer", "cargo", "go", "node", "npm", "pnpm", "yarn", "bun",
+        ] {
+            println!(
+                "  {tool}: {}",
+                if porto_adapters::available(tool) {
+                    "available"
+                } else {
+                    "unavailable or probe failed"
+                }
+            );
+        }
+    }
+    std::process::ExitCode::SUCCESS
+}

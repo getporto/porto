@@ -1,0 +1,49 @@
+# Architecture
+
+## Current workspace
+
+| Crate | Implemented today | Proposed responsibility |
+|---|---|---|
+| `porto-core` | `Project` model and typed preview-only Integration Plan | Shared target and evidence types, capabilities, operation results, and errors |
+| `porto-adapters` | Directory-local detection, native version probes, and typed native `add` delegation | Project Intelligence, Framework Detectors, Package Manager Adapters, and framework-specific transformations |
+| `porto-recipes` | Bundled JSON recipes, local recipe loading/validation, static catalog index and signed bundle generation, read-only planning, and approved application | Broader recipe selection and cross-platform execution hardening |
+| `porto-registry` | Ed25519 key/signature tooling, signed remote bundle loading, and verified local cache | Future package metadata Registry Providers and additional remote recipe distribution schemes |
+| `porto-cli` | Clap commands, `add` target selection, and Integration Plan rendering | Argument parsing, rendering, approval prompts, and exit status; reusable libraries own rules |
+
+Keep the five crates. Put execution beside the Recipe Engine initially, with a small injectable native process boundary; separate planning and execution APIs without creating a crate per concern. Dependency direction is CLI to recipes/adapters/registry, recipes to adapters/core, registry to recipes for bundle validation, and adapters to core. Network transport lives in `porto-registry`; the Recipe Engine consumes validated recipe content without making network requests. Library APIs must be usable by a future Tauri app.
+
+## Proposed components
+
+- **Project Intelligence:** Discover the selected project, languages, native managers, runtime availability, workspace membership, and project capabilities. A **Framework Detector** reports evidence and confidence, including declared versus locked framework versions, without loading project configuration as code. Start with one explicit root; discover ancestors and monorepo members only after boundary and ambiguity rules are tested. Report conflicting evidence; never infer a writable target from directory order.
+- **Package Manager Adapter:** Map supported operations to native executables and argument vectors. Expose capabilities per manager, version, and operation, including locked installs and lifecycle controls where supported. Targets are Composer, Cargo, Go Modules, npm, pnpm, Yarn, and Bun; detection is broader than initial integration support. Python, Ruby, Dart, Java, and .NET are possible later.
+- **Registry Provider:** Read canonical package metadata from existing sources such as Packagist, crates.io, npm Registry, and Go module infrastructure. Ferry is an optional mapping source after contract validation. [Native metadata and recipe distribution](registry.md) have separate identities and trust policies.
+- **Recipe Engine:** Discover candidates from bundled, local, or verified remote recipe snapshots; validate schema, compatibility, parameters, and preconditions; resolve a unique recipe; build an ordered Integration Plan; detect conflicts; report integration state from observed evidence. Search queries a bundled/local metadata index or a verified signed remote bundle.
+- **Execution Engine:** Apply approved structured operations in order using explicit roots, bounded writes, and native invocations. Handle failures, cancellation, Verification, and recovery reporting. Undo Porto-owned file changes only where safe; external effects may remain.
+- **CLI:** Present detected context, conflicts, plans, prompts, and results. An approval authorizes a particular plan, rather than a recipe name or an entire source.
+
+## Integration lifecycle
+
+```mermaid
+flowchart TD
+    A[Discover project] --> B[Detect languages and frameworks]
+    B --> C[Resolve canonical package and compatible recipe]
+    C --> D[Validate compatibility and trust]
+    D --> E[Generate Integration Plan]
+    E --> F[Preview changes and conflicts]
+    F --> G[Approve applicable operations]
+    G --> H[Recheck preconditions and execute]
+    H --> I[Run Verification]
+    I --> J[Report outcomes and recovery information]
+    F --> K[Dry-run ends without execution]
+    H --> J
+```
+
+The implemented Integration Plan records the root, declared framework evidence, recipe identity and revision, whether the recipe came from the bundled catalog or a local file, selected manager, typed operations, and planned Verification. Local recipe files are bounded data validated by the same schema and capability checks; they cannot inject commands or code. Preview shows known edits and identifies native effects that cannot be predicted. The CLI asks for approval; the recipe library rebuilds the plan before execution, revalidates after native installation, and reports completed file edits and passive Verification. Authenticated digests and serialized plan approvals belong to external recipe distribution. Planning does not execute project code.
+
+## Recipe catalog ownership
+
+Official recipes live in this repository under `recipes/official/` so schema and engine changes can be tested together. Community recipes will live in a separate curated repository with its own validation CI and signed release workflow; that repository will be created only with explicit approval and is not part of this workspace. The CLI consumes bundled official recipes, local files, or verified signed remote bundles without requiring a backend.
+
+## Distribution
+
+The existing GitHub Actions workflow defines Rust checks on Linux, macOS, and Windows; it does not produce release artifacts. GitHub Releases and crates.io are the approved public channels. Private path dependencies require a packaging decision before crates.io publication. The documentation site uses Astro + Starlight and targets Cloudflare Pages at `getporto.dev`. Neither the CLI nor the site needs an application backend.

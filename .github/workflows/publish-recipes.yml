@@ -1,0 +1,74 @@
+name: Publish Recipes
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing approved release tag to attach the static recipe assets to
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency: recipes-publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: recipes-publish
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
+      - run: rustup show
+      - run: cargo build --locked -p porto-cli
+      - name: Build and verify static recipe registry
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          test -n "$TAG"
+          git tag --points-at HEAD | grep -Fx -- "$TAG"
+          target/debug/porto recipe index --recipes-dir recipes --output /tmp/published-index.json
+          diff -u recipes/index.json /tmp/published-index.json
+          while IFS= read -r -d '' recipe; do
+            target/debug/porto recipe validate "$recipe"
+          done < <(git ls-files -z -- ':(glob)recipes/**/recipe.json')
+          rm -rf dist
+          mkdir -p dist
+          target/debug/porto recipe bundle --recipes-dir recipes --output dist/porto-recipes-registry.json
+      - name: Sign static recipe registry
+        shell: bash
+        env:
+          RECIPES_SIGNING_KEY: ${{ secrets.RECIPES_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RECIPES_SIGNING_KEY" ]; then
+            echo 'Configure the RECIPES_SIGNING_KEY secret with the 32-byte hex Ed25519 seed.' >&2
+            exit 1
+          fi
+          umask 077
+          key_file="$(mktemp)"
+          cleanup() { rm -f "$key_file"; }
+          trap cleanup EXIT
+          printf '%s\n' "$RECIPES_SIGNING_KEY" > "$key_file"
+          target/debug/porto recipe sign \
+            --input dist/porto-recipes-registry.json \
+            --output dist/porto-recipes-registry.json.sig \
+            --key-file "$key_file"
+          (cd dist && sha256sum porto-recipes-registry.json porto-recipes-registry.json.sig > SHA256SUMS)
+      - name: Attach assets to approved release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release upload "$TAG" \
+            dist/porto-recipes-registry.json \
+            dist/porto-recipes-registry.json.sig \
+            dist/SHA256SUMS

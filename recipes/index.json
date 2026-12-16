@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "recipes": [
+    {
+      "id": "filament/laravel-php",
+      "version": "0.1.0",
+      "package": "filament/filament",
+      "aliases": [
+        "filament"
+      ],
+      "framework": "laravel_php",
+      "path": "official/filament-laravel-php/recipe.json",
+      "sha256": "f36cbaeb1bb94c3c3d1928c6a8cfb68620fecdbcb7c051d2497eb30a9b9cbea5"
+    },
+    {
+      "id": "tailwindcss/astro",
+      "version": "0.2.0",
+      "package": "tailwindcss",
+      "aliases": [],
+      "framework": "astro",
+      "path": "official/tailwindcss-astro/recipe.json",
+      "sha256": "c9e8686038a34d4c4def15b93f2a1f8a660ef22238dd61ad28502e4fc5998032"
+    }
+  ]
+}

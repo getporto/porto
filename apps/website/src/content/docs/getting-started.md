@@ -1,0 +1,30 @@
+---
+title: Getting started
+---
+Porto is a development bootstrap and is not yet published. From the repository root, using stable Rust, run:
+
+```sh
+cargo run --locked -p porto-cli -- detect --path /path/to/project
+cargo run --locked -p porto-cli -- doctor
+```
+
+`detect` checks one directory for PHP, Rust, Go, and JavaScript project files. `doctor` also runs version probes for native tools on your `PATH`. Use a trusted environment; probes have no timeout.
+
+Preview a native package addition without running the manager:
+
+```sh
+cargo run --locked -p porto-cli -- add stripe --php --dry-run --path /path/to/project
+```
+
+In a PHP and JavaScript project, `porto add stripe` prompts for an ecosystem in a terminal. `--php` and `--js` select it explicitly. The selected native manager resolves and installs the package when you run without `--dry-run`.
+
+Use `porto add tailwind@3.3.2 --js` to request that version of `tailwindcss`, or `porto add tailwind@latest --js` to request npm's `latest` tag. An omitted version uses the native manager's default.
+
+Validate a recipe locally before sharing it, optionally against a disposable fixture:
+
+```sh
+cargo run --locked -p porto-cli -- recipe validate /path/to/recipe.json --fixture /path/to/fixture
+cargo run --locked -p porto-cli -- search tailwind
+```
+
+The [built-in Tailwind recipe for Astro](/integrations/) supports a read-only preview and interactive application; local JSON recipes can be selected with `integrate --recipe`. Remote search and integration can load a signed static catalog with `--remote <url> --public-key <hex>`; verified results are cached locally and `--offline` reuses them.

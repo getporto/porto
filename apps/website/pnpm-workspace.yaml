@@ -1,0 +1,10 @@
+allowBuilds:
+  # Sharp uses prebuilt optional dependencies; its install script is only a
+  # source-build fallback and can fail when a newer system libvips is present.
+  sharp: false
+minimumReleaseAgeExclude:
+  # This exact Astro release was less than 24 hours old during the upgrade.
+  - astro@7.5.2
+overrides:
+  # Starlight 0.43 uses Satteri 0.4; MDX 8.2 requires Satteri 0.5.
+  "@astrojs/starlight>@astrojs/mdx": 8.1.5

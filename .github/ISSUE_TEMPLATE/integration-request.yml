@@ -1,0 +1,63 @@
+name: Integration request
+description: Suggest a package or framework integration for Porto.
+title: "[Integration]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for proposing an integration. Share enough public context for maintainers to evaluate compatibility and whether a recipe can be built from supported steps. Remove secrets, private package names, and internal project details.
+  - type: input
+    id: package
+    attributes:
+      label: Canonical package ID
+      description: Registry package name and ecosystem, for example stripe/stripe-php (Composer) or tailwindcss (npm).
+      placeholder: vendor/package
+    validations:
+      required: true
+  - type: dropdown
+    id: ecosystem
+    attributes:
+      label: Ecosystem
+      options:
+        - PHP / Composer
+        - JavaScript / npm, pnpm, Yarn, Bun
+        - Rust / Cargo
+        - Go modules
+        - Other / multiple ecosystems
+    validations:
+      required: true
+  - type: input
+    id: framework
+    attributes:
+      label: Framework and versions
+      description: Framework, runtime, and package-manager versions you want to support.
+      placeholder: Laravel 13, PHP 8.4, Composer 2
+    validations:
+      required: true
+  - type: textarea
+    id: upstream
+    attributes:
+      label: Upstream installation documentation
+      description: Link the official install instructions and list the manual steps currently required.
+      placeholder: |
+        Documentation: https://...
+        Steps: install dependency, publish config, register provider, ...
+    validations:
+      required: true
+  - type: textarea
+    id: value
+    attributes:
+      label: Why an integration helps
+      description: Describe what remains manual after installing the package and how you would verify success.
+      placeholder: Current steps, desired dry-run plan, and verification checks.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I linked official documentation and did not include secrets or private package identifiers.
+          required: true
+        - label: I understand that Porto delegates dependency resolution and installation to native package managers.
+          required: true

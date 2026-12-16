@@ -1,0 +1,56 @@
+name: Recipes
+
+on:
+  pull_request:
+    paths:
+      - 'recipes/**'
+      - 'crates/porto-recipes/**'
+      - 'crates/porto-cli/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/recipes.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'recipes/**'
+      - 'crates/porto-recipes/**'
+      - 'crates/porto-cli/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - '.github/workflows/recipes.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup show
+      - run: cargo build --locked -p porto-cli
+      - name: Validate recipe JSON files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' recipes < <(git ls-files -z -- ':(glob)recipes/**/recipe.json')
+          if ((${#recipes[@]} == 0)); then
+            echo 'No recipe.json files found under recipes/' >&2
+            exit 1
+          fi
+          for recipe in "${recipes[@]}"; do
+            echo "::group::Validate $recipe"
+            target/debug/porto recipe validate "$recipe"
+            echo "::endgroup::"
+          done
+      - name: Check committed recipe index
+        shell: bash
+        run: |
+          set -euo pipefail
+          target/debug/porto recipe index --recipes-dir recipes --output /tmp/recipes-index.json
+          if ! diff -u recipes/index.json /tmp/recipes-index.json; then
+            echo 'recipes/index.json is stale. Run: cargo run --locked -p porto-cli -- recipe index --recipes-dir recipes --output recipes/index.json' >&2
+            exit 1
+          fi
