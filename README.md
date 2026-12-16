@@ -8,7 +8,7 @@ Native package managers resolve and install packages. Porto's JSON Integration R
 
 ## What works today
 
-The local CLI provides `detect`, `doctor`, `add`, `install`, `integrate`, and `recipe validate` for Tailwind CSS 4 on supported Astro projects and Filament 5 on supported Laravel PHP applications. Bundled recipes are JSON files under `recipes/official/`; `integrate --recipe <file>` loads a local JSON recipe, and `recipe validate` checks syntax and an optional fixture plan without executing commands. Detection inspects one directory for PHP/Composer, Rust/Cargo, Go modules, and JavaScript (npm, pnpm, Yarn, and Bun). Doctor also runs version probes on `PATH`. `add` selects a target and delegates to the native manager. Native tools resolve packages, run installation, and own manifest and lockfile changes.
+The local CLI provides `detect`, `doctor`, `add`, `remove`, `install`, `integrate`, and `recipe validate` for Tailwind CSS 4 on supported Astro projects and Filament 5 on supported Laravel PHP applications. Bundled recipes are JSON files under `recipes/official/`; `integrate --recipe <file>` loads a local JSON recipe, and `recipe validate` checks syntax and an optional fixture plan without executing commands. Detection inspects one directory for PHP/Composer, Rust/Cargo, Go modules, and JavaScript (npm, pnpm, Yarn, and Bun). Doctor also runs version probes on `PATH`. `add` selects a target and delegates to the native manager. Native tools resolve packages, run installation, and own manifest and lockfile changes.
 
 From the repository root, using stable Rust (edition 2024; declared minimum 1.85):
 
@@ -16,6 +16,7 @@ From the repository root, using stable Rust (edition 2024; declared minimum 1.85
 cargo run --locked -p porto-cli -- detect --path /path/to/project
 cargo run --locked -p porto-cli -- doctor
 cargo run --locked -p porto-cli -- add stripe --php --dry-run --path /path/to/project
+cargo run --locked -p porto-cli -- remove stripe --php --dry-run --path /path/to/project
 cargo run --locked -p porto-cli -- install --dry-run --path /path/to/project
 cargo run --locked -p porto-cli -- integrate tailwindcss --dry-run --path /path/to/astro-project
 cargo run --locked -p porto-cli -- integrate filament/filament --dry-run --path /path/to/laravel-project
@@ -29,6 +30,8 @@ cargo install --locked --path crates/porto-cli
 For a mixed PHP and JavaScript project, `porto add stripe` prompts for the ecosystem in a terminal. Use `--php` or `--js` to skip that prompt; use `--manager` if the JavaScript target has more than one detected manager. `--dry-run` prints the native command and working directory without starting the tool.
 
 `porto add tailwind@3.3.2 --js` uses Porto's `tailwind` alias for `tailwindcss` and requests that version from the native manager. Use `tailwind@latest` for the registry's `latest` tag, or omit the version to use the manager's default. `add` installs the package; the Tailwind integration recipe configures Tailwind **4**.
+
+`porto remove` removes a direct dependency through the selected native manager: Composer `remove`, npm `uninstall`, and pnpm/Yarn/Bun/Cargo `remove`. It accepts the same canonical names and aliases as `add`, rejects version selectors, and reports Go Modules removal as unsupported because removal depends on imports. `--dry-run` prints the command without executing it.
 
 `porto install` restores dependencies through the selected native manager. Use `--locked` for the manager's frozen/locked mode where supported: Composer requires an existing `composer.lock`, npm uses `npm ci`, pnpm and Bun use their frozen-lockfile flags, Yarn selects `--immutable` or `--frozen-lockfile` from project evidence, and Cargo uses `cargo fetch --locked`. Go Modules has no generic locked mode and reports that explicitly. `--dry-run` prints the command without executing it.
 

@@ -7,6 +7,7 @@ use std::{
 
 pub mod add;
 pub mod install;
+pub mod remove;
 
 const JS_MANAGER_ORDER: [&str; 4] = ["npm", "pnpm", "yarn", "bun"];
 pub const JS_LOCKFILES: [(&str, &str); 6] = [

@@ -10,12 +10,12 @@ Doctor also probes `composer`, `cargo`, `go`, `node`, `npm`, `pnpm`, `yarn`, and
 
 ## Layer A — Universal package management
 
-Operations delegate to the native manager or its authoritative registry. `add` and `install` are implemented alongside `detect` and `doctor`; the other operations below are planned.
+Operations delegate to the native manager or its authoritative registry. `add`, `remove`, and `install` are implemented alongside `detect` and `doctor`; the other operations below are planned.
 
 | Invocation | Contract |
 |---|---|
 | `porto add tailwindcss` | Implemented: add a direct dependency to one selected native target |
-| `porto remove tailwindcss` | Remove a direct dependency where the native semantics support it |
+| `porto remove tailwindcss` | Implemented: remove a direct dependency where native semantics support it |
 | `porto install` | Implemented: restore dependencies; `--locked` where supported |
 | `porto update` | Follow native constraints and expose the update scope |
 | `porto list` | Report declared direct dependencies and their ecosystems |
@@ -50,7 +50,23 @@ Capability gaps remain explicit: for example, `go mod tidy` is not a generic rem
 | Cargo | `cargo fetch` | `cargo fetch --locked` |
 | Go Modules | `go mod download` | unsupported explicitly; no generic locked flag is pretended |
 
-`--dry-run` prints the native command and directory without starting it; it still performs read-only locked-mode checks such as requiring `composer.lock`. Native nonzero exit codes are propagated when representable. Removing direct dependencies, updating dependencies, listing dependencies, and running portable audits remain planned and require independent capability mapping.
+`--dry-run` prints the native command and directory without starting it; it still performs read-only locked-mode checks such as requiring `composer.lock`. Native nonzero exit codes are propagated when representable. Updating dependencies, listing dependencies, and running portable audits remain planned and require independent capability mapping.
+
+### Removing dependencies
+
+`porto remove PACKAGE` uses the same ecosystem, manager, ambiguity, selector, and alias resolution rules as `porto add`. It delegates removal to the native manager with an explicit working directory and does not edit manifests or lockfiles itself:
+
+| Manager | Native command |
+|---|---|
+| Composer | `composer remove PACKAGE` |
+| npm | `npm uninstall PACKAGE` |
+| pnpm | `pnpm remove PACKAGE` |
+| Yarn | `yarn remove PACKAGE` |
+| Bun | `bun remove PACKAGE` |
+| Cargo | `cargo remove PACKAGE` |
+| Go Modules | unsupported explicitly: no generic remove command; removal and tidy depend on imports |
+
+`porto remove` rejects version or tag selectors because removal targets the dependency name; use `porto add PACKAGE@VERSION` to change a requested version. `--dry-run` prints the planned command without executing it. Native nonzero exit codes propagate, and capability gaps are reported explicitly instead of running `go mod tidy` as a pretended generic removal.
 
 ## Layer B — Intelligent package integration
 

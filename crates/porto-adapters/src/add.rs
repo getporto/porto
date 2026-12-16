@@ -180,59 +180,68 @@ pub struct AddPlan {
     package: String,
 }
 
+pub(crate) fn resolve_package(
+    manager: Manager,
+    spec: &str,
+) -> Result<(String, Option<String>), String> {
+    // A leading @ belongs to a scoped npm name, not to the version separator.
+    let (package, version) = spec
+        .rsplit_once('@')
+        .filter(|(name, _)| !name.is_empty())
+        .map_or((spec, None), |(name, version)| (name, Some(version)));
+    let ecosystem = manager.ecosystem();
+    let package = match (ecosystem, package) {
+        // https://packagist.org/packages/stripe/stripe-php
+        (Ecosystem::Php, "stripe") => "stripe/stripe-php",
+        // Porto's explicit alias for the Tailwind CSS npm package.
+        (Ecosystem::JavaScript, "tailwind") => "tailwindcss",
+        _ => package,
+    };
+    let valid = match ecosystem {
+        Ecosystem::Php => package.split_once('/').is_some_and(|(vendor, name)| {
+            is_name(vendor) && is_name(name) && !package.bytes().any(|b| b.is_ascii_uppercase())
+        }),
+        Ecosystem::JavaScript => {
+            if is_archive(package) {
+                // npm can interpret these as local tarballs instead of registry names.
+                false
+            } else if let Some(scoped) = package.strip_prefix('@') {
+                scoped
+                    .split_once('/')
+                    .is_some_and(|(scope, name)| is_name(scope) && is_name(name))
+            } else {
+                is_name(package)
+            }
+        }
+        Ecosystem::Rust => is_name(package) && !package.contains('.'),
+        Ecosystem::Go => {
+            package.split_once('/').is_some_and(|(host, path)| {
+                host.contains('.') && is_name(host) && path.split('/').all(is_name)
+            }) && !package.contains("...")
+        }
+    };
+    if !valid {
+        let expected = match ecosystem {
+            Ecosystem::Php => "a canonical Composer name (vendor/package) or a known alias",
+            Ecosystem::JavaScript => "a registry package name (name or @scope/name)",
+            Ecosystem::Rust => "a crate name",
+            Ecosystem::Go => "a Go import path (example.com/project)",
+        };
+        return Err(format!(
+            "Invalid package name for {}: {package:?}. Use {expected}.",
+            manager.executable(),
+        ));
+    }
+    Ok((package.into(), version.map(str::to_owned)))
+}
+
 impl AddPlan {
     pub fn new(root: &Path, manager: Manager, spec: &str) -> Result<Self, String> {
-        // A leading @ belongs to a scoped npm name, not to the version separator.
-        let (package, version) = spec
-            .rsplit_once('@')
-            .filter(|(name, _)| !name.is_empty())
-            .map_or((spec, None), |(name, version)| (name, Some(version)));
+        let (package, version) = resolve_package(manager, spec)?;
         let ecosystem = manager.ecosystem();
-        let package = match (ecosystem, package) {
-            // https://packagist.org/packages/stripe/stripe-php
-            (Ecosystem::Php, "stripe") => "stripe/stripe-php",
-            // Porto's explicit alias for the Tailwind CSS npm package.
-            (Ecosystem::JavaScript, "tailwind") => "tailwindcss",
-            _ => package,
-        };
-        let valid = match ecosystem {
-            Ecosystem::Php => package.split_once('/').is_some_and(|(vendor, name)| {
-                is_name(vendor) && is_name(name) && !package.bytes().any(|b| b.is_ascii_uppercase())
-            }),
-            Ecosystem::JavaScript => {
-                if is_archive(package) {
-                    // npm can interpret these as local tarballs instead of registry names.
-                    false
-                } else if let Some(scoped) = package.strip_prefix('@') {
-                    scoped
-                        .split_once('/')
-                        .is_some_and(|(scope, name)| is_name(scope) && is_name(name))
-                } else {
-                    is_name(package)
-                }
-            }
-            Ecosystem::Rust => is_name(package) && !package.contains('.'),
-            Ecosystem::Go => {
-                package.split_once('/').is_some_and(|(host, path)| {
-                    host.contains('.') && is_name(host) && path.split('/').all(is_name)
-                }) && !package.contains("...")
-            }
-        };
-        if !valid {
-            let expected = match ecosystem {
-                Ecosystem::Php => "a canonical Composer name (vendor/package) or a known alias",
-                Ecosystem::JavaScript => "a registry package name (name or @scope/name)",
-                Ecosystem::Rust => "a crate name",
-                Ecosystem::Go => "a Go import path (example.com/project)",
-            };
-            return Err(format!(
-                "Invalid package name for {}: {package:?}. Use {expected}.",
-                manager.executable(),
-            ));
-        }
         let package = match version {
-            None => package.into(),
-            Some(version) if is_version_selector(version) => {
+            None => package,
+            Some(version) if is_version_selector(&version) => {
                 let separator = if ecosystem == Ecosystem::Php {
                     ':'
                 } else {
