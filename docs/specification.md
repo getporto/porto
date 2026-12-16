@@ -10,14 +10,14 @@ Doctor also probes `composer`, `cargo`, `go`, `node`, `npm`, `pnpm`, `yarn`, and
 
 ## Layer A — Universal package management
 
-Operations delegate to the native manager or its authoritative registry; `list` is read-only manifest inspection. `add`, `remove`, `install`, and `list` are implemented alongside `detect` and `doctor`; the other operations below are planned.
+Operations delegate to the native manager or its authoritative registry; `list` is read-only manifest inspection. `add`, `remove`, `install`, `update`, and `list` are implemented alongside `detect` and `doctor`; the other operations below are planned.
 
 | Invocation | Contract |
 |---|---|
 | `porto add tailwindcss` | Implemented: add a direct dependency to one selected native target |
 | `porto remove tailwindcss` | Implemented: remove a direct dependency where native semantics support it |
 | `porto install` | Implemented: restore dependencies; `--locked` where supported |
-| `porto update` | Follow native constraints and expose the update scope |
+| `porto update` | Implemented: update within native constraints with `--dry-run` |
 | `porto list` | Implemented: report declared direct dependencies grouped by ecosystem |
 | `porto search tailwindcss` | Query authoritative metadata and return canonical IDs |
 | `porto outdated` / `porto audit` | Report supported native results; unsupported never means clean |
@@ -67,6 +67,26 @@ Capability gaps remain explicit: for example, `go mod tidy` is not a generic rem
 | Go Modules | unsupported explicitly: no generic remove command; removal and tidy depend on imports |
 
 `porto remove` rejects version or tag selectors because removal targets the dependency name; use `porto add PACKAGE@VERSION` to change a requested version. `--dry-run` prints the planned command without executing it. Native nonzero exit codes propagate, and capability gaps are reported explicitly instead of running `go mod tidy` as a pretended generic removal.
+
+### Updating dependencies
+
+`porto update` selects one target with the same rules as `add`, `remove`, and `install`, then delegates the update to the native manager without forcing a major upgrade:
+
+| Manager | Native command |
+|---|---|
+| Composer | `composer update` |
+| npm | `npm update` |
+| pnpm | `pnpm update` |
+| Yarn | `yarn upgrade` for Yarn 1 evidence, `yarn up` for Yarn 2+/Berry |
+| Bun | `bun update` |
+| Cargo | `cargo update` |
+| Go Modules | `go get -u ./...` |
+
+`--dry-run` prints the command without running it. Actual updates inherit native configuration, terminal I/O, and lifecycle behavior and may modify native manifests or lockfiles through the native tool. Porto does not resolve versions, does not add `--latest` or `--force`, and does not edit dependency metadata itself. Native nonzero exit codes propagate.
+
+### Updating Porto itself
+
+`porto self-update` checks the latest stable release of `getporto/porto` through the GitHub API, resolves the release tag to an immutable commit SHA, and compares it with the compiled version. `--check` reports whether an update exists; `--dry-run` prints the source-build command; actual execution requires an interactive confirmation or `--yes`. It runs `cargo install --git https://github.com/getporto/porto.git --rev <commit> --locked --force porto-cli`, so Cargo, a Rust toolchain, network access, and normal Cargo build-script execution are required. It does not download an unsigned release binary. If no stable release exists or the API cannot resolve a valid tag, the command fails without changing anything.
 
 ### Listing dependencies
 

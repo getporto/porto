@@ -280,12 +280,16 @@ fn fetch(url: &str, limit: u64, description: &str) -> Result<Vec<u8>, String> {
         .timeout_read(Duration::from_secs(20))
         .timeout_write(Duration::from_secs(20))
         .build();
-    let response = agent.get(url).call().map_err(|error| match error {
-        ureq::Error::Status(code, _) => {
-            format!("Cannot download {description} ({url}): HTTP {code}.")
-        }
-        other => format!("Cannot download {description} ({url}): {other}."),
-    })?;
+    let response = agent
+        .get(url)
+        .set("Accept", "application/vnd.github+json")
+        .call()
+        .map_err(|error| match error {
+            ureq::Error::Status(code, _) => {
+                format!("Cannot download {description} ({url}): HTTP {code}.")
+            }
+            other => format!("Cannot download {description} ({url}): {other}."),
+        })?;
     let mut bytes = Vec::new();
     response
         .into_reader()
@@ -296,6 +300,104 @@ fn fetch(url: &str, limit: u64, description: &str) -> Result<Vec<u8>, String> {
         return Err(format!("Downloaded {description} exceeds {limit} bytes."));
     }
     Ok(bytes)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Release {
+    pub tag: String,
+    pub commit: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct GithubRelease {
+    tag_name: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct GitReference {
+    object: GitObject,
+}
+
+#[derive(Debug, Deserialize)]
+struct GitTag {
+    object: GitObject,
+}
+
+#[derive(Debug, Deserialize)]
+struct GitObject {
+    #[serde(rename = "type")]
+    kind: String,
+    sha: String,
+}
+
+/// Resolve the latest stable Porto release and its immutable commit.
+pub fn latest_porto_release() -> Result<Release, String> {
+    let bytes = fetch(
+        "https://api.github.com/repos/getporto/porto/releases/latest",
+        256 * 1024,
+        "Porto release metadata",
+    )?;
+    let release: GithubRelease = serde_json::from_slice(&bytes)
+        .map_err(|error| format!("Invalid Porto release metadata: {error}"))?;
+    release_version(&release.tag_name)
+        .ok_or_else(|| format!("Invalid Porto release tag: {:?}.", release.tag_name))?;
+    let reference_bytes = fetch(
+        &format!(
+            "https://api.github.com/repos/getporto/porto/git/ref/tags/{}",
+            release.tag_name
+        ),
+        64 * 1024,
+        "Porto release tag reference",
+    )?;
+    let reference: GitReference = serde_json::from_slice(&reference_bytes)
+        .map_err(|error| format!("Invalid Porto release tag reference: {error}"))?;
+    let commit = match reference.object.kind.as_str() {
+        "commit" => reference.object.sha,
+        "tag" => {
+            let tag_bytes = fetch(
+                &format!(
+                    "https://api.github.com/repos/getporto/porto/git/tags/{}",
+                    reference.object.sha
+                ),
+                64 * 1024,
+                "Porto annotated release tag",
+            )?;
+            let tag: GitTag = serde_json::from_slice(&tag_bytes)
+                .map_err(|error| format!("Invalid Porto annotated release tag: {error}"))?;
+            tag.object.sha
+        }
+        other => {
+            return Err(format!(
+                "Unsupported Porto release tag object type: {other:?}."
+            ));
+        }
+    };
+    let commit = commit.to_ascii_lowercase();
+    if commit.len() != 40
+        || !commit
+            .bytes()
+            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
+    {
+        return Err("Porto release tag did not resolve to a valid commit SHA.".into());
+    }
+    Ok(Release {
+        tag: release.tag_name,
+        commit,
+    })
+}
+
+/// Parse a stable release tag such as `v0.1.0` into numeric components.
+pub fn release_version(tag: &str) -> Option<(u64, u64, u64)> {
+    let version = tag.strip_prefix('v')?;
+    let mut parts = version.split('.');
+    let mut parsed = [0_u64; 3];
+    for part in &mut parsed {
+        *part = parts.next()?.parse().ok()?;
+    }
+    parts
+        .next()
+        .is_none()
+        .then_some((parsed[0], parsed[1], parsed[2]))
 }
 
 fn cache_paths(url: &str) -> Result<(PathBuf, PathBuf), String> {
@@ -378,4 +480,19 @@ fn decode_hex<const N: usize>(value: &str) -> Result<[u8; N], String> {
             .map_err(|_| "Invalid hex character.".to_owned())?;
     }
     Ok(output)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::release_version;
+
+    #[test]
+    fn parses_only_stable_three_component_release_tags() {
+        assert_eq!(release_version("v0.1.0"), Some((0, 1, 0)));
+        assert_eq!(release_version("v12.34.56"), Some((12, 34, 56)));
+        assert_eq!(release_version("0.1.0"), None);
+        assert_eq!(release_version("v1.2"), None);
+        assert_eq!(release_version("v1.2.3-rc.1"), None);
+        assert_eq!(release_version("main"), None);
+    }
 }

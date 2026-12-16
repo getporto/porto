@@ -8,7 +8,9 @@ mod list;
 mod recipe;
 mod remove;
 mod search;
+mod self_update;
 mod target;
+mod update;
 
 #[derive(Parser)]
 #[command(name = "porto", version, about = "All packages. One port.")]
@@ -32,6 +34,10 @@ enum Action {
     Remove(remove::Args),
     /// List direct dependencies declared in project manifests
     List(list::Args),
+    /// Update dependencies within their declared native constraints
+    Update(update::Args),
+    /// Update the installed Porto CLI from the official release repository
+    SelfUpdate(self_update::Args),
     /// Plan and apply a framework-aware package integration
     Integrate(integrate::Args),
     /// Validate or index local Integration Recipes
@@ -44,6 +50,7 @@ fn main() -> std::process::ExitCode {
     match cli.command {
         Action::Recipe(args) => return recipe::run(args),
         Action::Search(args) => return search::run(args),
+        Action::SelfUpdate(args) => return self_update::run(args),
         _ => {}
     }
     let root = match cli.path.canonicalize() {
@@ -58,10 +65,11 @@ fn main() -> std::process::ExitCode {
         Action::Install(args) => return install::run(&root, args),
         Action::Remove(args) => return remove::run(&root, args),
         Action::List(args) => return list::run(&root, args),
+        Action::Update(args) => return update::run(&root, args),
         Action::Integrate(args) => return integrate::run(&root, args),
         Action::Detect | Action::Doctor => {}
-        Action::Recipe(_) | Action::Search(_) => {
-            unreachable!("recipe commands do not take a project directory")
+        Action::Recipe(_) | Action::Search(_) | Action::SelfUpdate(_) => {
+            unreachable!("commands without a project directory were handled earlier")
         }
     }
     let projects = porto_adapters::detect(&root);

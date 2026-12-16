@@ -68,6 +68,14 @@ impl InstallPlan {
 }
 
 fn yarn_locked_flag(root: &Path) -> &'static str {
+    if yarn_is_berry(root) {
+        "--immutable"
+    } else {
+        "--frozen-lockfile"
+    }
+}
+
+pub(crate) fn yarn_is_berry(root: &Path) -> bool {
     let major = fs::read_to_string(root.join("package.json"))
         .ok()
         .and_then(|contents| serde_json::from_str::<serde_json::Value>(&contents).ok())
@@ -79,10 +87,5 @@ fn yarn_locked_flag(root: &Path) -> &'static str {
                 .and_then(|version| version.split('.').next())
                 .and_then(|major| major.parse::<u32>().ok())
         });
-    let berry = major.map_or_else(|| root.join(".yarnrc.yml").is_file(), |major| major >= 2);
-    if berry {
-        "--immutable"
-    } else {
-        "--frozen-lockfile"
-    }
+    major.map_or_else(|| root.join(".yarnrc.yml").is_file(), |major| major >= 2)
 }
