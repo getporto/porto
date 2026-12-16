@@ -10,13 +10,13 @@ Doctor also probes `composer`, `cargo`, `go`, `node`, `npm`, `pnpm`, `yarn`, and
 
 ## Layer A — Universal package management
 
-Operations delegate to the native manager or its authoritative registry. `add` is implemented alongside `detect` and `doctor`; the other operations below are planned.
+Operations delegate to the native manager or its authoritative registry. `add` and `install` are implemented alongside `detect` and `doctor`; the other operations below are planned.
 
 | Invocation | Contract |
 |---|---|
 | `porto add tailwindcss` | Implemented: add a direct dependency to one selected native target |
 | `porto remove tailwindcss` | Remove a direct dependency where the native semantics support it |
-| `porto install` | Restore dependencies; offer a locked mode only when supported |
+| `porto install` | Implemented: restore dependencies; `--locked` where supported |
 | `porto update` | Follow native constraints and expose the update scope |
 | `porto list` | Report declared direct dependencies and their ecosystems |
 | `porto search tailwindcss` | Query authoritative metadata and return canonical IDs |
@@ -35,6 +35,22 @@ Native mappings are `composer require`, `npm install`, `pnpm add`, `yarn add`, `
 Use `PACKAGE@VERSION` or `PACKAGE@TAG` for an explicit selector. Porto preserves the selector for npm-family tools, Cargo, and Go; for Composer it translates `vendor/package@dev-main` to `vendor/package:dev-main`. Selectors are interpreted by the native tool: npm dist-tags such as `latest` and `next` are not guaranteed to have meaning in other ecosystems. Without a selector, the native manager chooses the version using its ordinary defaults and project constraints. `porto add tailwind@3.3.2 --js` uses the built-in `tailwind` alias for `tailwindcss` and requests `tailwindcss@3.3.2`; scoped packages such as `@scope/package@next` also work. URLs, paths, arbitrary version ranges, and native flag passthrough are not supported.
 
 Capability gaps remain explicit: for example, `go mod tidy` is not a generic remove command. Native manifests and lockfiles remain authoritative.
+
+### Installing dependencies
+
+`porto install` selects one target using the same ecosystem, manager, ambiguity, and selector rules as `porto add`. It delegates installation to the native manager with an explicit working directory and inherits native configuration, terminal I/O, and lifecycle behavior. It does not write manifests or lockfiles itself and does not run `cargo install`.
+
+| Manager | `porto install` | `porto install --locked` |
+|---|---|---|
+| Composer | `composer install` | requires `composer.lock`, then `composer install` |
+| npm | `npm install` | `npm ci` |
+| pnpm | `pnpm install` | `pnpm install --frozen-lockfile` |
+| Yarn | `yarn install` | `yarn install --immutable` for Yarn 2+/Berry evidence, otherwise `yarn install --frozen-lockfile` |
+| Bun | `bun install` | `bun install --frozen-lockfile` |
+| Cargo | `cargo fetch` | `cargo fetch --locked` |
+| Go Modules | `go mod download` | unsupported explicitly; no generic locked flag is pretended |
+
+`--dry-run` prints the native command and directory without starting it; it still performs read-only locked-mode checks such as requiring `composer.lock`. Native nonzero exit codes are propagated when representable. Removing direct dependencies, updating dependencies, listing dependencies, and running portable audits remain planned and require independent capability mapping.
 
 ## Layer B — Intelligent package integration
 

@@ -2,9 +2,11 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
 mod add;
+mod install;
 mod integrate;
 mod recipe;
 mod search;
+mod target;
 
 #[derive(Parser)]
 #[command(name = "porto", version, about = "All packages. One port.")]
@@ -22,6 +24,8 @@ enum Action {
     Doctor,
     /// Add a dependency through the project's native package manager
     Add(add::Args),
+    /// Restore dependencies through the project's native package manager
+    Install(install::Args),
     /// Plan and apply a framework-aware package integration
     Integrate(integrate::Args),
     /// Validate or index local Integration Recipes
@@ -45,6 +49,7 @@ fn main() -> std::process::ExitCode {
     };
     match cli.command {
         Action::Add(args) => return add::run(&root, args),
+        Action::Install(args) => return install::run(&root, args),
         Action::Integrate(args) => return integrate::run(&root, args),
         Action::Detect | Action::Doctor => {}
         Action::Recipe(_) | Action::Search(_) => {
