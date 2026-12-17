@@ -16,8 +16,8 @@ pub struct Args {
     /// Select a local JSON recipe instead of the bundled catalog
     #[arg(long, conflicts_with = "remote")]
     recipe: Option<PathBuf>,
-    /// Download a recipe from a signed remote registry URL
-    #[arg(long, conflicts_with = "recipe", requires = "public_key")]
+    /// Download a recipe from a signed remote registry; omit URL to use the official GitHub catalog
+    #[arg(long, num_args = 0..=1, default_missing_value = porto_registry::OFFICIAL_REGISTRY_URL, conflicts_with = "recipe")]
     remote: Option<String>,
     /// Trusted Ed25519 public key for the remote registry
     #[arg(long, requires = "remote")]
@@ -53,10 +53,11 @@ pub struct Args {
 
 pub fn run(root: &Path, args: Args) -> ExitCode {
     let plan = if let Some(url) = args.remote.as_deref() {
-        let public_key = args.public_key.as_deref().unwrap_or("");
-        porto_registry::load_remote(url, public_key, args.offline).and_then(|bundle| {
-            let recipe = bundle.recipe_for(&args.package)?;
-            porto_recipes::plan_with_content(root, &args.package, recipe)
+        porto_registry::resolve_public_key(url, args.public_key.as_deref()).and_then(|public_key| {
+            porto_registry::load_remote(url, &public_key, args.offline).and_then(|bundle| {
+                let recipe = bundle.recipe_for(&args.package)?;
+                porto_recipes::plan_with_content(root, &args.package, recipe)
+            })
         })
     } else {
         porto_recipes::plan_with_recipe(root, &args.package, args.recipe.as_deref())

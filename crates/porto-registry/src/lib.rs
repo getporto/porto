@@ -13,6 +13,12 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
 const BUNDLE_SCHEMA: u32 = 1;
+/// Official static catalog asset hosted on GitHub Releases until getporto.dev exists.
+pub const OFFICIAL_REGISTRY_URL: &str =
+    "https://github.com/getporto/porto/releases/latest/download/porto-recipes-registry.json";
+/// Ed25519 public key configured for the official `getporto/porto` recipes-publish environment.
+pub const OFFICIAL_REGISTRY_PUBLIC_KEY: &str =
+    "666cddbd0adf7f0f4231205ec5983286e4800b7355b8613a9a98165ab37726b5";
 const MAX_BUNDLE_BYTES: u64 = 4 * 1024 * 1024;
 const MAX_SIGNATURE_BYTES: u64 = 256;
 const MAX_KEY_BYTES: u64 = 256;
@@ -229,6 +235,21 @@ pub fn read_key_file(path: &Path) -> Result<String, String> {
     decode_hex::<32>(key)
         .map_err(|_| "Private signing key must be 32 bytes encoded as hex.".to_owned())?;
     Ok(key.to_owned())
+}
+
+/// Use an explicit key for custom URLs; official getporto/porto release URLs
+/// can default to the official key, and signature verification still enforces trust.
+pub fn resolve_public_key(url: &str, provided: Option<&str>) -> Result<String, String> {
+    if let Some(key) = provided {
+        return Ok(key.trim().to_owned());
+    }
+    let normalized = url.to_ascii_lowercase();
+    if normalized == OFFICIAL_REGISTRY_URL.to_ascii_lowercase()
+        || normalized.starts_with("https://github.com/getporto/porto/releases/")
+    {
+        return Ok(OFFICIAL_REGISTRY_PUBLIC_KEY.to_owned());
+    }
+    Err("A custom --remote URL requires an explicit --public-key.".into())
 }
 
 pub fn load_remote(url: &str, public_key_hex: &str, offline: bool) -> Result<RemoteBundle, String> {
@@ -484,7 +505,34 @@ fn decode_hex<const N: usize>(value: &str) -> Result<[u8; N], String> {
 
 #[cfg(test)]
 mod tests {
-    use super::release_version;
+    use super::{
+        OFFICIAL_REGISTRY_PUBLIC_KEY, OFFICIAL_REGISTRY_URL, release_version, resolve_public_key,
+    };
+
+    #[test]
+    fn resolves_official_key_only_for_official_github_release_urls() {
+        assert_eq!(
+            resolve_public_key(OFFICIAL_REGISTRY_URL, None).unwrap(),
+            OFFICIAL_REGISTRY_PUBLIC_KEY
+        );
+        assert_eq!(
+            resolve_public_key(
+                "https://github.com/getporto/porto/releases/download/v0.1.0/porto-recipes-registry.json",
+                None,
+            )
+            .unwrap(),
+            OFFICIAL_REGISTRY_PUBLIC_KEY
+        );
+        assert!(
+            resolve_public_key("https://example.test/bundle.json", None)
+                .unwrap_err()
+                .contains("custom --remote URL requires an explicit --public-key")
+        );
+        assert_eq!(
+            resolve_public_key("https://example.test/bundle.json", Some(" custom-key ")).unwrap(),
+            "custom-key"
+        );
+    }
 
     #[test]
     fn parses_only_stable_three_component_release_tags() {

@@ -9,8 +9,8 @@ pub struct Args {
     /// Read a local static recipe index instead of the bundled catalog
     #[arg(long, conflicts_with = "remote")]
     index: Option<PathBuf>,
-    /// Download a signed remote recipe bundle from this URL
-    #[arg(long, conflicts_with = "index", requires = "public_key")]
+    /// Download a signed remote recipe bundle; omit URL to use the official GitHub catalog
+    #[arg(long, num_args = 0..=1, default_missing_value = porto_registry::OFFICIAL_REGISTRY_URL, conflicts_with = "index")]
     remote: Option<String>,
     /// Trusted Ed25519 public key as 64 lowercase/uppercase hex characters
     #[arg(long, requires = "remote")]
@@ -27,8 +27,14 @@ pub fn run(args: Args) -> ExitCode {
         return ExitCode::FAILURE;
     }
     if let Some(url) = args.remote.as_deref() {
-        let public_key = args.public_key.as_deref().unwrap_or("");
-        let bundle = match porto_registry::load_remote(url, public_key, args.offline) {
+        let public_key = match porto_registry::resolve_public_key(url, args.public_key.as_deref()) {
+            Ok(key) => key,
+            Err(error) => {
+                eprintln!("Cannot load remote recipe registry: {error}");
+                return ExitCode::FAILURE;
+            }
+        };
+        let bundle = match porto_registry::load_remote(url, &public_key, args.offline) {
             Ok(bundle) => bundle,
             Err(error) => {
                 eprintln!("Cannot load remote recipe registry: {error}");

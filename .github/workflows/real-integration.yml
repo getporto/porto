@@ -1,0 +1,45 @@
+name: Real Integration
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: real-integration
+
+jobs:
+  astro:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup show
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: cargo build --locked -p porto-cli
+      - name: Run real Astro/Tailwind integration
+        env:
+          PORTO_BIN: ${{ github.workspace }}/target/debug/porto
+        run: bash tests/real-integration.sh astro
+
+  laravel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup show
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_sqlite, sqlite3, fileinfo, zip, curl, dom, xml, openssl, tokenizer, ctype, bcmath, iconv, simplexml
+          tools: composer:v2
+          coverage: none
+      - run: cargo build --locked -p porto-cli
+      - name: Run real Laravel/Filament integration
+        env:
+          PORTO_BIN: ${{ github.workspace }}/target/debug/porto
+        run: bash tests/real-integration.sh laravel

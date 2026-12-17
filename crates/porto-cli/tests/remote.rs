@@ -393,6 +393,18 @@ fn verifies_signed_remote_bundle_caches_and_rejects_tampering() {
     assert!(!rejected.status.success());
     assert!(String::from_utf8_lossy(&rejected.stderr).contains("signature verification failed"));
 
+    // A custom remote URL without a key fails before any request.
+    let missing_key = porto(
+        &["search", "tailwind", "--remote", &url],
+        Some(&cache),
+        None,
+    );
+    assert!(!missing_key.status.success());
+    assert!(
+        String::from_utf8_lossy(&missing_key.stderr)
+            .contains("custom --remote URL requires an explicit --public-key")
+    );
+
     // Unsupported URL schemes fail before any request.
     let bad_url = porto(
         &[

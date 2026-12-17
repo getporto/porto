@@ -1,6 +1,6 @@
 # Contributing Integration Recipes
 
-Porto ships JSON recipes, loads local recipe files, and can consume signed remote recipe bundles with an explicit trusted public key. **Official recipes** live in this repository under `recipes/official/`. **Community recipes** live in the separate curated [getporto/recipes](https://github.com/getporto/recipes) repository with its own validation CI and signed release workflow. No default production URL or public key is embedded in the CLI yet.
+Porto ships JSON recipes, loads local recipe files, and can consume signed remote recipe bundles. **Official recipes** live in this repository under `recipes/official/` and publish to the default official GitHub Release catalog URL with an embedded public key. **Community recipes** live in the separate curated [getporto/recipes](https://github.com/getporto/recipes) repository with its own validation CI, signed release workflow, and explicit public key for custom `--remote` usage.
 
 ## Where to contribute
 

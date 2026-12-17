@@ -1,6 +1,6 @@
 # Registry Providers and Recipe Registry
 
-Porto supports a committed static recipe index and signed remote recipe bundles over HTTP(S). It does not query package metadata registries, and there is no default production URL or trusted signing key configured in the binary yet.
+Porto supports a committed static recipe index and signed remote recipe bundles over HTTP(S). The official catalog default is the `getporto/porto` GitHub Release asset `https://github.com/getporto/porto/releases/latest/download/porto-recipes-registry.json`, with the embedded official Ed25519 public key; `getporto.dev` is not required for registry distribution. Porto does not query package metadata registries.
 
 ## Native metadata
 
@@ -55,7 +55,15 @@ porto recipe sign --input porto-recipes-registry.json --output porto-recipes-reg
 
 The private key file contains a random 32-byte seed encoded as hex. The `keygen` command prints the corresponding public key as 64 hex characters. Do not commit the private key or pass it as a command-line argument for signing; use a protected file or a CI secret file.
 
-Use a signed remote bundle explicitly until a default production source is approved:
+Use the default official GitHub catalog with `--remote` without a value:
+
+```sh
+porto search tailwind --remote
+porto --path /path/to/project integrate tailwindcss --remote --dry-run
+porto search tailwind --remote --offline
+```
+
+`--remote` without a URL resolves to `https://github.com/getporto/porto/releases/latest/download/porto-recipes-registry.json` and uses the embedded official public key. A pinned official URL under `https://github.com/getporto/porto/releases/` also uses the official key by default. Custom sources require an explicit key:
 
 ```sh
 porto search tailwind --remote https://example.test/releases/download/v1/porto-recipes-registry.json --public-key <64-hex-public-key>
@@ -63,13 +71,13 @@ porto --path /path/to/project integrate tailwindcss --remote https://example.tes
 porto search tailwind --remote <same-url> --public-key <same-key> --offline
 ```
 
-The CLI downloads the bundle and `<url>.sig` over HTTP(S), verifies the Ed25519 signature over the exact downloaded bytes, validates the bundle schema, and verifies every embedded recipe's metadata and SHA-256 before using or caching it. A bad signature, wrong key, malformed bundle, mismatched digest, or altered recipe is rejected. A failed online download never falls back automatically to a cache. `--offline` reads only the previously verified cache for that URL and still verifies it against the supplied public key.
+The CLI downloads the bundle and its `.sig` sibling over HTTP(S), verifies the Ed25519 signature over the exact downloaded bytes, validates the bundle schema, and verifies every embedded recipe's metadata and SHA-256 before using or caching it. A bad signature, wrong key, malformed bundle, mismatched digest, or altered recipe is rejected. A failed online download never falls back automatically to a cache. `--offline` reads only the previously verified cache for that URL and still verifies it against the supplied public key. The bundled and local-index `search` paths remain offline alternatives when `--remote` is omitted.
 
 The cache defaults to `<user cache dir>/porto/recipes`, or `$PORTO_CACHE_DIR/porto/recipes` when set. It stores only bundles that passed verification. Network timeouts are bounded, redirects follow the HTTP client's normal policy, only `http://` and `https://` URLs are accepted, and downloaded responses have strict size limits. A signature proves who published the signed bytes; it does not prove that a recipe is safe or correct, so recipe review and explicit integration approval remain required.
 
 ## Distribution and publication
 
-The `Recipes` GitHub Actions workflow validates official recipe files in this repository and checks that `recipes/index.json` is current on relevant pull requests and pushes. Community recipes will use equivalent validation and publication workflows in their separate repository. Recipe CI can later add fixture-based plan validation and isolated native tests.
+The `Recipes` GitHub Actions workflow validates official recipe files in this repository and checks that `recipes/index.json` is current on relevant pull requests and pushes. Community recipes use equivalent validation and publication workflows in [getporto/recipes](https://github.com/getporto/recipes). The manual `Real Integration` workflow runs disposable real-tool Astro/Tailwind and Laravel/Filament integration tests opt-in; recipe CI can later add fixture-based plan validation and isolated native tests.
 
 The manual `Publish Recipes` workflow is the approved publication path. A maintainer selects an existing release tag after review and runs it in the `recipes-publish` environment; configure that environment with required reviewers and set the `RECIPES_SIGNING_KEY` secret to the hex private key seed. The workflow checks out the tag, regenerates and verifies the index, validates recipes, builds the unsigned registry bundle, signs it using a temporary protected key file, generates `SHA256SUMS`, and attaches these assets to the existing release without overwriting them:
 
@@ -77,14 +85,14 @@ The manual `Publish Recipes` workflow is the approved publication path. A mainta
 - `porto-recipes-registry.json.sig` — detached Ed25519 signature over the exact bundle bytes
 - `SHA256SUMS` — checksums for those two assets
 
-The workflow never runs on push and does not create releases, tags, or deploy infrastructure. Creating the release tag and triggering publication remain explicit maintainer actions. No default official URL or public key is embedded yet, so remote use requires the explicit flags above.
+The workflow never runs on push and does not create releases, tags, or deploy infrastructure. Creating the release tag and triggering publication remain explicit maintainer actions. The official default asset URL and public key are embedded in the CLI for the official repository releases; custom URLs still require `--public-key`.
 
 ### Release signing keys
 
 Two separate Ed25519 keys are configured as `RECIPES_SIGNING_KEY` repository secrets, with the corresponding `recipes-publish` environments requiring reviewer approval:
 
-- Official recipes (`getporto/porto`): public key `666cddbd0adf7f0f4231205ec5983286e4800b7355b8613a9a98165ab37726b5`
-- Community recipes (`getporto/recipes`): public key `c9f79a2677b5ca0a2c759898c192cc5c14c9ffd6077948f3828421acc21d3454`
+- Official recipes (`getporto/porto`): public key `666cddbd0adf7f0f4231205ec5983286e4800b7355b8613a9a98165ab37726b5` — embedded for the default official GitHub Release URL
+- Community recipes (`getporto/recipes`): public key `c9f79a2677b5ca0a2c759898c192cc5c14c9ffd6077948f3828421acc21d3454` — use an explicit `--public-key` with that repository's release URL
 
 The private keys are held outside the repositories as mode-600 seed files and GitHub secrets; maintainers must back them up securely because GitHub secrets cannot be read back. Losing a key prevents signing new bundles with the same identity and requires distributing a new trusted public key.
 

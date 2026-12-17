@@ -31,4 +31,4 @@ cargo run --locked -p porto-cli -- recipe validate /path/to/recipe.json --fixtur
 cargo run --locked -p porto-cli -- search tailwind
 ```
 
-The [built-in Tailwind recipe for Astro](/integrations/) supports a read-only preview and interactive application; local JSON recipes can be selected with `integrate --recipe`. Remote search and integration can load a signed static catalog with `--remote <url> --public-key <hex>`; verified results are cached locally and `--offline` reuses them.
+The [built-in Tailwind recipe for Astro](/integrations/) supports a read-only preview and interactive application; local JSON recipes can be selected with `integrate --recipe`. `--remote` without a URL uses the signed official GitHub Release catalog and embedded public key; `--remote <url>` selects a custom signed catalog, where custom URLs require `--public-key <hex>`. Verified results are cached locally and `--offline` reuses them.
