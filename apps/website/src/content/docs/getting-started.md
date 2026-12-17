@@ -1,7 +1,19 @@
 ---
 title: Getting started
 ---
-Porto is a development bootstrap and is not yet published. From the repository root, using stable Rust, run:
+Compiled release binaries are available through the repository install scripts while `getporto.dev` is not yet hosted:
+
+```sh
+# Linux x86_64 and macOS x86_64/arm64
+curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | sh
+
+# Windows x64
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/getporto/porto/main/install.ps1 | iex"
+```
+
+The scripts download the matching GitHub Release asset and verify its SHA256 checksum before installation.
+
+From the repository root, using stable Rust, run:
 
 ```sh
 cargo run --locked -p porto-cli -- detect --path /path/to/project

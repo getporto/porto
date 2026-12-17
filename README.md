@@ -6,6 +6,20 @@ Porto is a framework-aware package integration tool in development. Its goal is 
 
 Native package managers resolve and install packages. Porto's JSON Integration Recipes describe the work that follows: configuration, framework registration, initialization, and Verification. Native manifests and lockfiles remain the source of truth.
 
+## Install
+
+Compiled release binaries are the recommended installation path. Until `getporto.dev` is hosted, use the GitHub raw script URLs:
+
+```sh
+# Linux x86_64 and macOS x86_64/arm64
+curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | sh
+
+# Windows x64 (PowerShell)
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/getporto/porto/main/install.ps1 | iex"
+```
+
+The scripts select the matching GitHub Release asset, verify its SHA256 checksum before extracting or executing it, and install to `$HOME/.local/bin` on Unix or `%LOCALAPPDATA%\Programs\Porto\bin` on Windows. Use `PORTO_VERSION=v0.1.0` to pin a release and `PORTO_INSTALL_DIR` to change the destination. Once the domain is available, the same scripts can be served from `getporto.dev/install.sh` and `getporto.dev/install.ps1`.
+
 ## What works today
 
 The local CLI provides `detect`, `doctor`, `add`, `remove`, `install`, `update`, `outdated`, `audit`, `list`, `self-update`, `integrate`, and `recipe validate` for Tailwind CSS 4 on supported Astro projects and Filament 5 on supported Laravel PHP applications. Bundled recipes are JSON files under `recipes/official/`; `integrate --recipe <file>` loads a local JSON recipe, and `recipe validate` checks syntax and an optional fixture plan without executing commands. Detection inspects one directory for PHP/Composer, Rust/Cargo, Go modules, and JavaScript (npm, pnpm, Yarn, and Bun). Doctor also runs version probes on `PATH`. `add` selects a target and delegates to the native manager. Native tools resolve packages, run installation, and own manifest and lockfile changes.
