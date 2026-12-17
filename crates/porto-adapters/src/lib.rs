@@ -8,6 +8,7 @@ use std::{
 pub mod add;
 pub mod install;
 pub mod list;
+pub mod outdated;
 pub mod remove;
 pub mod update;
 

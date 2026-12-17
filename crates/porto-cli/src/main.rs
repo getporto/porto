@@ -5,6 +5,7 @@ mod add;
 mod install;
 mod integrate;
 mod list;
+mod outdated;
 mod recipe;
 mod remove;
 mod search;
@@ -34,6 +35,8 @@ enum Action {
     Remove(remove::Args),
     /// List direct dependencies declared in project manifests
     List(list::Args),
+    /// Report available dependency updates from the native manager
+    Outdated(outdated::Args),
     /// Update dependencies within their declared native constraints
     Update(update::Args),
     /// Update the installed Porto CLI from the official release repository
@@ -65,6 +68,7 @@ fn main() -> std::process::ExitCode {
         Action::Install(args) => return install::run(&root, args),
         Action::Remove(args) => return remove::run(&root, args),
         Action::List(args) => return list::run(&root, args),
+        Action::Outdated(args) => return outdated::run(&root, args),
         Action::Update(args) => return update::run(&root, args),
         Action::Integrate(args) => return integrate::run(&root, args),
         Action::Detect | Action::Doctor => {}

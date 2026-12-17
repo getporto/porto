@@ -10,7 +10,7 @@ Doctor also probes `composer`, `cargo`, `go`, `node`, `npm`, `pnpm`, `yarn`, and
 
 ## Layer A — Universal package management
 
-Operations delegate to the native manager or its authoritative registry; `list` is read-only manifest inspection. `add`, `remove`, `install`, `update`, and `list` are implemented alongside `detect` and `doctor`; the other operations below are planned.
+Operations delegate to the native manager or its authoritative registry; `list` is read-only manifest inspection and `outdated` is a native read-only report. `add`, `remove`, `install`, `update`, `outdated`, and `list` are implemented alongside `detect` and `doctor`; the other operations below are planned.
 
 | Invocation | Contract |
 |---|---|
@@ -18,9 +18,10 @@ Operations delegate to the native manager or its authoritative registry; `list` 
 | `porto remove tailwindcss` | Implemented: remove a direct dependency where native semantics support it |
 | `porto install` | Implemented: restore dependencies; `--locked` where supported |
 | `porto update` | Implemented: update within native constraints with `--dry-run` |
+| `porto outdated` | Implemented: native read-only update report where supported |
 | `porto list` | Implemented: report declared direct dependencies grouped by ecosystem |
 | `porto search tailwindcss` | Query authoritative metadata and return canonical IDs |
-| `porto outdated` / `porto audit` | Report supported native results; unsupported never means clean |
+| `porto audit` | Report supported native advisories; unsupported is not clean |
 
 ### Selecting an ecosystem
 
@@ -83,6 +84,23 @@ Capability gaps remain explicit: for example, `go mod tidy` is not a generic rem
 | Go Modules | `go get -u ./...` |
 
 `--dry-run` prints the command without running it. Actual updates inherit native configuration, terminal I/O, and lifecycle behavior and may modify native manifests or lockfiles through the native tool. Porto does not resolve versions, does not add `--latest` or `--force`, and does not edit dependency metadata itself. Native nonzero exit codes propagate.
+
+### Reporting available updates
+
+`porto outdated` selects one target with the same rules as `add` and delegates a native read-only report:
+
+| Manager | Native command |
+|---|---|
+| Composer | `composer outdated --direct --no-interaction` |
+| npm | `npm outdated` |
+| pnpm | `pnpm outdated` |
+| Yarn | `yarn outdated` for Yarn 1 evidence |
+| Bun | `bun outdated` |
+| Cargo | unsupported explicitly; use the external `cargo-outdated` tool |
+| Go Modules | `go list -u -m all` |
+| Yarn 2+/Berry | unsupported explicitly; use the interactive upgrade workflow or an external tool |
+
+`--dry-run` prints the command without executing it or accessing the network. Actual reports inherit native configuration, credentials, registry access, and cache behavior. Porto does not edit manifests or lockfiles. Native stdout/stderr is preserved. npm, pnpm, and Yarn 1 use exit status 1 when they find updates; Porto treats that as a successful report only when the native command produced stdout, while failures without report output remain failures. Go's report includes indirect modules and may populate the module cache; Composer restricts its report to direct dependencies.
 
 ### Updating Porto itself
 
