@@ -1,5 +1,5 @@
 # Website
-The English documentation site uses Astro 7 and Starlight. Product and architecture decisions live in the [repository documentation](../../README.md); website copy distinguishes available commands from planned integrations. The site documents offline recipe validation and `porto search`; remote recipe discovery is not implemented.
+The English documentation site uses Astro 7 and Starlight. Product and architecture decisions live in the [repository documentation](../../README.md); website copy distinguishes available commands from planned integrations. The site documents offline recipe validation, `porto search`, and signed remote recipe catalogs.
 
 Requires Node.js 22.23.4 or newer. Validated on Linux with Node.js 22.23.5 and pnpm 12.29.0:
 
