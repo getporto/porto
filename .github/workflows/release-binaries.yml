@@ -93,12 +93,21 @@ jobs:
           merge-multiple: true
       - name: Generate checksums
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          cd dist
-          ls -la
-          sha256sum *.tar.gz *.zip > SHA256SUMS
-          cat SHA256SUMS
+          mkdir -p existing
+          if gh release download "$TAG" -R "${GITHUB_REPOSITORY}" -p SHA256SUMS -D existing 2>/dev/null; then
+            cp existing/SHA256SUMS merged-SHA256SUMS
+          else
+            : > merged-SHA256SUMS
+          fi
+          (cd dist && sha256sum *.tar.gz *.zip) >> merged-SHA256SUMS
+          awk 'NF >= 2 && !seen[$2]++' merged-SHA256SUMS > dist/SHA256SUMS
+          ls -la dist
+          cat dist/SHA256SUMS
       - name: Attach compiled binaries to approved release
         shell: bash
         env:
@@ -110,5 +119,5 @@ jobs:
             dist/porto-aarch64-apple-darwin.tar.gz \
             dist/porto-x86_64-apple-darwin.tar.gz \
             dist/porto-x86_64-pc-windows-msvc.zip \
-            dist/porto-x86_64-unknown-linux-gnu.tar.gz \
-            dist/SHA256SUMS
+            dist/porto-x86_64-unknown-linux-gnu.tar.gz
+          gh release upload "$TAG" dist/SHA256SUMS --clobber

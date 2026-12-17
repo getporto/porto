@@ -60,7 +60,7 @@ jobs:
             --input dist/porto-recipes-registry.json \
             --output dist/porto-recipes-registry.json.sig \
             --key-file "$key_file"
-          (cd dist && sha256sum porto-recipes-registry.json porto-recipes-registry.json.sig > SHA256SUMS)
+          (cd dist && sha256sum porto-recipes-registry.json porto-recipes-registry.json.sig > recipes-SHA256SUMS)
       - name: Attach assets to approved release
         shell: bash
         env:
@@ -70,5 +70,13 @@ jobs:
           set -euo pipefail
           gh release upload "$TAG" \
             dist/porto-recipes-registry.json \
-            dist/porto-recipes-registry.json.sig \
-            dist/SHA256SUMS
+            dist/porto-recipes-registry.json.sig
+          mkdir -p existing
+          if gh release download "$TAG" -R "${GITHUB_REPOSITORY}" -p SHA256SUMS -D existing 2>/dev/null; then
+            cp existing/SHA256SUMS merged-SHA256SUMS
+          else
+            : > merged-SHA256SUMS
+          fi
+          cat dist/recipes-SHA256SUMS >> merged-SHA256SUMS
+          awk 'NF >= 2 && !seen[$2]++' merged-SHA256SUMS > dist/SHA256SUMS
+          gh release upload "$TAG" dist/SHA256SUMS --clobber

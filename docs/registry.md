@@ -79,11 +79,11 @@ The cache defaults to `<user cache dir>/porto/recipes`, or `$PORTO_CACHE_DIR/por
 
 The `Recipes` GitHub Actions workflow validates official recipe files in this repository, checks that `recipes/index.json` is current, and runs fixture-based plan validation for official recipes on relevant pushes and pull requests. Community recipes use equivalent validation and publication workflows in [getporto/recipes](https://github.com/getporto/recipes). The manual `Real Integration` workflow runs disposable real-tool Astro/Tailwind and Laravel/Filament integration tests opt-in.
 
-The manual `Publish Recipes` workflow is the approved publication path. A maintainer selects an existing release tag after review and runs it in the `recipes-publish` environment; configure that environment with required reviewers and set the `RECIPES_SIGNING_KEY` secret to the hex private key seed. The workflow checks out the tag, regenerates and verifies the index, validates recipes, builds the unsigned registry bundle, signs it using a temporary protected key file, generates `SHA256SUMS`, and attaches these assets to the existing release without overwriting them:
+The manual `Publish Recipes` workflow is the approved publication path. A maintainer selects an existing release tag after review and runs it in the `recipes-publish` environment; configure that environment with required reviewers and set the `RECIPES_SIGNING_KEY` secret to the hex private key seed. The workflow checks out the tag, regenerates and verifies the index, validates recipes, builds the unsigned registry bundle, signs it using a temporary protected key file, generates checksum entries, and attaches these assets to the existing release without overwriting the recipe assets:
 
 - `porto-recipes-registry.json` — validated recipes with metadata and embedded content
 - `porto-recipes-registry.json.sig` — detached Ed25519 signature over the exact bundle bytes
-- `SHA256SUMS` — checksums for those two assets
+- `SHA256SUMS` — combined release checksum manifest, including entries for those two assets; later binary publication merges its entries into the same manifest
 
 The workflow never runs on push and does not create releases, tags, or deploy infrastructure. Creating the release tag and triggering publication remain explicit maintainer actions. The official default asset URL and public key are embedded in the CLI for the official repository releases; custom URLs still require `--public-key`.
 
