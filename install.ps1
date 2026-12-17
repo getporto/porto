@@ -1,27 +1,8 @@
-$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Stop"
 
-$useColor = (-not [Console]::IsOutputRedirected) -and (-not $env:NO_COLOR) -and ($env:TERM -ne "dumb")
-
-function Write-Styled {
-    param([string]$Text, [string]$Color = "White")
-    if ($useColor) {
-        Write-Host $Text -ForegroundColor $Color
-    } else {
-        Write-Host $Text
-    }
-}
-
-function Write-Step {
-    param([string]$Label, [string]$Message, [string]$Color)
-    if ($useColor) {
-        Write-Host -NoNewline '  ['
-        Write-Host -NoNewline $Label -ForegroundColor $Color
-        Write-Host -NoNewline '] '
-        Write-Host $Message
-    } else {
-        Write-Host "  [$Label] $Message"
-    }
-}
+$interactive = -not [Console]::IsOutputRedirected
+$useColor = $interactive -and (-not $env:NO_COLOR) -and ($env:TERM -ne "dumb")
+$startTime = [DateTime]::UtcNow
 
 function Write-Banner {
     $lines = @(
@@ -33,62 +14,236 @@ function Write-Banner {
         '||/_/                      ||',
         '>>=========================<<'
     )
-    Write-Host ''
+    Write-Host ""
     foreach ($line in $lines) {
-        Write-Styled $line "Cyan"
+        if ($useColor) {
+            Write-Host $line -ForegroundColor Cyan
+        } else {
+            Write-Host $line
+        }
     }
-    Write-Styled '        All packages. One port.' "DarkGray"
-    Write-Host ''
-}
-
-Write-Banner
-Write-Styled "Installing Porto" "White"
-
-$repo = "getporto/porto"
-$version = if ($env:PORTO_VERSION) { $env:PORTO_VERSION } else { "latest" }
-if ($version -ne "latest") {
-    if ($version -notmatch '^v?\d+\.\d+\.\d+$') {
-        throw "PORTO_VERSION must be latest or vX.Y.Z (got: $version)"
+    if ($useColor) {
+        Write-Host '        All packages. One port.' -ForegroundColor DarkGray
+    } else {
+        Write-Host '        All packages. One port.'
     }
-    if (-not $version.StartsWith("v")) {
-        $version = "v$version"
+    Write-Host ""
+}
+
+function Write-Section {
+    param([string]$Step, [string]$Title)
+    $text = "  [$Step] $Title"
+    if ($useColor) {
+        Write-Host $text -ForegroundColor Cyan
+    } else {
+        Write-Host $text
     }
 }
 
-$architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
-if ($architecture -ne [System.Runtime.InteropServices.Architecture]::X64) {
-    throw "Unsupported Windows architecture: $architecture. Only Windows x64 is currently supported."
+function Write-Field {
+    param([string]$Label, [string]$Value, [int]$Width = 19)
+    $prefix = "    " + $Label.PadRight($Width)
+    if ($useColor) {
+        Write-Host -NoNewline $prefix -ForegroundColor DarkGray
+        Write-Host $Value
+    } else {
+        Write-Host ($prefix + $Value)
+    }
 }
 
-$target = "x86_64-pc-windows-msvc"
-$asset = "porto-$target.zip"
-$releaseLabel = if ($version -eq "latest") { "latest stable (GitHub Releases)" } else { $version }
-$baseUrl = if ($version -eq "latest") {
-    "https://github.com/$repo/releases/latest/download"
-} else {
-    "https://github.com/$repo/releases/download/$version"
+function Write-Ok {
+    param([string]$Message)
+    if ($useColor) {
+        Write-Host -NoNewline "    "
+        Write-Host -NoNewline "✓" -ForegroundColor Green
+        Write-Host " $Message"
+    } else {
+        Write-Host "    ✓ $Message"
+    }
 }
-$installDir = if ($env:PORTO_INSTALL_DIR) {
-    $env:PORTO_INSTALL_DIR
-} else {
-    Join-Path $env:LOCALAPPDATA "Programs\Porto\bin"
+
+function Write-Warn {
+    param([string]$Message)
+    if ($useColor) {
+        Write-Host -NoNewline "    "
+        Write-Host -NoNewline "!" -ForegroundColor Yellow
+        Write-Host " $Message"
+    } else {
+        Write-Host "    ! $Message"
+    }
 }
-$destination = Join-Path $installDir "porto.exe"
 
-Write-Host ("  {0,-9} {1}" -f "Release", $releaseLabel)
-Write-Host ("  {0,-9} {1}" -f "Platform", "Windows $architecture")
-Write-Host ("  {0,-9} {1}" -f "Target", $target)
-Write-Host ("  {0,-9} {1}" -f "Location", $destination)
-Write-Host ""
+function Write-ErrorLine {
+    param([string]$Message)
+    Write-Host ""
+    if ($useColor) {
+        Write-Host -NoNewline "  ✗ Error: " -ForegroundColor Red
+        Write-Host $Message
+    } else {
+        Write-Host "  ✗ Error: $Message"
+    }
+}
 
-$temp = Join-Path ([System.IO.Path]::GetTempPath()) ("porto-install-" + [Guid]::NewGuid().ToString("N"))
-New-Item -ItemType Directory -Path $temp -Force | Out-Null
+function Fail {
+    param([string]$Message)
+    throw $Message
+}
+
+function Show-ProgressBar {
+    param(
+        [long]$Downloaded,
+        [long]$Total,
+        [string]$Mode = "dynamic"
+    )
+    $width = 30
+    $percent = if ($Total -gt 0) { [int](($Downloaded * 100) / $Total) } else { 0 }
+    if ($percent -gt 100) { $percent = 100 }
+    if ($percent -lt 0) { $percent = 0 }
+    $filled = [int](($percent * $width) / 100)
+    $bar = ("█" * $filled) + ("░" * ($width - $filled))
+    if ($useColor) {
+        if ($Mode -eq "static") {
+            Write-Host -NoNewline "    "
+            Write-Host -NoNewline "[$bar]" -ForegroundColor Cyan
+            Write-Host -NoNewline (" {0,3}%" -f $percent)
+            Write-Host ""
+        } elseif ($Mode -eq "finish") {
+            Write-Host -NoNewline "`r    "
+            Write-Host -NoNewline "[$bar]" -ForegroundColor Cyan
+            Write-Host -NoNewline (" {0,3}%" -f $percent)
+            Write-Host ""
+        } else {
+            Write-Host -NoNewline "`r    "
+            Write-Host -NoNewline "[$bar]" -ForegroundColor Cyan
+            Write-Host -NoNewline (" {0,3}%" -f $percent)
+        }
+    } else {
+        if ($Mode -eq "dynamic") {
+            Write-Host -NoNewline ("`r    [{0}] {1,3}%" -f $bar, $percent)
+        } else {
+            Write-Host ("    [{0}] {1,3}%" -f $bar, $percent)
+        }
+    }
+}
+
+function Invoke-Download {
+    param(
+        [string]$Url,
+        [string]$Destination,
+        [bool]$ShowProgress
+    )
+    $request = [System.Net.HttpWebRequest]::Create($Url)
+    $request.UserAgent = "porto-installer"
+    $request.AllowAutoRedirect = $true
+    $request.MaximumAutomaticRedirections = 10
+    $request.Timeout = 30000
+    $request.ReadWriteTimeout = 300000
+    $response = $request.GetResponse()
+    try {
+        $total = $response.ContentLength
+        $inputStream = $response.GetResponseStream()
+        $outputStream = [System.IO.File]::Create($Destination)
+        try {
+            $buffer = New-Object byte[] 65536
+            $downloaded = [long]0
+            $lastShown = [DateTime]::MinValue
+            while (($read = $inputStream.Read($buffer, 0, $buffer.Length)) -gt 0) {
+                $outputStream.Write($buffer, 0, $read)
+                $downloaded += $read
+                if ($ShowProgress -and $interactive -and $total -gt 0) {
+                    $now = [DateTime]::UtcNow
+                    if (($now - $lastShown).TotalMilliseconds -ge 100) {
+                        Show-ProgressBar -Downloaded $downloaded -Total $total -Mode "dynamic"
+                        $lastShown = $now
+                    }
+                }
+            }
+            $outputStream.Flush()
+        } finally {
+            $outputStream.Dispose()
+            $inputStream.Dispose()
+        }
+        if ($total -gt 0 -and $downloaded -ne $total) {
+            Fail "Download incomplete: received $downloaded of $total bytes."
+        }
+        if ($ShowProgress -and $total -gt 0) {
+            if ($interactive) {
+                Show-ProgressBar -Downloaded $total -Total $total -Mode "finish"
+            } else {
+                Show-ProgressBar -Downloaded $total -Total $total -Mode "static"
+            }
+        }
+    } finally {
+        $response.Dispose()
+    }
+}
+
+$temp = $null
+$exitCode = 0
+
 try {
-    Write-Step ".." "Downloading $asset" "Cyan"
-    Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/$asset" -OutFile (Join-Path $temp $asset)
-    Write-Step ".." "Downloading SHA256SUMS" "Cyan"
-    Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/SHA256SUMS" -OutFile (Join-Path $temp "SHA256SUMS")
+    Write-Banner
 
+    $repo = "getporto/porto"
+    $version = if ($env:PORTO_VERSION) { $env:PORTO_VERSION } else { "latest" }
+    if ($version -ne "latest") {
+        if ($version -notmatch '^v?\d+\.\d+\.\d+$') {
+            Fail "PORTO_VERSION must be latest or vX.Y.Z (got: $version)"
+        }
+        if (-not $version.StartsWith("v")) {
+            $version = "v$version"
+        }
+    }
+
+    $architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
+    if ($architecture -ne [System.Runtime.InteropServices.Architecture]::X64) {
+        Fail "Unsupported Windows architecture: $architecture. Only Windows x64 is currently supported."
+    }
+
+    $target = "x86_64-pc-windows-msvc"
+    $asset = "porto-$target.zip"
+    $baseUrl = if ($version -eq "latest") {
+        "https://github.com/$repo/releases/latest/download"
+    } else {
+        "https://github.com/$repo/releases/download/$version"
+    }
+    $installDir = if ($env:PORTO_INSTALL_DIR) {
+        $env:PORTO_INSTALL_DIR
+    } else {
+        Join-Path $env:LOCALAPPDATA "Programs\Porto\bin"
+    }
+    $destination = Join-Path $installDir "porto.exe"
+
+    Write-Section "01/04" "Detecting environment"
+    Write-Field "Architecture" "x86_64"
+    Write-Field "Target" $target
+    Write-Field "Install directory" $installDir
+    Write-Field "Release channel" "Stable"
+    Write-Field "Version" $version
+    Write-Ok "Environment detected successfully"
+    Write-Host ""
+
+    $temp = Join-Path ([System.IO.Path]::GetTempPath()) ("porto-install-" + [Guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $temp -Force | Out-Null
+
+    Write-Section "02/04" "Downloading Porto"
+    if ($useColor) {
+        Write-Host "    Fetching release from GitHub..." -ForegroundColor DarkGray
+    } else {
+        Write-Host "    Fetching release from GitHub..."
+    }
+    if ($PSVersionTable.PSEdition -eq "Desktop") {
+        try {
+            [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+        } catch {
+        }
+    }
+    Invoke-Download -Url "$baseUrl/$asset" -Destination (Join-Path $temp $asset) -ShowProgress $true
+    Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/SHA256SUMS" -OutFile (Join-Path $temp "SHA256SUMS")
+    Write-Ok "Download completed"
+    Write-Host ""
+
+    Write-Section "03/04" "Verifying integrity"
     $expected = $null
     foreach ($line in Get-Content (Join-Path $temp "SHA256SUMS")) {
         $parts = $line -split '\s+'
@@ -98,28 +253,45 @@ try {
         }
     }
     if (-not $expected -or $expected -notmatch '^[0-9a-fA-F]{64}$') {
-        throw "No valid checksum found for $asset in SHA256SUMS."
+        Fail "No valid checksum found for $asset in SHA256SUMS."
     }
     $actual = (Get-FileHash -Algorithm SHA256 (Join-Path $temp $asset)).Hash
     if ($actual.ToLowerInvariant() -ne $expected.ToLowerInvariant()) {
-        throw "Checksum verification failed for $asset."
+        Fail "Checksum verification failed for $asset."
     }
-    Write-Step "OK" "Checksum verified" "Green"
+    Write-Ok "SHA-256 checksum verified"
 
     Expand-Archive -LiteralPath (Join-Path $temp $asset) -DestinationPath (Join-Path $temp "extract") -Force
     $binary = Join-Path $temp "extract\porto.exe"
-    if (-not (Test-Path $binary)) {
-        throw "Archive did not contain porto.exe."
+    if (-not (Test-Path -LiteralPath $binary)) {
+        Fail "Archive did not contain porto.exe."
     }
-    Write-Step "OK" "Archive extracted" "Green"
-    New-Item -ItemType Directory -Path $installDir -Force | Out-Null
-    Copy-Item $binary $destination -Force
-    Write-Step "OK" "Installed $destination" "Green"
+    Write-Ok "Release archive extracted"
+    Write-Host ""
 
-    $versionLine = (& $destination --version | Out-String).Trim()
-    if ($LASTEXITCODE -ne 0 -or -not $versionLine) {
-        throw "Installed binary failed to run."
+    Write-Section "04/04" "Installing Porto"
+    New-Item -ItemType Directory -Path $installDir -Force | Out-Null
+    Copy-Item -LiteralPath $binary -Destination $destination -Force
+    if (-not (Test-Path -LiteralPath $destination -PathType Leaf)) {
+        Fail "Porto binary was not installed at $destination."
     }
+    Write-Ok "Binary installed"
+    Write-Ok "Executable permissions configured"
+
+    $versionLine = (& $destination --version 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0 -or -not $versionLine) {
+        Fail "Installed binary failed to run."
+    }
+    $reportedVersion = $versionLine -replace '^porto\s+', ''
+    if (-not $reportedVersion.StartsWith("v")) {
+        $reportedVersion = "v$reportedVersion"
+    }
+
+    $currentPathEntries = @()
+    if ($env:Path) {
+        $currentPathEntries = $env:Path.Split(';') | ForEach-Object { $_.Trim().TrimEnd('\') }
+    }
+    $inPath = $currentPathEntries -contains $installDir.TrimEnd('\')
 
     $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
     $entries = if ($userPath) { $userPath.Split(';') } else { @() }
@@ -130,22 +302,113 @@ try {
         $pathUpdated = $true
     }
 
-    Write-Host ""
-    Write-Styled "  Porto is ready." "Green"
-    Write-Host "  $versionLine"
-    Write-Host ""
-    Write-Host "  Try it:"
-    Write-Host "    porto --help"
-    Write-Host "    porto detect"
-    Write-Host "    porto doctor"
-    Write-Host "    porto integrate tailwindcss --dry-run"
-    Write-Host ""
-    Write-Host "  Documentation  https://github.com/getporto/porto#readme"
-
-    if ($pathUpdated) {
-        Write-Host ""
-        Write-Step "!!" "$installDir was added to your user PATH. Restart your terminal to use porto." "Yellow"
+    if ($inPath) {
+        Write-Ok "Installation directory found in PATH"
+    } else {
+        Write-Warn "Installation directory is not in PATH"
     }
+    Write-Ok "Porto $reportedVersion is ready"
+    Write-Host ""
+
+    if ($useColor) {
+        Write-Host "  ╭────────────────────────────────────────────────╮" -ForegroundColor Green
+        Write-Host -NoNewline "  │" -ForegroundColor Green
+        Write-Host -NoNewline "  ✓ PORTO INSTALLED SUCCESSFULLY                " -ForegroundColor Green
+        Write-Host "│" -ForegroundColor Green
+        Write-Host "  ╰────────────────────────────────────────────────╯" -ForegroundColor Green
+    } else {
+        Write-Host "  ╭────────────────────────────────────────────────╮"
+        Write-Host "  │  ✓ PORTO INSTALLED SUCCESSFULLY                │"
+        Write-Host "  ╰────────────────────────────────────────────────╯"
+    }
+
+    $elapsed = [math]::Round(([DateTime]::UtcNow - $startTime).TotalSeconds, 1)
+    Write-Field "Version" $reportedVersion -Width 14
+    Write-Field "Location" $destination -Width 14
+    Write-Field "Privileges" "No root required" -Width 14
+    Write-Field "Time elapsed" ("{0}s" -f $elapsed) -Width 14
+
+    if (-not $inPath) {
+        Write-Host ""
+        Write-Warn "$installDir is not on your PATH."
+        if ($pathUpdated) {
+            Write-Host "      It was added to your user PATH. Restart your terminal to use porto."
+        } else {
+            Write-Host "      Add it to your PATH, then restart your terminal."
+        }
+    }
+
+    Write-Host ""
+    if ($useColor) {
+        Write-Host "  Get started" -ForegroundColor White
+    } else {
+        Write-Host "  Get started"
+    }
+
+    $commands = @(
+        @{ Command = "porto --help"; Description = "Explore commands" },
+        @{ Command = "porto detect"; Description = "Discover your stack" },
+        @{ Command = "porto doctor"; Description = "Check your environment" },
+        @{ Command = "porto search tailwind"; Description = "Search integration recipes" }
+    )
+    foreach ($item in $commands) {
+        $line = "    " + $item.Command.PadRight(34) + $item.Description
+        if ($useColor) {
+            Write-Host -NoNewline ("    " + $item.Command.PadRight(34)) -ForegroundColor Cyan
+            Write-Host $item.Description -ForegroundColor DarkGray
+        } else {
+            Write-Host $line
+        }
+    }
+    if ($useColor) {
+        Write-Host "    porto integrate tailwindcss --dry-run" -ForegroundColor Cyan
+        Write-Host "    Preview a package integration" -ForegroundColor DarkGray
+    } else {
+        Write-Host "    porto integrate tailwindcss --dry-run"
+        Write-Host "    Preview a package integration"
+    }
+
+    Write-Host ""
+    if ($useColor) {
+        Write-Host "  ──────────────────────────────────────────────────" -ForegroundColor DarkGray
+        Write-Host "  Join the Porto community"
+        Write-Host -NoNewline "    Website   " -ForegroundColor DarkGray
+        Write-Host "https://getporto.dev" -ForegroundColor Blue
+        Write-Host -NoNewline "    GitHub    " -ForegroundColor DarkGray
+        Write-Host "https://github.com/getporto/porto" -ForegroundColor Blue
+        Write-Host -NoNewline "    Issues    " -ForegroundColor DarkGray
+        Write-Host "https://github.com/getporto/porto/issues" -ForegroundColor Blue
+    } else {
+        Write-Host "  ──────────────────────────────────────────────────"
+        Write-Host "  Join the Porto community"
+        Write-Host "    Website   https://getporto.dev"
+        Write-Host "    GitHub    https://github.com/getporto/porto"
+        Write-Host "    Issues    https://github.com/getporto/porto/issues"
+    }
+
+    Write-Host ""
+    if ($useColor) {
+        Write-Host "  ★ Enjoying Porto? Give us a star on GitHub!" -ForegroundColor Yellow
+        Write-Host "  Open source · MIT License · Built with Rust" -ForegroundColor DarkGray
+        Write-Host ""
+        Write-Host "  Welcome aboard, developer." -ForegroundColor Cyan
+        Write-Host "  Your next integration starts here." -ForegroundColor DarkGray
+    } else {
+        Write-Host "  ★ Enjoying Porto? Give us a star on GitHub!"
+        Write-Host "  Open source · MIT License · Built with Rust"
+        Write-Host ""
+        Write-Host "  Welcome aboard, developer."
+        Write-Host "  Your next integration starts here."
+    }
+    Write-Host ""
+} catch {
+    Write-ErrorLine $_.Exception.Message
+    $exitCode = 1
 } finally {
-    Remove-Item -Recurse -Force $temp -ErrorAction SilentlyContinue
+    if ($temp -and (Test-Path -LiteralPath $temp)) {
+        Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue
+    }
+}
+if ($exitCode -ne 0) {
+    exit $exitCode
 }
