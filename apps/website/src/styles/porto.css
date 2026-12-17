@@ -1,0 +1,16 @@
+:root {
+  --porto-teal: #2dd4bf;
+  --porto-deep-ocean: #0d1117;
+  --porto-sea-foam: #f0f6fc;
+  --porto-harbor-gray: #8b949e;
+}
+
+.porto-home-logo {
+  display: flex;
+  justify-content: center;
+  margin: 1.5rem auto 2rem;
+}
+
+.porto-home-logo .porto-mark {
+  --porto-mark-size: min(55vw, 11rem);
+}

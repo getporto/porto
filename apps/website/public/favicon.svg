@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Porto">
+  <title>Porto</title>
+  <rect width="120" height="120" rx="26" fill="#0D1117"/>
+  <g fill="none" stroke="#2DD4BF" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="9" d="M22 100V22h47q30 0 30 27T69 76H43"/>
+    <path stroke-width="6" d="m43 40 17-9 17 9v20l-17 9-17-9Z"/>
+    <path stroke-width="4.5" d="m43 40 17 9 17-9m-17 9v20"/>
+  </g>
+</svg>

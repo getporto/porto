@@ -1,0 +1,31 @@
+---
+import logoMarkup from '../assets/logo.svg?raw';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span class:list={['porto-mark', className]} aria-hidden="true" set:html={logoMarkup} />
+
+<style>
+  .porto-mark {
+    display: inline-flex;
+    flex: none;
+    width: var(--porto-mark-size, 120px);
+    height: var(--porto-mark-size, 120px);
+    color: var(--porto-teal);
+  }
+
+  .porto-mark :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  :global([data-theme='light']) .porto-mark {
+    color: var(--porto-deep-ocean);
+  }
+</style>
