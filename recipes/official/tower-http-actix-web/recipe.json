@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "tower-http/actix-web",
+  "version": "0.1.0",
+  "package": "tower-http",
+  "framework": "actix_web",
+  "compatibility": {
+    "min": "4.0.0",
+    "before": "5.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "tower-http": "^0.7"
+  }
+}

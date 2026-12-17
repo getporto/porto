@@ -22,11 +22,13 @@ pub fn apply(approved: &IntegrationPlan) -> Result<Vec<&'static str>, String> {
         return Err("The project changed after preview. Run the integration again.".into());
     }
 
-    let mut edits = current.operations.as_slice();
+    let mut edits = current.operations.clone();
     let mut native_ran = false;
-    if let Some((Operation::NativeInstall { executable, args }, rest)) = edits.split_first() {
+    while let Some(Operation::NativeInstall { executable, args }) = edits.first() {
+        let (executable, args) = (*executable, args.clone());
+        let rest = edits[1..].to_vec();
         let status = Command::new(executable)
-            .args(args)
+            .args(&args)
             .current_dir(root)
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -40,7 +42,6 @@ pub fn apply(approved: &IntegrationPlan) -> Result<Vec<&'static str>, String> {
                 "{executable} failed ({status}). No recipe files were edited. Inspect native changes and retry or run the previewed command directly for diagnostics."
             ));
         }
-        edits = rest;
         native_ran = true;
         let updated = replan(approved).map_err(|error| {
             format!("Native install completed, but revalidation failed: {error} No recipe files were edited.")
@@ -49,14 +50,16 @@ pub fn apply(approved: &IntegrationPlan) -> Result<Vec<&'static str>, String> {
             || updated.manager != current.manager
             || updated.framework_requirement != current.framework_requirement
             || updated.verification != current.verification
-            || updated.operations != edits
+            || updated.input_fingerprints != current.input_fingerprints
+            || updated.operations != rest
         {
             return Err("Native install completed, but dependencies or file preconditions no longer match the approved plan. No recipe files were edited. Review the project and run the integration again.".into());
         }
+        edits = updated.operations;
     }
 
     let mut completed = Vec::new();
-    for edit in edits {
+    for edit in &edits {
         let path = write_edit(root, edit)
             .map_err(|error| recovery_message(&completed, native_ran, &error))?;
         completed.push(path);
@@ -87,7 +90,7 @@ fn recovery_message(completed: &[&str], native_ran: bool, error: &str) -> String
     )
 }
 
-fn write_edit(root: &Path, operation: &Operation) -> Result<&'static str, String> {
+pub(crate) fn write_edit(root: &Path, operation: &Operation) -> Result<&'static str, String> {
     let (path, original, content) = match operation {
         Operation::CreateFile { path, content } => (*path, None, content.clone()),
         Operation::ReplacePrefix {
@@ -101,8 +104,21 @@ fn write_edit(root: &Path, operation: &Operation) -> Result<&'static str, String
                 .ok_or("Invalid planned file prefix.")?;
             (*path, Some(original.as_str()), format!("{after}{rest}"))
         }
-        Operation::NativeInstall { .. } | Operation::Artisan(_) => {
-            return Err("Unexpected native command during the file edit phase.".into());
+        Operation::AppendFile {
+            path,
+            original,
+            appended,
+        } => (
+            *path,
+            Some(original.as_str()),
+            format!("{original}{appended}"),
+        ),
+        Operation::NativeInstall { .. }
+        | Operation::Artisan(_)
+        | Operation::PrismaGenerate { .. }
+        | Operation::DashildInit { .. }
+        | Operation::PrismaMigrateDeploy { .. } => {
+            return Err("Unexpected command operation during the file edit phase.".into());
         }
     };
     check_content(root, path, original)?;

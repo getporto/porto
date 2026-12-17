@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "gorm/gorilla-mux",
+  "version": "0.1.0",
+  "package": "gorm.io/gorm",
+  "framework": "gorilla_mux",
+  "compatibility": {
+    "min": "1.0.0",
+    "before": "2.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "gorm.io/gorm": "^1.31.0"
+  }
+}

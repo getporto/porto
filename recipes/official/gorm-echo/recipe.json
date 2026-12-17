@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "gorm/echo",
+  "version": "0.1.0",
+  "package": "gorm.io/gorm",
+  "framework": "echo",
+  "compatibility": {
+    "min": "4.0.0",
+    "before": "5.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "gorm.io/gorm": "^1.31.0"
+  }
+}

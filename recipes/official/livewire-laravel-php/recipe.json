@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "livewire/laravel-php",
+  "version": "0.1.0",
+  "package": "livewire/livewire",
+  "aliases": [
+    "livewire",
+    "laravel-livewire"
+  ],
+  "framework": "laravel_php",
+  "compatibility": {
+    "min": "11.28.0",
+    "before": "14.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "livewire/livewire": "^4.4"
+  }
+}

@@ -6,7 +6,9 @@
 
 Detection reads one directory: `composer.json` indicates Composer, `Cargo.toml` Cargo, `go.mod` Go Modules, and `package.json` JavaScript. JavaScript evidence includes `packageManager` (supported name followed by `@` and a nonempty value; the bootstrap does not validate the version range) and native lockfile names: `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, and `bun.lockb`. Conflicting candidates are listed in npm, pnpm, Yarn, Bun order with warnings. Missing or invalid JavaScript manager evidence can produce warnings. Detection does not execute project code.
 
-Doctor also probes `composer`, `cargo`, `go`, `node`, `npm`, `pnpm`, `yarn`, and `bun` using `--version` (`go version` for Go). Probes use the caller's environment, suppress child output, and have no timeout. A version probe does not establish integration compatibility. General framework and workspace discovery are not implemented; the integration preview checks Astro-specific manifest evidence.
+Framework detection is read-only and reports declared evidence and warnings separately from manager warnings. JavaScript manifests detect Next.js (with App Router route-file evidence, or a Pages Router/incompatible warning), Astro, Express, NestJS (`@nestjs/core`), and Fastify. Cargo manifests detect Axum, Actix Web, Rocket, Warp, and Poem from `[dependencies]`, `[dev-dependencies]`, or `[build-dependencies]`. `go.mod` detects Gin, Echo v4, Fiber v3, Chi v5, and Gorilla Mux with their required module paths and versions. Selected-directory workspace/monorepo discovery remains unsupported.
+
+Doctor also probes `composer`, `cargo`, `go`, `node`, `npm`, `pnpm`, `yarn`, and `bun` using `--version` (`go version` for Go). Probes use the caller's environment, suppress child output, and have no timeout. A version probe does not establish integration compatibility.
 
 ## Layer A — Universal package management
 
@@ -154,6 +156,14 @@ Recipes are independent JSON files: bundled recipes live under `recipes/official
 - Preview shows the root, built-in recipe version, framework evidence, native manager, ordered operations, known file edits, and planned Verification. Unsupported forms, conflicting files, and linked paths stop planning. Dry-run makes no writes, subprocesses, or registry requests. Native side effects and lockfile contents are not predicted.
 - Apply requires an interactive terminal and the answer `yes` to the displayed plan. A no-op needs no approval. Porto replans before invoking the manager and checks the file edits again after a successful native command. If the manager fails, it skips recipe file edits; native changes may remain. Porto verifies the supported dependency declarations and source wiring after applying, without building or running the application. An interrupted or partial apply is not transactional; review the reported changes and preview again before retrying.
 
+### Implemented Next.js App Router integrations
+
+`porto integrate dashild` (or `dashild/nextjs-app-router`) and `porto integrate dashild-auth` (`dashild-better-auth/nextjs-app-router`) target an existing standalone Next.js 15–16 App Router project using pnpm, Prisma 7 with a `prisma-client` generator, and a recognized Prisma client module. The planner requires an App Router directory with route files and fails closed for Pages Router projects, ambiguous managers, incompatible Next versions, non-pnpm projects for Dashild, or unsupported Prisma declarations.
+
+The read-only plan lists dependency installs through pnpm, the exact `generator dashild` block to append to `prisma/schema.prisma`, `pnpm exec prisma generate`, `pnpm exec dashild init --auth none|better-auth --path /admin --yes`, every created/updated path, and the optional `pnpm exec prisma migrate deploy`. It verifies metadata format version 1 and runs `dashild doctor --json` when resource files exist. Existing panel, auth, route, generator, or Prisma auth-model collisions stop planning instead of being overwritten. For Better Auth, the schema is regenerated after Dashild appends its auth models. `--yes` approves required operations non-interactively; `--migrate` independently selects pending migrations and never runs implicitly. User bootstrap remains application-specific and is not run by Porto.
+
+`porto integrate tailwindcss` selects `tailwindcss/nextjs-app-router` on a compatible Next.js App Router project. It installs `tailwindcss` and `@tailwindcss/postcss` through the detected manager, creates or verifies `postcss.config.mjs`, and prepends the Tailwind import to the existing App Router global stylesheet while preserving its existing CSS. Conflicting PostCSS configuration or missing global stylesheet fails planning.
+
 ### Implemented Filament integration
 
 `porto integrate filament/filament` (or `porto integrate filament`) uses the bundled JSON `filament/laravel-php` recipe and [Filament's native panel installation workflow](https://filamentphp.com/docs/5.x/introduction/installation). `--recipe <file>` can load a local JSON recipe for the same supported family. It requires an installed Laravel PHP application with `vendor/autoload.php`, `bootstrap/providers.php`, and Laravel 11.28+, 12.x, or 13.x in `composer.lock`. Composer checks the runtime, extensions, and remaining platform constraints. Configure the application key and target database before setup; Porto does not generate keys or change database wiring.
@@ -176,11 +186,22 @@ porto integrate filament/filament --path /path/to/laravel-project --yes \
 
 Porto checks preview inputs again before execution, and changes to captured database configuration files stop subsequent database steps. The first failed command stops the sequence; completed package, file, and database changes are retained. User creation requires a reachable database with the application's user schema and will not replace an existing account in scripted mode.
 
+### Implemented dependency-only recipes
+
+The bundled catalog contains 320 official recipes. Express, NestJS, Fastify, additional Astro packages, Laravel ecosystem packages, and all Rust and Go framework recipes use only `install_dependencies`: they verify the declared framework version, delegate missing packages to the native manager (`pnpm`/`npm`/`yarn`/`bun`, `composer`, `cargo`, or `go`), verify dependency declarations, and do not modify application source or configuration. The plan states that framework wiring remains in the application.
+
+- JavaScript/TypeScript (100 recipes): Astro (20), Next.js App Router (20, including Tailwind, Dashild, and Dashild Better Auth), Express (20), NestJS (20), Fastify (20).
+- Rust (100 recipes): Axum, Actix Web, Rocket, Warp, and Poem (20 common crate integrations each).
+- Go (100 recipes): Gin, Echo, Fiber, Chi, and Gorilla Mux (20 common module integrations each).
+- Laravel PHP (20 recipes): Filament, Pint, Debugbar, IDE Helper, Pail, Livewire, Horizon, Telescope, Sanctum, Fortify, Socialite, Scout, Cashier, Reverb, Octane, and Spatie packages.
+
+Native behavior is disclosed in previews: Composer disables scripts and plugins; Cargo add may update `Cargo.toml`/`Cargo.lock` without building; Go get may update `go.mod`/`go.sum`; npm-family installs may run lifecycle scripts. Migrations, configuration publishing, middleware registration, and application code wiring are not performed by dependency-only recipes.
+
 ### Planned integrations
 
 | Proposed invocation | Context-dependent Integration Plan |
 |---|---|
-| `porto integrate tailwindcss` on more frameworks | Add recipes for Next.js, Vite-based projects, or Laravel where tested. |
+| Framework-specific wiring beyond dependency recipes | Add reviewed typed transformations and fixtures for Express/NestJS/Fastify middleware, Rust/Go framework setup, and additional Laravel publishing/migrations. |
 | `porto integrate sentry` | Resolve different canonical SDKs for Laravel, Next.js, or Rust from explicit mappings. A shared spelling never implies that packages are interchangeable. |
 | `porto integrate prisma` | Propose dependencies, initialization, and templates with placeholders. Do not invent credentials or apply database migrations automatically. |
 | `porto integrate playwright` | Resolve a framework-specific setup. Preview config and test scaffolding; disclose additional downloads or executable setup before approval. |

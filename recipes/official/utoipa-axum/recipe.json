@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "utoipa/axum",
+  "version": "0.1.0",
+  "package": "utoipa",
+  "framework": "axum",
+  "compatibility": {
+    "min": "0.8.0",
+    "before": "0.9.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "utoipa": "^6.0"
+  }
+}

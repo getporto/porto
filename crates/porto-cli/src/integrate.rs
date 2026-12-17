@@ -8,6 +8,7 @@ use porto_core::integration::{
     ArtisanStep, IntegrationPlan, Operation, RecipeColor, RecipeSource, Verification,
 };
 use porto_recipes::filament_laravel::{self, UserCredentials};
+use porto_recipes::nextjs;
 
 #[derive(clap::Args)]
 pub struct Args {
@@ -34,7 +35,7 @@ pub struct Args {
     /// Approve the Filament panel installer
     #[arg(long)]
     install_panel: bool,
-    /// Approve pending Laravel migrations against the configured database
+    /// Approve pending Laravel or Prisma migrations against the configured database
     #[arg(long)]
     migrate: bool,
     /// Approve creation of a Filament admin user
@@ -52,10 +53,11 @@ pub struct Args {
 }
 
 pub fn run(root: &Path, args: Args) -> ExitCode {
+    let preferred_frameworks = porto_recipes::preferred_frameworks(root);
     let plan = if let Some(url) = args.remote.as_deref() {
         porto_registry::resolve_public_key(url, args.public_key.as_deref()).and_then(|public_key| {
             porto_registry::load_remote(url, &public_key, args.offline).and_then(|bundle| {
-                let recipe = bundle.recipe_for(&args.package)?;
+                let recipe = bundle.recipe_for(&args.package, &preferred_frameworks)?;
                 porto_recipes::plan_with_content(root, &args.package, recipe)
             })
         })
@@ -69,10 +71,21 @@ pub fn run(root: &Path, args: Args) -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    if plan.manager != "composer"
-        && (args.yes || args.install_panel || args.migrate || args.create_user)
-    {
+    let laravel = plan.framework == "Laravel PHP";
+    let dashild = plan.recipe.starts_with("dashild");
+    let laravel_only = args.install_panel
+        || args.create_user
+        || args.user_name.is_some()
+        || args.user_email.is_some()
+        || args.password_stdin;
+    if !laravel && laravel_only {
         eprintln!("These approval flags are currently supported only for Laravel PHP recipes.");
+        return ExitCode::FAILURE;
+    }
+    if !laravel && !dashild && (args.yes || args.migrate) {
+        eprintln!(
+            "These approval flags are currently supported only for Laravel PHP and Next.js Dashild recipes."
+        );
         return ExitCode::FAILURE;
     }
     print_plan(&plan);
@@ -80,8 +93,17 @@ pub fn run(root: &Path, args: Args) -> ExitCode {
         println!("\nNo files were modified and no commands were executed.");
         return ExitCode::SUCCESS;
     }
-    if plan.manager == "composer" {
+    if laravel {
         return match apply_filament(&plan, args) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(error) => {
+                eprintln!("{error}");
+                ExitCode::FAILURE
+            }
+        };
+    }
+    if dashild {
+        return match apply_dashild(&plan, args) {
             Ok(()) => ExitCode::SUCCESS,
             Err(error) => {
                 eprintln!("{error}");
@@ -105,6 +127,49 @@ pub fn run(root: &Path, args: Args) -> ExitCode {
             ExitCode::FAILURE
         }
     }
+}
+
+fn apply_dashild(plan: &IntegrationPlan, args: Args) -> Result<(), String> {
+    let required = plan
+        .operations
+        .iter()
+        .any(|operation| !matches!(operation, Operation::PrismaMigrateDeploy { .. }));
+    let has_migrate = plan
+        .operations
+        .iter()
+        .any(|operation| matches!(operation, Operation::PrismaMigrateDeploy { .. }));
+    if args.migrate && !has_migrate {
+        return Err(
+            "This recipe does not offer the Prisma migration step. No operations were applied."
+                .into(),
+        );
+    }
+    if (required || args.migrate) && !args.yes {
+        if !io::stdin().is_terminal() || !io::stderr().is_terminal() {
+            return Err("Applying an integration requires an interactive terminal. Use --dry-run to preview without applying, or --yes with explicit Dashild flags.".into());
+        }
+        if !ask("\nApply this Dashild integration plan?")? {
+            return Err("Integration cancelled. No operations were applied.".into());
+        }
+    }
+    let migrate = if args.migrate {
+        true
+    } else if args.yes {
+        false
+    } else if has_migrate {
+        ask("Do you want to run pending Prisma migrations against the configured database?")?
+    } else {
+        false
+    };
+    nextjs::apply(plan, migrate)?;
+    if migrate {
+        println!("Dashild integration verified. Prisma migrations were applied as approved.");
+    } else {
+        println!(
+            "Dashild integration verified. Pending database migrations and user bootstrap remain separate."
+        );
+    }
+    Ok(())
 }
 
 fn apply_filament(plan: &IntegrationPlan, args: Args) -> Result<(), String> {
@@ -262,6 +327,12 @@ pub(crate) fn print_plan(plan: &IntegrationPlan) {
         plan.framework, plan.framework_requirement,
     );
     println!("Package manager: {}", plan.manager);
+    if !plan.notes.is_empty() {
+        println!("\nNotes:");
+        for note in &plan.notes {
+            println!("  {note}");
+        }
+    }
 
     println!("\nPlanned operations:");
     if plan.operations.is_empty() {
@@ -271,14 +342,19 @@ pub(crate) fn print_plan(plan: &IntegrationPlan) {
         match operation {
             Operation::NativeInstall { executable, args } => {
                 println!("  Run in project: {executable} {}", args.join(" "));
-                if plan.manager == "composer" {
-                    println!(
+                match plan.manager {
+                    "composer" => println!(
                         "    May contact registries and update native files; Composer scripts and plugins are disabled."
-                    );
-                } else {
-                    println!(
+                    ),
+                    "cargo" => println!(
+                        "    May contact registries and update Cargo.toml and Cargo.lock; no build is run."
+                    ),
+                    "go" => {
+                        println!("    May contact module proxies and update go.mod and go.sum.")
+                    }
+                    _ => println!(
                         "    May contact registries, update native files, and run lifecycle scripts."
-                    );
+                    ),
                 }
             }
             Operation::Artisan(step) => {
@@ -308,6 +384,48 @@ pub(crate) fn print_plan(plan: &IntegrationPlan) {
                 print_lines('-', before);
                 print_lines('+', after);
             }
+            Operation::AppendFile { path, appended, .. } => {
+                println!("  Append to {path}");
+                print_lines('+', appended);
+            }
+            Operation::PrismaGenerate { executable, args } => {
+                println!("  Run in project: {executable} {}", args.join(" "));
+                println!(
+                    "    Regenerates the Prisma client and Dashild metadata with the project's Prisma CLI."
+                );
+            }
+            Operation::DashildInit {
+                executable,
+                args,
+                better_auth,
+                creates,
+                updates,
+            } => {
+                println!("  Run in project: {executable} {}", args.join(" "));
+                println!(
+                    "    Uses the project's installed Dashild CLI to write the {}.",
+                    if *better_auth {
+                        "Better Auth panel"
+                    } else {
+                        "panel wired to your own authentication"
+                    }
+                );
+                println!("    Creates:");
+                for path in creates {
+                    println!("      {path}");
+                }
+                println!("    Updates:");
+                for path in updates {
+                    println!("      {path}");
+                }
+            }
+            Operation::PrismaMigrateDeploy { executable, args } => {
+                println!(
+                    "  Optional (approval required): {executable} {}",
+                    args.join(" ")
+                );
+                println!("    Apply pending Prisma migrations against the configured database.");
+            }
         }
     }
 
@@ -328,6 +446,14 @@ pub(crate) fn print_plan(plan: &IntegrationPlan) {
             Verification::FilamentLoginRoute => {
                 println!(
                     "  Check the admin login route after panel installation and before user creation."
+                );
+            }
+            Verification::PrismaMetadata { path } => {
+                println!("  Check generated Dashild metadata at {path}.");
+            }
+            Verification::DashildDoctor => {
+                println!(
+                    "  Run Dashild doctor diagnostics when resource files exist and require a clean report."
                 );
             }
         }

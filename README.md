@@ -18,7 +18,7 @@ Porto aims to make that last mile predictable:
 - **Local-first by design.** Porto needs no account, backend, database, or telemetry. Remote recipe catalogs are optional and signed.
 - **Small and inspectable.** The CLI is written in Rust, with a thin command layer over reusable libraries.
 
-Porto is early-stage software. The current release provides native package-manager delegation, recipe validation and search, signed remote recipe catalogs, and integrations for Tailwind CSS 4 on Astro and Filament 5 on Laravel PHP. Other ecosystems and framework integrations are still in progress; see the [roadmap](docs/roadmap.md).
+Porto is early-stage software. The `0.2.0` source tree provides native package-manager delegation, recipe validation and search, signed remote recipe catalogs, a 320-recipe official catalog, framework wiring for Astro integrations/Tailwind, Next.js App Router Tailwind and Dashild, and Filament 5 on Laravel PHP. Express, NestJS, Fastify, additional Astro/Laravel packages, Rust, and Go framework recipes are explicitly dependency-only and delegate installation to the native package manager without modifying application code. See the [roadmap](docs/roadmap.md).
 
 ## Install
 
@@ -115,10 +115,29 @@ Global behavior worth knowing:
 
 ### Integrations and recipes
 
-The integration catalog currently includes:
+The bundled catalog contains **320 official recipes**:
 
-- **Tailwind CSS 4 on Astro** — `porto integrate tailwindcss --dry-run`
-- **Filament 5 on Laravel PHP** — `porto integrate filament/filament --dry-run`
+| Framework family | Recipes | Highlights |
+| --- | --- | --- |
+| Astro | 20 | Tailwind CSS 4, official framework integrations and adapters, plus dependency-only packages |
+| Next.js App Router | 20 | Tailwind CSS 4, Dashild, Dashild with Better Auth, and dependency-only packages |
+| Express | 20 | Dependency-only middleware and utility recipes |
+| NestJS | 20 | Dependency-only module, validation, and utility recipes |
+| Fastify | 20 | Dependency-only plugin recipes |
+| Laravel PHP | 20 | Filament 5 wiring plus dependency-only ecosystem packages |
+| Axum, Actix Web, Rocket, Warp, Poem | 20 each | Dependency-only crate recipes per framework |
+| Gin, Echo, Fiber, Chi, Gorilla Mux | 20 each | Dependency-only module recipes per framework |
+
+Wiring recipes preview exact file edits or framework CLI steps and fail closed on collisions. Dependency-only recipes check the declared framework version and delegate package installation to Composer, Cargo, Go, or the detected JavaScript manager; they do not write framework configuration or application code.
+
+```sh
+porto integrate tailwindcss --dry-run
+porto integrate dashild --dry-run
+porto integrate filament/filament --dry-run
+porto integrate cors --dry-run
+porto integrate serde --dry-run
+porto integrate github.com/google/uuid --dry-run
+```
 
 Recipes are independent JSON files. Official recipes live in `recipes/official/` in this repository, and community recipes live in the separate [getporto/recipes](https://github.com/getporto/recipes) repository.
 

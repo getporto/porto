@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "cashier/laravel-php",
+  "version": "0.1.0",
+  "package": "laravel/cashier",
+  "framework": "laravel_php",
+  "compatibility": {
+    "min": "12.0.0",
+    "before": "14.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "laravel/cashier": "^16.12"
+  }
+}

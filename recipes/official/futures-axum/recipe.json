@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "futures/axum",
+  "version": "0.1.0",
+  "package": "futures",
+  "framework": "axum",
+  "compatibility": {
+    "min": "0.8.0",
+    "before": "0.9.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "futures": "^0.3"
+  }
+}

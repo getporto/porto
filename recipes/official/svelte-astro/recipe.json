@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "svelte/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/svelte",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "dependencies": {
+    "@astrojs/svelte": "^9.1",
+    "svelte": "^5.43"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_svelte"
+  ],
+  "aliases": [
+    "svelte",
+    "astro-svelte"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "pgx/echo",
+  "version": "0.1.0",
+  "package": "github.com/jackc/pgx/v5",
+  "framework": "echo",
+  "compatibility": {
+    "min": "4.0.0",
+    "before": "5.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "github.com/jackc/pgx/v5": "^5.13.0"
+  }
+}

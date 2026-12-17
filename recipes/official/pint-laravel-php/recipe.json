@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "pint/laravel-php",
+  "version": "0.1.0",
+  "package": "laravel/pint",
+  "aliases": [
+    "pint",
+    "laravel-pint"
+  ],
+  "framework": "laravel_php",
+  "compatibility": {
+    "min": "11.28.0",
+    "before": "14.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dev_dependencies": {
+    "laravel/pint": "^1.33"
+  }
+}

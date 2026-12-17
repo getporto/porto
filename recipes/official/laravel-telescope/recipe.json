@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "telescope/laravel-php",
+  "version": "0.1.0",
+  "package": "laravel/telescope",
+  "framework": "laravel_php",
+  "compatibility": {
+    "min": "12.0.0",
+    "before": "14.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dev_dependencies": {
+    "laravel/telescope": "^5.29"
+  }
+}

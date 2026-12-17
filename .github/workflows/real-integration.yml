@@ -43,3 +43,22 @@ jobs:
         env:
           PORTO_BIN: ${{ github.workspace }}/target/debug/porto
         run: bash tests/real-integration.sh laravel
+
+  dashild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup show
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+      - run: cargo build --locked -p porto-cli
+      - name: Run real Next.js/Dashild integration
+        env:
+          PORTO_BIN: ${{ github.workspace }}/target/debug/porto
+        run: bash tests/real-integration.sh dashild

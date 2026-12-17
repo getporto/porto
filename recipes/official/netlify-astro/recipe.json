@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "netlify/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/netlify",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "dependencies": {
+    "@astrojs/netlify": "^8.2"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_netlify"
+  ],
+  "aliases": [
+    "netlify",
+    "astro-netlify"
+  ]
+}

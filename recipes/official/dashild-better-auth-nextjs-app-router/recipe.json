@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "dashild-better-auth/nextjs-app-router",
+  "version": "0.1.0",
+  "package": "better-auth",
+  "aliases": [
+    "dashild-auth"
+  ],
+  "framework": "nextjs_app_router",
+  "compatibility": {
+    "min": "15.0.0",
+    "before": "17.0.0"
+  },
+  "dependencies": {
+    "@dashild/core": "0.1.0-alpha.15",
+    "@dashild/admin": "0.1.0-alpha.15",
+    "@dashild/prisma": "0.1.0-alpha.15",
+    "@prisma/client": "^7.10.0",
+    "better-auth": "^1.7.27"
+  },
+  "dev_dependencies": {
+    "@dashild/cli": "0.1.0-alpha.15",
+    "prisma": "^7.10.0"
+  },
+  "steps": [
+    "install_dependencies",
+    "dashild_prisma_generator",
+    "dashild_prisma_generate",
+    "dashild_init_better_auth",
+    "dashild_doctor",
+    "dashild_migrate"
+  ]
+}

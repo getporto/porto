@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "limiter/fiber",
+  "version": "0.1.0",
+  "package": "github.com/ulule/limiter/v3",
+  "framework": "fiber",
+  "compatibility": {
+    "min": "3.0.0",
+    "before": "4.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "github.com/ulule/limiter/v3": "^3.11.0"
+  }
+}

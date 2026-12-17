@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "diesel/poem",
+  "version": "0.1.0",
+  "package": "diesel",
+  "framework": "poem",
+  "compatibility": {
+    "min": "3.0.0",
+    "before": "4.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "diesel": "^2.4"
+  }
+}

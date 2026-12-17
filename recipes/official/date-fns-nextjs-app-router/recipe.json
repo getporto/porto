@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "date-fns/nextjs-app-router",
+  "version": "0.1.0",
+  "package": "date-fns",
+  "framework": "nextjs_app_router",
+  "compatibility": {
+    "min": "15.0.0",
+    "before": "17.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "date-fns": "^4.0"
+  }
+}

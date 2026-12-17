@@ -5,8 +5,8 @@
 | Crate | Implemented today | Proposed responsibility |
 |---|---|---|
 | `porto-core` | `Project` model and typed preview-only Integration Plan | Shared target and evidence types, capabilities, operation results, and errors |
-| `porto-adapters` | Directory-local detection, native version probes, typed native `add`, `remove`, `install`, `update`, `outdated`, and `audit` delegation, and manifest-only `list` inspection | Project Intelligence, Framework Detectors, Package Manager Adapters, and framework-specific transformations |
-| `porto-recipes` | Bundled JSON recipes, local recipe loading/validation, static catalog index and signed bundle generation, read-only planning, and approved application | Broader recipe selection and cross-platform execution hardening |
+| `porto-adapters` | Directory-local detection with read-only framework evidence for Next.js, Astro, Express, NestJS, Fastify, Rust web frameworks, and Go web frameworks; native version probes; typed native operations; manifest-only `list` inspection | Project Intelligence, Framework Detectors, Package Manager Adapters, and framework-specific transformations |
+| `porto-recipes` | 320 bundled JSON recipes, local recipe loading/validation, dependency-only planning, Astro/Next.js/Tailwind/Dashild/Filament transformations, static catalog index and signed bundle generation, read-only planning, and approved application | Broader framework-specific wiring beyond dependency recipes and cross-platform execution hardening |
 | `porto-registry` | Ed25519 key/signature tooling, signed remote bundle loading, verified local cache, and Porto release metadata lookup | Future package metadata Registry Providers and additional remote recipe distribution schemes |
 | `porto-cli` | Clap commands, shared target selection for native operations, manifest list filters, self-update confirmation, and Integration Plan rendering | Argument parsing, rendering, approval prompts, and exit status; reusable libraries own rules |
 
@@ -38,7 +38,7 @@ flowchart TD
     H --> J
 ```
 
-The implemented Integration Plan records the root, declared framework evidence, recipe identity and revision, whether the recipe came from the bundled catalog or a local file, selected manager, typed operations, and planned Verification. Local recipe files are bounded data validated by the same schema and capability checks; they cannot inject commands or code. Preview shows known edits and identifies native effects that cannot be predicted. The CLI asks for approval; the recipe library rebuilds the plan before execution, revalidates after native installation, and reports completed file edits and passive Verification. Authenticated digests and serialized plan approvals belong to external recipe distribution. Planning does not execute project code.
+The implemented Integration Plan records the root, declared framework evidence, recipe identity and revision, whether the recipe came from the bundled catalog or a local file, selected manager, typed operations, notes, and planned Verification. Local recipe files are bounded data validated by the same schema and capability checks; they cannot inject commands or code. Preview shows known edits and identifies native effects that cannot be predicted. Express, NestJS, Fastify, Rust, Go, and additional Astro/Laravel recipes are explicitly dependency-only plans that delegate to the native manager and leave application wiring untouched; Astro integrations, Next.js Tailwind, Dashild, and Filament use reviewed typed transformations or framework CLIs with collision and preconditions. The CLI asks for approval; the recipe library rebuilds the plan before execution, revalidates after native installation, and reports completed file edits and passive Verification. Authenticated digests and serialized plan approvals belong to external recipe distribution. Planning does not execute project code.
 
 ## Recipe catalog ownership
 

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "testify/echo",
+  "version": "0.1.0",
+  "package": "github.com/stretchr/testify",
+  "framework": "echo",
+  "compatibility": {
+    "min": "4.0.0",
+    "before": "5.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "github.com/stretchr/testify": "^1.12.0"
+  }
+}

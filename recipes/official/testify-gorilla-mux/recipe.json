@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "testify/gorilla-mux",
+  "version": "0.1.0",
+  "package": "github.com/stretchr/testify",
+  "framework": "gorilla_mux",
+  "compatibility": {
+    "min": "1.0.0",
+    "before": "2.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "github.com/stretchr/testify": "^1.12.0"
+  }
+}

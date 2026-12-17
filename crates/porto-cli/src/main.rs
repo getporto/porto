@@ -98,6 +98,25 @@ fn main() -> std::process::ExitCode {
         if let Some(warning) = &project.warning {
             println!("  Warning: {warning}");
         }
+        for framework in &project.frameworks {
+            let router = match (framework.id, framework.router) {
+                ("nextjs", Some("app")) => " (App Router)",
+                ("nextjs", Some("pages")) => " (Pages Router)",
+                _ => "",
+            };
+            let version = framework
+                .version
+                .as_deref()
+                .map_or_else(String::new, |version| format!("; {version}"));
+            println!(
+                "  Framework: {}{router}{version} [{}]",
+                framework.name,
+                framework.evidence.join(", ")
+            );
+            if let Some(warning) = &framework.warning {
+                println!("    Warning: {warning}");
+            }
+        }
     }
     if matches!(cli.command, Action::Doctor) {
         println!("\nNative tools (version probes):");

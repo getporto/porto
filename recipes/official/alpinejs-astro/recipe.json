@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "alpinejs/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/alpinejs",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "dependencies": {
+    "@astrojs/alpinejs": "^1.0",
+    "alpinejs": "^3.0"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_alpinejs"
+  ],
+  "aliases": [
+    "alpine",
+    "astro-alpine"
+  ],
+  "dev_dependencies": {
+    "@types/alpinejs": "^3.0"
+  }
+}

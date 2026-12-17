@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "tower-http/poem",
+  "version": "0.1.0",
+  "package": "tower-http",
+  "framework": "poem",
+  "compatibility": {
+    "min": "3.0.0",
+    "before": "4.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "tower-http": "^0.7"
+  }
+}

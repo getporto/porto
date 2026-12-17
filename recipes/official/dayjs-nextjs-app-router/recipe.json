@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "dayjs/nextjs-app-router",
+  "version": "0.1.0",
+  "package": "dayjs",
+  "framework": "nextjs_app_router",
+  "compatibility": {
+    "min": "15.0.0",
+    "before": "17.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "dayjs": "^1.0"
+  }
+}

@@ -6,12 +6,14 @@ use porto_core::integration::{IntegrationPlan, RecipeSource};
 
 mod execution;
 pub mod filament_laravel;
+pub mod install_only;
+pub mod nextjs;
 mod recipe;
 pub mod registry;
 mod tailwind_astro;
 
 pub use execution::apply;
-pub use recipe::RecipeSummary;
+pub use recipe::{RecipeSummary, preferred_frameworks};
 pub use registry::CatalogRecipe;
 
 pub fn plan(root: &Path, package: &str) -> Result<IntegrationPlan, String> {
@@ -23,7 +25,7 @@ pub fn plan_with_recipe(
     package: &str,
     file: Option<&Path>,
 ) -> Result<IntegrationPlan, String> {
-    plan_source(root, recipe::select(package, file)?)
+    plan_source(root, recipe::select(package, file, root)?)
 }
 
 pub fn plan_with_content(
@@ -69,6 +71,20 @@ fn plan_source(root: &Path, source: recipe::Source) -> Result<IntegrationPlan, S
     match source.recipe.framework {
         recipe::Framework::Astro => tailwind_astro::plan(&root, source),
         recipe::Framework::LaravelPhp => filament_laravel::plan(&root, source),
+        recipe::Framework::NextjsAppRouter => nextjs::plan(&root, source),
+        recipe::Framework::Express
+        | recipe::Framework::Nestjs
+        | recipe::Framework::Fastify
+        | recipe::Framework::Axum
+        | recipe::Framework::ActixWeb
+        | recipe::Framework::Rocket
+        | recipe::Framework::Warp
+        | recipe::Framework::Poem
+        | recipe::Framework::Gin
+        | recipe::Framework::Echo
+        | recipe::Framework::Fiber
+        | recipe::Framework::Chi
+        | recipe::Framework::GorillaMux => install_only::plan(&root, source),
     }
 }
 

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "jsonwebtoken/express",
+  "version": "0.1.0",
+  "package": "jsonwebtoken",
+  "framework": "express",
+  "compatibility": {
+    "min": "4.18.0",
+    "before": "6.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "jsonwebtoken": "^9.0"
+  }
+}

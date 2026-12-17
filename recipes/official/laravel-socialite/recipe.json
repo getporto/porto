@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "socialite/laravel-php",
+  "version": "0.1.0",
+  "package": "laravel/socialite",
+  "framework": "laravel_php",
+  "compatibility": {
+    "min": "12.0.0",
+    "before": "14.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "laravel/socialite": "^5.33"
+  }
+}

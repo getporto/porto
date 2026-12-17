@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "next-themes/nextjs-app-router",
+  "version": "0.1.0",
+  "package": "next-themes",
+  "framework": "nextjs_app_router",
+  "compatibility": {
+    "min": "15.0.0",
+    "before": "17.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "next-themes": "^0.4"
+  }
+}

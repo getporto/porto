@@ -63,7 +63,25 @@ impl Index {
             if entry.id.is_empty()
                 || entry.version.is_empty()
                 || entry.package.is_empty()
-                || !matches!(entry.framework.as_str(), "astro" | "laravel_php")
+                || !matches!(
+                    entry.framework.as_str(),
+                    "astro"
+                        | "laravel_php"
+                        | "nextjs_app_router"
+                        | "express"
+                        | "nestjs"
+                        | "fastify"
+                        | "axum"
+                        | "actix_web"
+                        | "rocket"
+                        | "warp"
+                        | "poem"
+                        | "gin"
+                        | "echo"
+                        | "fiber"
+                        | "chi"
+                        | "gorilla_mux"
+                )
                 || entry.sha256.len() != 64
                 || !entry
                     .sha256

@@ -23,6 +23,7 @@ pub struct IntegrationPlan {
     pub input_fingerprints: Vec<(&'static str, Option<u64>)>,
     pub operations: Vec<Operation>,
     pub verification: Vec<Verification>,
+    pub notes: Vec<String>,
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -42,7 +43,7 @@ pub enum RecipeColor {
     Cyan,
 }
 
-#[derive(PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub enum Operation {
     NativeInstall {
         executable: &'static str,
@@ -58,6 +59,26 @@ pub enum Operation {
         original: String,
         before: String,
         after: String,
+    },
+    AppendFile {
+        path: &'static str,
+        original: String,
+        appended: String,
+    },
+    PrismaGenerate {
+        executable: &'static str,
+        args: Vec<String>,
+    },
+    DashildInit {
+        executable: &'static str,
+        args: Vec<String>,
+        better_auth: bool,
+        creates: Vec<String>,
+        updates: Vec<String>,
+    },
+    PrismaMigrateDeploy {
+        executable: &'static str,
+        args: Vec<String>,
     },
 }
 
@@ -96,4 +117,6 @@ pub enum Verification {
     DependencyDeclared { package: String, constraint: String },
     FileContains { path: &'static str, text: String },
     FilamentLoginRoute,
+    PrismaMetadata { path: &'static str },
+    DashildDoctor,
 }

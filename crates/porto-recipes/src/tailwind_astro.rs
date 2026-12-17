@@ -18,7 +18,6 @@ const LAYOUT: &str = "src/layouts/Layout.astro";
 const INDEX: &str = "src/pages/index.astro";
 const CSS_IMPORT: &str = r#"@import "tailwindcss";"#;
 const ASTRO_IMPORT: &str = "import { defineConfig } from 'astro/config';";
-const VITE_IMPORT: &str = "import tailwindcss from '@tailwindcss/vite';";
 const VITE_PLUGIN: &str = "vite: { plugins: [tailwindcss()] },";
 const MAX_FILE_BYTES: u64 = 256 * 1024;
 
@@ -60,41 +59,48 @@ pub(super) fn plan(root: &Path, source: Source) -> Result<IntegrationPlan, Strin
         ),
     };
 
-    let mut args = vec![manager.add_subcommand().into()];
-    let mut verification = Vec::new();
-    let mut exact = false;
-    for (package, constraint) in recipe.dependencies_in_order() {
-        match dependency(&manifest, package)? {
-            None => {
-                exact |= is_exact(constraint);
-                args.push(format!("{package}@{constraint}"));
-            }
-            Some(version) if satisfies(version, constraint) => {}
-            Some(_) => {
-                return Err(format!(
-                    "Existing dependency {package} is incompatible with {constraint} in package.json."
-                ));
-            }
-        }
-        verification.push(Verification::DependencyDeclared {
-            package: package.into(),
-            constraint: constraint.into(),
-        });
-    }
-
     let mut operations = Vec::new();
-    if args.len() > 1 {
-        if exact {
-            let flag = match manager {
-                Manager::Npm | Manager::Pnpm => "--save-exact",
-                _ => "--exact",
-            };
-            args.insert(1, flag.into());
+    let mut verification = Vec::new();
+    for dev in [false, true] {
+        let dependencies: Vec<_> = if dev {
+            recipe.dev_dependencies_in_order().collect()
+        } else {
+            recipe.regular_dependencies_in_order().collect()
+        };
+        let mut args = manager.add_arguments(dev, false);
+        let base_len = args.len();
+        let mut exact = false;
+        for (package, constraint) in dependencies {
+            match dependency(&manifest, package)? {
+                None => {
+                    exact |= is_exact(constraint);
+                    args.push(format!("{package}@{constraint}"));
+                }
+                Some(version) if satisfies(version, constraint) => {}
+                Some(_) => {
+                    return Err(format!(
+                        "Existing dependency {package} is incompatible with {constraint} in package.json."
+                    ));
+                }
+            }
+            verification.push(Verification::DependencyDeclared {
+                package: package.into(),
+                constraint: constraint.into(),
+            });
         }
-        operations.push(Operation::NativeInstall {
-            executable: manager.executable(),
-            args,
-        });
+        if args.len() > base_len {
+            if exact {
+                let flag = match manager {
+                    Manager::Npm | Manager::Pnpm => "--save-exact",
+                    _ => "--exact",
+                };
+                args.insert(1, flag.into());
+            }
+            operations.push(Operation::NativeInstall {
+                executable: manager.executable(),
+                args,
+            });
+        }
     }
     for step in &recipe.steps {
         match step {
@@ -109,6 +115,14 @@ pub(super) fn plan(root: &Path, source: Source) -> Result<IntegrationPlan, Strin
             Step::AstroTailwindEntry => {
                 let (entry, import) = plan_entry(root, &mut operations)?;
                 verification.push(file_check(entry, &import));
+            }
+            step if step.is_astro_network_step() => {
+                let added = plan_astro_integration(root, *step, &mut operations)?;
+                verification.push(file_check(
+                    CONFIG,
+                    &format!("import {} from '{}';", added.0, added.1),
+                ));
+                verification.push(file_check(CONFIG, &format!("{}()", added.0)));
             }
             _ => {}
         }
@@ -129,10 +143,11 @@ pub(super) fn plan(root: &Path, source: Source) -> Result<IntegrationPlan, Strin
         input_fingerprints: Vec::new(),
         operations,
         verification,
+        notes: Vec::new(),
     })
 }
 
-fn dependency<'a>(manifest: &'a Value, name: &str) -> Result<Option<&'a str>, String> {
+pub(super) fn dependency<'a>(manifest: &'a Value, name: &str) -> Result<Option<&'a str>, String> {
     let mut requirement = None;
     for section in [
         "dependencies",
@@ -161,6 +176,81 @@ fn dependency<'a>(manifest: &'a Value, name: &str) -> Result<Option<&'a str>, St
 }
 
 fn plan_config(root: &Path, operations: &mut Vec<Operation>) -> Result<(), String> {
+    let content = read_config(root)?;
+    let mut config = AstroConfig::parse(&content).ok_or_else(|| {
+        format!("Unsupported edits in {CONFIG}; review the Astro Tailwind wiring manually.")
+    })?;
+    if config.tailwind_vite {
+        return Ok(());
+    }
+    config.add_import("tailwindcss", "@tailwindcss/vite");
+    config.tailwind_vite = true;
+    let rendered = config.render();
+    operations.push(Operation::ReplacePrefix {
+        path: CONFIG,
+        original: content.clone(),
+        before: content,
+        after: rendered,
+    });
+    Ok(())
+}
+
+fn plan_astro_integration(
+    root: &Path,
+    step: Step,
+    operations: &mut Vec<Operation>,
+) -> Result<(&'static str, &'static str), String> {
+    let (ident, module, kind) = astro_integration(step);
+    let content = read_config(root)?;
+    let mut config = AstroConfig::parse(&content).ok_or_else(|| {
+        format!("Unsupported edits in {CONFIG}; review the Astro configuration manually.")
+    })?;
+    match kind {
+        AstroAddKind::Integration => {
+            if !config.integrations.contains(&ident) {
+                config.add_import(ident, module);
+                config.integrations.push(ident);
+            } else {
+                return Ok((ident, module));
+            }
+        }
+        AstroAddKind::Adapter => {
+            if let Some(existing) = config.adapter {
+                if existing != ident {
+                    return Err(format!(
+                        "Conflicting Astro adapter {existing} in {CONFIG}; review the deployment adapter manually."
+                    ));
+                }
+                return Ok((ident, module));
+            }
+            config.add_import(ident, module);
+            config.adapter = Some(ident);
+        }
+        AstroAddKind::Sitemap => {
+            if config.site.is_none() {
+                return Err(format!(
+                    "Configure `site` in {CONFIG} before adding @astrojs/sitemap."
+                ));
+            }
+            if !config.integrations.contains(&ident) {
+                config.add_import(ident, module);
+                config.integrations.push(ident);
+            } else {
+                return Ok((ident, module));
+            }
+        }
+    }
+    let rendered = config.render();
+    operations.push(Operation::ReplacePrefix {
+        path: CONFIG,
+        original: content.clone(),
+        before: content,
+        after: rendered,
+    });
+    Ok((ident, module))
+}
+
+fn read_config(root: &Path) -> Result<String, String> {
     for path in [
         "astro.config.js",
         "astro.config.ts",
@@ -174,39 +264,9 @@ fn plan_config(root: &Path, operations: &mut Vec<Operation>) -> Result<(), Strin
             ));
         }
     }
-    let content = read_project_file(root, CONFIG)?.ok_or_else(|| {
+    read_project_file(root, CONFIG)?.ok_or_else(|| {
         format!("Missing {CONFIG}; the proof of concept requires an existing starter config.")
-    })?;
-    let line_ending = if content.contains("\r\n") {
-        "\r\n"
-    } else {
-        "\n"
-    };
-    for (prefix, comment) in [
-        ("", ""),
-        ("// @ts-check\n", "// https://astro.build/config\n"),
-    ] {
-        let before =
-            format!("{prefix}{ASTRO_IMPORT}\n\n{comment}export default defineConfig({{}});\n")
-                .replace('\n', line_ending);
-        let after = format!("{prefix}{ASTRO_IMPORT}\n{VITE_IMPORT}\n\n{comment}export default defineConfig({{\n  {VITE_PLUGIN}\n}});\n")
-            .replace('\n', line_ending);
-        if content == after {
-            return Ok(());
-        }
-        if content == before {
-            operations.push(Operation::ReplacePrefix {
-                path: CONFIG,
-                original: content,
-                before,
-                after,
-            });
-            return Ok(());
-        }
-    }
-    Err(format!(
-        "Unsupported edits in {CONFIG}; review the Astro Tailwind wiring manually."
-    ))
+    })
 }
 
 fn plan_stylesheet(root: &Path, operations: &mut Vec<Operation>) -> Result<(), String> {
@@ -347,4 +407,284 @@ pub(super) fn read_project_file_with_limit(
         ));
     }
     Ok(Some(contents))
+}
+
+// ---------------------------------------------------------------------------
+// Supported Astro configuration subset
+// ---------------------------------------------------------------------------
+
+const KNOWN_IMPORTS: &[(&str, &str)] = &[
+    ("tailwindcss", "@tailwindcss/vite"),
+    ("react", "@astrojs/react"),
+    ("vue", "@astrojs/vue"),
+    ("svelte", "@astrojs/svelte"),
+    ("solid", "@astrojs/solid-js"),
+    ("preact", "@astrojs/preact"),
+    ("alpinejs", "@astrojs/alpinejs"),
+    ("mdx", "@astrojs/mdx"),
+    ("markdoc", "@astrojs/markdoc"),
+    ("lit", "@astrojs/lit"),
+    ("partytown", "@astrojs/partytown"),
+    ("cloudflare", "@astrojs/cloudflare"),
+    ("netlify", "@astrojs/netlify"),
+    ("vercel", "@astrojs/vercel"),
+    ("node", "@astrojs/node"),
+    ("sitemap", "@astrojs/sitemap"),
+];
+
+#[derive(Clone, Copy)]
+enum AstroAddKind {
+    Integration,
+    Adapter,
+    Sitemap,
+}
+
+fn astro_integration(step: Step) -> (&'static str, &'static str, AstroAddKind) {
+    match step {
+        Step::AstroReact => ("react", "@astrojs/react", AstroAddKind::Integration),
+        Step::AstroVue => ("vue", "@astrojs/vue", AstroAddKind::Integration),
+        Step::AstroSvelte => ("svelte", "@astrojs/svelte", AstroAddKind::Integration),
+        Step::AstroSolidJs => ("solid", "@astrojs/solid-js", AstroAddKind::Integration),
+        Step::AstroPreact => ("preact", "@astrojs/preact", AstroAddKind::Integration),
+        Step::AstroAlpinejs => ("alpinejs", "@astrojs/alpinejs", AstroAddKind::Integration),
+        Step::AstroMdx => ("mdx", "@astrojs/mdx", AstroAddKind::Integration),
+        Step::AstroMarkdoc => ("markdoc", "@astrojs/markdoc", AstroAddKind::Integration),
+        Step::AstroLit => ("lit", "@astrojs/lit", AstroAddKind::Integration),
+        Step::AstroPartytown => ("partytown", "@astrojs/partytown", AstroAddKind::Integration),
+        Step::AstroCloudflare => ("cloudflare", "@astrojs/cloudflare", AstroAddKind::Adapter),
+        Step::AstroNetlify => ("netlify", "@astrojs/netlify", AstroAddKind::Adapter),
+        Step::AstroVercel => ("vercel", "@astrojs/vercel", AstroAddKind::Adapter),
+        Step::AstroNode => ("node", "@astrojs/node", AstroAddKind::Adapter),
+        Step::AstroSitemap => ("sitemap", "@astrojs/sitemap", AstroAddKind::Sitemap),
+        _ => unreachable!("only Astro integration steps reach mapping"),
+    }
+}
+
+struct AstroConfig {
+    ts_check: bool,
+    comment: bool,
+    crlf: bool,
+    imports: Vec<(&'static str, &'static str)>,
+    tailwind_vite: bool,
+    integrations: Vec<&'static str>,
+    adapter: Option<&'static str>,
+    site: Option<String>,
+}
+
+impl AstroConfig {
+    fn parse(content: &str) -> Option<Self> {
+        let crlf = content.contains("\r\n");
+        let normalized = content.replace("\r\n", "\n");
+        let body = normalized.strip_suffix('\n')?;
+        let lines: Vec<&str> = body.split('\n').collect();
+        let mut index = 0;
+        let ts_check = lines.get(index).copied() == Some("// @ts-check");
+        if ts_check {
+            index += 1;
+        }
+        if lines.get(index).copied() != Some(ASTRO_IMPORT) {
+            return None;
+        }
+        index += 1;
+        let mut config = Self {
+            ts_check,
+            comment: false,
+            crlf,
+            imports: Vec::new(),
+            tailwind_vite: false,
+            integrations: Vec::new(),
+            adapter: None,
+            site: None,
+        };
+        while let Some(line) = lines.get(index).copied() {
+            if let Some((ident, module)) = parse_import(line) {
+                let (expected_ident, _) = KNOWN_IMPORTS
+                    .iter()
+                    .find(|(_, module_name)| *module_name == module)?;
+                if *expected_ident != ident || config.imports.iter().any(|(name, _)| *name == ident)
+                {
+                    return None;
+                }
+                config.imports.push((ident, module));
+                index += 1;
+            } else {
+                break;
+            }
+        }
+        if lines.get(index).copied() != Some("") {
+            return None;
+        }
+        index += 1;
+        if lines.get(index).copied() == Some("// https://astro.build/config") {
+            config.comment = true;
+            index += 1;
+        }
+        match lines.get(index).copied()? {
+            "export default defineConfig({});" => {
+                if index + 1 != lines.len() {
+                    return None;
+                }
+                if !config.imports.is_empty() {
+                    return None;
+                }
+                return Some(config);
+            }
+            "export default defineConfig({" => index += 1,
+            _ => return None,
+        }
+        loop {
+            let line = lines.get(index).copied()?;
+            if line == "});" {
+                if index + 1 != lines.len() {
+                    return None;
+                }
+                break;
+            }
+            if line == "  vite: { plugins: [tailwindcss()] }," {
+                if config.tailwind_vite {
+                    return None;
+                }
+                config.tailwind_vite = true;
+            } else if let Some(rest) = line
+                .strip_prefix("  integrations: [")
+                .and_then(|value| value.strip_suffix("],"))
+            {
+                if !config.integrations.is_empty() || rest.is_empty() {
+                    return None;
+                }
+                for call in rest.split(", ") {
+                    let call = call.strip_suffix("()")?;
+                    let ident = KNOWN_IMPORTS
+                        .iter()
+                        .find(|(name, _)| *name == call)
+                        .map(|(name, _)| *name)?;
+                    if config.integrations.contains(&ident) {
+                        return None;
+                    }
+                    config.integrations.push(ident);
+                }
+            } else if let Some(rest) = line
+                .strip_prefix("  adapter: ")
+                .and_then(|value| value.strip_suffix(','))
+            {
+                let ident = match rest {
+                    "cloudflare()" => "cloudflare",
+                    "netlify()" => "netlify",
+                    "vercel()" => "vercel",
+                    "node({ mode: 'standalone' })" => "node",
+                    _ => return None,
+                };
+                if config.adapter.is_some() {
+                    return None;
+                }
+                config.adapter = Some(ident);
+            } else if line.starts_with("  site: ") {
+                let rest = line
+                    .strip_prefix("  site: ")
+                    .and_then(|value| value.strip_suffix(','))?;
+                if config.site.is_some()
+                    || rest.len() < 2
+                    || !((rest.starts_with('\'') && rest.ends_with('\''))
+                        || (rest.starts_with('"') && rest.ends_with('"')))
+                    || rest.chars().any(char::is_control)
+                {
+                    return None;
+                }
+                config.site = Some(rest.to_owned());
+            } else {
+                return None;
+            }
+            index += 1;
+        }
+        for (ident, _) in &config.imports {
+            let used = if *ident == "tailwindcss" {
+                config.tailwind_vite
+            } else {
+                config.integrations.contains(ident) || config.adapter == Some(*ident)
+            };
+            if !used {
+                return None;
+            }
+        }
+        for ident in config.integrations.iter().copied().chain(config.adapter) {
+            if !config.imports.iter().any(|(name, _)| *name == ident) {
+                return None;
+            }
+        }
+        if config.tailwind_vite
+            && !config
+                .imports
+                .iter()
+                .any(|(name, _)| *name == "tailwindcss")
+        {
+            return None;
+        }
+        Some(config)
+    }
+
+    fn add_import(&mut self, ident: &'static str, module: &'static str) {
+        if !self.imports.iter().any(|(name, _)| *name == ident) {
+            self.imports.push((ident, module));
+        }
+    }
+
+    fn render(&self) -> String {
+        let mut lines = Vec::new();
+        if self.ts_check {
+            lines.push("// @ts-check".to_owned());
+        }
+        lines.push(ASTRO_IMPORT.to_owned());
+        for (ident, module) in &self.imports {
+            lines.push(format!("import {ident} from '{module}';"));
+        }
+        lines.push(String::new());
+        if self.comment {
+            lines.push("// https://astro.build/config".to_owned());
+        }
+        let mut properties = Vec::new();
+        if let Some(site) = &self.site {
+            properties.push(format!("  site: {site},"));
+        }
+        if self.tailwind_vite {
+            properties.push(format!("  {VITE_PLUGIN}"));
+        }
+        if !self.integrations.is_empty() {
+            let calls: Vec<String> = self
+                .integrations
+                .iter()
+                .map(|ident| format!("{ident}()"))
+                .collect();
+            properties.push(format!("  integrations: [{}],", calls.join(", ")));
+        }
+        if let Some(adapter) = self.adapter {
+            let call = match adapter {
+                "node" => "node({ mode: 'standalone' })".to_owned(),
+                other => format!("{other}()"),
+            };
+            properties.push(format!("  adapter: {call},"));
+        }
+        if properties.is_empty() {
+            lines.push("export default defineConfig({});".to_owned());
+        } else {
+            lines.push("export default defineConfig({".to_owned());
+            lines.extend(properties);
+            lines.push("});".to_owned());
+        }
+        let mut rendered = lines.join("\n");
+        rendered.push('\n');
+        if self.crlf {
+            rendered = rendered.replace('\n', "\r\n");
+        }
+        rendered
+    }
+}
+
+fn parse_import(line: &str) -> Option<(&'static str, &'static str)> {
+    let rest = line.strip_prefix("import ")?;
+    let (ident, module) = rest.split_once(" from '")?;
+    let module = module.strip_suffix("';")?;
+    let known = KNOWN_IMPORTS
+        .iter()
+        .find(|(name, module_name)| *name == ident && *module_name == module)?;
+    Some(*known)
 }

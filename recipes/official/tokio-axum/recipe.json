@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "tokio/axum",
+  "version": "0.1.0",
+  "package": "tokio",
+  "framework": "axum",
+  "compatibility": {
+    "min": "0.8.0",
+    "before": "0.9.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "tokio": "^1.0"
+  }
+}

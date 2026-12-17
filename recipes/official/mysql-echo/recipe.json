@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "mysql/echo",
+  "version": "0.1.0",
+  "package": "github.com/go-sql-driver/mysql",
+  "framework": "echo",
+  "compatibility": {
+    "min": "4.0.0",
+    "before": "5.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "github.com/go-sql-driver/mysql": "^1.11.0"
+  }
+}

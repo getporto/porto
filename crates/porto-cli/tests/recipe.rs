@@ -179,6 +179,41 @@ fn generates_static_index_matching_catalog_and_searches_bundled_or_local_index()
     assert!(framework.status.success());
     assert!(String::from_utf8_lossy(&framework.stdout).contains("filament/laravel-php@0.1.0"));
 
+    let next = porto(&["search", "next"], None);
+    assert!(next.status.success(), "{next:?}");
+    let next_text = String::from_utf8_lossy(&next.stdout);
+    assert!(
+        next_text.contains("dashild/nextjs-app-router@0.1.0"),
+        "{next_text}"
+    );
+    assert!(
+        next_text.contains("tailwindcss/nextjs-app-router@0.1.0"),
+        "{next_text}"
+    );
+
+    let dashild = porto(&["search", "dashild"], None);
+    assert!(dashild.status.success(), "{dashild:?}");
+    let dashild_text = String::from_utf8_lossy(&dashild.stdout);
+    assert!(dashild_text.contains("dashild/nextjs-app-router@0.1.0"));
+    assert!(dashild_text.contains("dashild-better-auth/nextjs-app-router@0.1.0"));
+
+    let axum = porto(&["search", "axum"], None);
+    assert!(axum.status.success(), "{axum:?}");
+    let axum_text = String::from_utf8_lossy(&axum.stdout);
+    assert!(axum_text.contains("serde/axum@0.1.0"), "{axum_text}");
+    assert!(axum_text.contains("tower-http/axum@0.1.0"), "{axum_text}");
+    assert_eq!(axum_text.matches("— package").count(), 20, "{axum_text}");
+
+    let gin = porto(&["search", "gin"], None);
+    assert!(gin.status.success(), "{gin:?}");
+    let gin_text = String::from_utf8_lossy(&gin.stdout);
+    assert!(gin_text.contains("uuid/gin@0.1.0"), "{gin_text}");
+    assert_eq!(
+        gin_text.matches("/gin@0.1.0 — package").count(),
+        20,
+        "{gin_text}"
+    );
+
     let alias = porto(
         &[
             "search",

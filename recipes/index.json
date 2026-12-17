@@ -2,6 +2,676 @@
   "schema": 1,
   "recipes": [
     {
+      "id": "activitylog/laravel-php",
+      "version": "0.1.0",
+      "package": "spatie/laravel-activitylog",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-activitylog/recipe.json",
+      "sha256": "ff98751dc0f45cdd93076553dc2245814e39ad417028d6ed7cb2c3fc8384b49a"
+    },
+    {
+      "id": "alpinejs/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/alpinejs",
+      "aliases": [
+        "alpine",
+        "astro-alpine"
+      ],
+      "framework": "astro",
+      "path": "official/alpinejs-astro/recipe.json",
+      "sha256": "29d11acacd2f82f8d0a5e06b704fc8c7bcf165bb7746b63824bb6ac6062b592c"
+    },
+    {
+      "id": "anyhow/actix-web",
+      "version": "0.1.0",
+      "package": "anyhow",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/anyhow-actix-web/recipe.json",
+      "sha256": "271338a76ed557b979a953a8449dae52bfd04d337e80e214ae7350a6ed1a269d"
+    },
+    {
+      "id": "anyhow/axum",
+      "version": "0.1.0",
+      "package": "anyhow",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/anyhow-axum/recipe.json",
+      "sha256": "91f3a3d141f97a67bc0becfbb9e376f2f0d51481c4a5aaa406d56248451d8d1a"
+    },
+    {
+      "id": "anyhow/poem",
+      "version": "0.1.0",
+      "package": "anyhow",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/anyhow-poem/recipe.json",
+      "sha256": "1311ebd3fed4ff28034f3da416c3b82b7ba98ff35c08526658fa9904b77d1ad4"
+    },
+    {
+      "id": "anyhow/rocket",
+      "version": "0.1.0",
+      "package": "anyhow",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/anyhow-rocket/recipe.json",
+      "sha256": "cab5ca17cca846e0feb0274c0318074e8ecf4bda8637fad216eb2e093b3e1a7f"
+    },
+    {
+      "id": "anyhow/warp",
+      "version": "0.1.0",
+      "package": "anyhow",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/anyhow-warp/recipe.json",
+      "sha256": "f2c72cff5159103d668a071e7a9c78680fc1c2adba65ca1f7358935081c5ecef"
+    },
+    {
+      "id": "astro-check/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/check",
+      "aliases": [],
+      "framework": "astro",
+      "path": "official/astro-check-astro/recipe.json",
+      "sha256": "354e0980cc85e794e3c7a13b0006ac03d49aca62cb843451c21822864b3263a4"
+    },
+    {
+      "id": "astro-icon/astro",
+      "version": "0.1.0",
+      "package": "astro-icon",
+      "aliases": [],
+      "framework": "astro",
+      "path": "official/astro-icon-astro/recipe.json",
+      "sha256": "ab0197b045cb6a5c26919eba2700d68b594d0bab72f82c0967b7f9123d4c5b12"
+    },
+    {
+      "id": "async-trait/actix-web",
+      "version": "0.1.0",
+      "package": "async-trait",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/async-trait-actix-web/recipe.json",
+      "sha256": "96ec60e747be6e3abad4050ba5066ab5293c43c79c4e8e466fb11d9f7432e204"
+    },
+    {
+      "id": "async-trait/axum",
+      "version": "0.1.0",
+      "package": "async-trait",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/async-trait-axum/recipe.json",
+      "sha256": "d0a7277b6440e23b31188f9ee8eeb028d4b2ba29fa7fe53879e4da23076b07e3"
+    },
+    {
+      "id": "async-trait/poem",
+      "version": "0.1.0",
+      "package": "async-trait",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/async-trait-poem/recipe.json",
+      "sha256": "5334ec39734ddd7a6ec7f6075094db4d6f0b43875ded2eb08b51a513948585ad"
+    },
+    {
+      "id": "async-trait/rocket",
+      "version": "0.1.0",
+      "package": "async-trait",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/async-trait-rocket/recipe.json",
+      "sha256": "6c01b3af859b7b7a54b8463bfb99bcceb62bd1616c104936e8733909811f7be2"
+    },
+    {
+      "id": "async-trait/warp",
+      "version": "0.1.0",
+      "package": "async-trait",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/async-trait-warp/recipe.json",
+      "sha256": "e7816565e2370c1626559bff3644b43e1798993b5769c47e1e4ebbe93510918a"
+    },
+    {
+      "id": "axios/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/axios",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/axios-nestjs/recipe.json",
+      "sha256": "d36151a449f71af9037e1fef07f767944fca14b4ba3936e6853df15b7b59d994"
+    },
+    {
+      "id": "axios/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "axios",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/axios-nextjs-app-router/recipe.json",
+      "sha256": "717ddc4d9fc7e89565878153d42e3af5825776c6686121f7cfe46d199c6fafa0"
+    },
+    {
+      "id": "bcryptjs/express",
+      "version": "0.1.0",
+      "package": "bcryptjs",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/bcryptjs-express/recipe.json",
+      "sha256": "e35b35781a689bbb39f42da9fa5ea7c2a9de0668ac445102a12c95e7a44a295f"
+    },
+    {
+      "id": "body-parser/express",
+      "version": "0.1.0",
+      "package": "body-parser",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/body-parser-express/recipe.json",
+      "sha256": "df5c589c440bf7ad18a53efdfaf67a0140a8a8b6df26f82cb9b9856287392d5d"
+    },
+    {
+      "id": "bullmq/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/bullmq",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/bullmq-nestjs/recipe.json",
+      "sha256": "4b57fcda83728da860ccb62a34e5c34a7023845f357d9295899cd517f9f1fedf"
+    },
+    {
+      "id": "cache-manager/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/cache-manager",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/cache-manager-nestjs/recipe.json",
+      "sha256": "54ed19f033503cb87b084e6ed1e908a2b33df6d8fe24f5710b2e9070d816a07a"
+    },
+    {
+      "id": "casbin/chi",
+      "version": "0.1.0",
+      "package": "github.com/casbin/casbin/v2",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/casbin-chi/recipe.json",
+      "sha256": "3b427021853f5d8c6e00cf82cac2f5640a36183dfd70396de464169f54db51f8"
+    },
+    {
+      "id": "casbin/echo",
+      "version": "0.1.0",
+      "package": "github.com/casbin/casbin/v2",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/casbin-echo/recipe.json",
+      "sha256": "85543554f807a8298f55d3b588f7fbad05e529c0a6da397e8426cf1ffa9a2ec5"
+    },
+    {
+      "id": "casbin/fiber",
+      "version": "0.1.0",
+      "package": "github.com/casbin/casbin/v2",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/casbin-fiber/recipe.json",
+      "sha256": "1d291609300971761778ab3e2d4364dc95150c36878d02409955631c0191f536"
+    },
+    {
+      "id": "casbin/gin",
+      "version": "0.1.0",
+      "package": "github.com/casbin/casbin/v2",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/casbin-gin/recipe.json",
+      "sha256": "74cd4c3da38a81374cec4e3a460de479b3077b60a8e6a8fcc41080f6485771f9"
+    },
+    {
+      "id": "casbin/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/casbin/casbin/v2",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/casbin-gorilla-mux/recipe.json",
+      "sha256": "8fad9b7e4b3f8c361bae6fd9560d6c472bfa1e14f9895ad3ddc3f76e4832b665"
+    },
+    {
+      "id": "cashier/laravel-php",
+      "version": "0.1.0",
+      "package": "laravel/cashier",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-cashier/recipe.json",
+      "sha256": "762e4c68e12f843af91ed4c2b77f726711adba4e411e5e8be57e603fd59ade29"
+    },
+    {
+      "id": "chrono/actix-web",
+      "version": "0.1.0",
+      "package": "chrono",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/chrono-actix-web/recipe.json",
+      "sha256": "d5951f0b1b0b0c370e001ae6032309c476144f363550d07815cf30ad3a74f61e"
+    },
+    {
+      "id": "chrono/axum",
+      "version": "0.1.0",
+      "package": "chrono",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/chrono-axum/recipe.json",
+      "sha256": "a07ed869126d538eb717c94b7c2de74bc0df9c7169d406f05e048aab5b061c39"
+    },
+    {
+      "id": "chrono/poem",
+      "version": "0.1.0",
+      "package": "chrono",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/chrono-poem/recipe.json",
+      "sha256": "a73f7d009247d93b673bb72bbeaf71621a87dcef948b2882d0a5018bf1e122c4"
+    },
+    {
+      "id": "chrono/rocket",
+      "version": "0.1.0",
+      "package": "chrono",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/chrono-rocket/recipe.json",
+      "sha256": "72a7c9d01fba6f7f0a226dce49aa69b1e2a9a30a6513746a519e7de0817b6378"
+    },
+    {
+      "id": "chrono/warp",
+      "version": "0.1.0",
+      "package": "chrono",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/chrono-warp/recipe.json",
+      "sha256": "ef7401f01e70572f4fc36e4fedbcababbbfc7122957f304c78be06780b1e6d64"
+    },
+    {
+      "id": "class-transformer/nestjs",
+      "version": "0.1.0",
+      "package": "class-transformer",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/class-transformer-nestjs/recipe.json",
+      "sha256": "98e265a529416cc1618042ef00a2576cb794f1fdac187d068416037f1eef48c1"
+    },
+    {
+      "id": "class-validator/nestjs",
+      "version": "0.1.0",
+      "package": "class-validator",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/class-validator-nestjs/recipe.json",
+      "sha256": "a6daf8f53cca0a4b6bbc00356cbfdf86878f1a38a0ca9625db677cb563ad20a2"
+    },
+    {
+      "id": "class-variance-authority/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "class-variance-authority",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/class-variance-authority-nextjs-app-router/recipe.json",
+      "sha256": "7c5ee91b7747590abf9f29c8e0a86ce6a263bce17a6b71aea7350b551134c90a"
+    },
+    {
+      "id": "cloudflare/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/cloudflare",
+      "aliases": [
+        "cloudflare",
+        "astro-cloudflare"
+      ],
+      "framework": "astro",
+      "path": "official/cloudflare-astro/recipe.json",
+      "sha256": "6d765ab522af9cd5bd0f000604a9969156d8d64d62ff032cdc417330c2ece816"
+    },
+    {
+      "id": "compress/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/compress",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/compress-fastify/recipe.json",
+      "sha256": "ccf879b79355b7ecb5562e0c208599a3507c3ac2d925a86af70e00fbf8daef90"
+    },
+    {
+      "id": "compression/express",
+      "version": "0.1.0",
+      "package": "compression",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/compression-express/recipe.json",
+      "sha256": "b11c00d344a9f1aa88ae6c50404531d235047e53a059869b181f1cf971d0f160"
+    },
+    {
+      "id": "config/actix-web",
+      "version": "0.1.0",
+      "package": "config",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/config-actix-web/recipe.json",
+      "sha256": "448b18d3b0892de91bc5136a65a8a2a0360d36100a482fc3ff0d53f2094b1e84"
+    },
+    {
+      "id": "config/axum",
+      "version": "0.1.0",
+      "package": "config",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/config-axum/recipe.json",
+      "sha256": "1272240f26d88d52cdf08fd44769afeac8693d495de04dc8e81bf4051e254ec4"
+    },
+    {
+      "id": "config/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/config",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/config-nestjs/recipe.json",
+      "sha256": "8de36320027666b2b20635a0029a7f72d522aab81efb40165c0c42068db0c1a5"
+    },
+    {
+      "id": "config/poem",
+      "version": "0.1.0",
+      "package": "config",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/config-poem/recipe.json",
+      "sha256": "e67f14ed99b85815fc1ff1ac5c19ca106797c1334b1ca4ca38fc89d51b725451"
+    },
+    {
+      "id": "config/rocket",
+      "version": "0.1.0",
+      "package": "config",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/config-rocket/recipe.json",
+      "sha256": "f18ec56e6928bfc964ce1c89d5bef0ddcb795a391cabf6195c4754e1a0b126db"
+    },
+    {
+      "id": "config/warp",
+      "version": "0.1.0",
+      "package": "config",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/config-warp/recipe.json",
+      "sha256": "7b113620e35a8130ea3c401e5a1973e02969757216dac95ec0e7120702a9663c"
+    },
+    {
+      "id": "cookie-parser/express",
+      "version": "0.1.0",
+      "package": "cookie-parser",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/cookie-parser-express/recipe.json",
+      "sha256": "6f484ee5df0530d550241e851253bb9453c7abbb9e2be983d1c77e843b290e4d"
+    },
+    {
+      "id": "cookie/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/cookie",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/cookie-fastify/recipe.json",
+      "sha256": "3651a5f93830e466cd98b6784463a8dc36a010ad052f81706b587c3fb65c5a95"
+    },
+    {
+      "id": "cors/chi",
+      "version": "0.1.0",
+      "package": "github.com/rs/cors",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/cors-chi/recipe.json",
+      "sha256": "b90689cbad01f6b2537b6b85553be147054967d188ae2e1389770b39149249bd"
+    },
+    {
+      "id": "cors/echo",
+      "version": "0.1.0",
+      "package": "github.com/rs/cors",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/cors-echo/recipe.json",
+      "sha256": "5be64f7bcb67c6148a530cc9576c86d43e6c6f8ee666630ba4b63d68dfcb4c09"
+    },
+    {
+      "id": "cors/express",
+      "version": "0.1.0",
+      "package": "cors",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/cors-express/recipe.json",
+      "sha256": "be8f5b3f1077ad134fa20bb047d5a37fc966f8c7637d36679f78116a1054d187"
+    },
+    {
+      "id": "cors/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/cors",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/cors-fastify/recipe.json",
+      "sha256": "aff3386dfcb59ae7540e181e7d8450e5796e9969207b959566f4d07446c4b517"
+    },
+    {
+      "id": "cors/fiber",
+      "version": "0.1.0",
+      "package": "github.com/rs/cors",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/cors-fiber/recipe.json",
+      "sha256": "c49eeeae0666ea7ef8b0fc544ac999ad28e85e20d8de759ab4f5d3915d4912eb"
+    },
+    {
+      "id": "cors/gin",
+      "version": "0.1.0",
+      "package": "github.com/rs/cors",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/cors-gin/recipe.json",
+      "sha256": "96b24d53abdb9b82bb8083366605c6c527bcf9cb20b1b8b25cbdfe74fb4e46ac"
+    },
+    {
+      "id": "cors/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/rs/cors",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/cors-gorilla-mux/recipe.json",
+      "sha256": "7c8e49910f329dd7e1e9458c440b81db8a4dee12187e5b9934e1e7666760ad8b"
+    },
+    {
+      "id": "dashild-better-auth/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "better-auth",
+      "aliases": [
+        "dashild-auth"
+      ],
+      "framework": "nextjs_app_router",
+      "path": "official/dashild-better-auth-nextjs-app-router/recipe.json",
+      "sha256": "6517a409b679561c4a1bc4c97d97d69fa1ebc8de6d4de6c42d66a8f8965966a6"
+    },
+    {
+      "id": "dashild/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "@dashild/core",
+      "aliases": [
+        "dashild"
+      ],
+      "framework": "nextjs_app_router",
+      "path": "official/dashild-nextjs-app-router/recipe.json",
+      "sha256": "0409a4220ec330fd4f4520a745587e4946a0c3b7b3445c26e11af40ff72c4f2e"
+    },
+    {
+      "id": "date-fns/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "date-fns",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/date-fns-nextjs-app-router/recipe.json",
+      "sha256": "69700cb9af3f46bd59393b97a4440d8947b90f9bd8559c9cec052d6526315c76"
+    },
+    {
+      "id": "dayjs/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "dayjs",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/dayjs-nextjs-app-router/recipe.json",
+      "sha256": "eef52393bd0252e8618514998644fe804f057b2dd5a7a30f4a7e380995ea84af"
+    },
+    {
+      "id": "debugbar/laravel-php",
+      "version": "0.1.0",
+      "package": "barryvdh/laravel-debugbar",
+      "aliases": [
+        "debugbar",
+        "laravel-debugbar"
+      ],
+      "framework": "laravel_php",
+      "path": "official/laravel-debugbar/recipe.json",
+      "sha256": "c69220cc211f406b4f29ac0b488350c640afb155d10c64317899a59af71d9883"
+    },
+    {
+      "id": "diesel/actix-web",
+      "version": "0.1.0",
+      "package": "diesel",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/diesel-actix-web/recipe.json",
+      "sha256": "54eb9cf883cc7bd8d649ef3a4181100129e209c2d17c1aa2d8d214c75866c297"
+    },
+    {
+      "id": "diesel/axum",
+      "version": "0.1.0",
+      "package": "diesel",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/diesel-axum/recipe.json",
+      "sha256": "4b86eaf59c9ec3dae45dcdf7426ff31eef6f99812735cec4e1de56c6c93448fc"
+    },
+    {
+      "id": "diesel/poem",
+      "version": "0.1.0",
+      "package": "diesel",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/diesel-poem/recipe.json",
+      "sha256": "7273f7fe8ad1a6eaccf382e214b5bf552e96958d6003a1ad4393f45fc27ac544"
+    },
+    {
+      "id": "diesel/rocket",
+      "version": "0.1.0",
+      "package": "diesel",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/diesel-rocket/recipe.json",
+      "sha256": "858084b6edb7e27306b7bab7a4519116512c3f701f3116d59b9fcbbdd0bca398"
+    },
+    {
+      "id": "diesel/warp",
+      "version": "0.1.0",
+      "package": "diesel",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/diesel-warp/recipe.json",
+      "sha256": "a54b1fd37ab2a9f7384cb400021990f37bf4d480e84fb6d41bf408210819d7e7"
+    },
+    {
+      "id": "dotenv/express",
+      "version": "0.1.0",
+      "package": "dotenv",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/dotenv-express/recipe.json",
+      "sha256": "bbceb2a8605377d1c61f88bef04f987a9df040595c6f1c9cdb3a59d6932d1cf8"
+    },
+    {
+      "id": "dotenvy/actix-web",
+      "version": "0.1.0",
+      "package": "dotenvy",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/dotenvy-actix-web/recipe.json",
+      "sha256": "63569bc61786f8c046a5baa679ae02a9ad9f94577e021ce2aa7deb0868f999a4"
+    },
+    {
+      "id": "dotenvy/axum",
+      "version": "0.1.0",
+      "package": "dotenvy",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/dotenvy-axum/recipe.json",
+      "sha256": "386345852b371cb29b2b7e79ee3fd1a626d5ea71d0a7f9d479b1129eff5122a4"
+    },
+    {
+      "id": "dotenvy/poem",
+      "version": "0.1.0",
+      "package": "dotenvy",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/dotenvy-poem/recipe.json",
+      "sha256": "50b082f40d83c098f3996b54ed8b5aa9048c7abba3fc0ec2b8b33fd69c72d1e1"
+    },
+    {
+      "id": "dotenvy/rocket",
+      "version": "0.1.0",
+      "package": "dotenvy",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/dotenvy-rocket/recipe.json",
+      "sha256": "ad1e60aa9fb27d6d9eada03fb42be68966848fd840c7784dab622b11ecd46246"
+    },
+    {
+      "id": "dotenvy/warp",
+      "version": "0.1.0",
+      "package": "dotenvy",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/dotenvy-warp/recipe.json",
+      "sha256": "c99120ff3ed5d437212bc10870b9b1b075e1a7f2f760c35059ba2a9354c7e77b"
+    },
+    {
+      "id": "etag/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/etag",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/etag-fastify/recipe.json",
+      "sha256": "716616e5e8b3154f3fa556471036e3fb2bb0a1b928813beed8664432053a4fc5"
+    },
+    {
+      "id": "event-emitter/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/event-emitter",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/event-emitter-nestjs/recipe.json",
+      "sha256": "15c44214c0eeb1935d9ae9c8bbf07f304105e62cab522330b267f446cd41d4b9"
+    },
+    {
+      "id": "express-rate-limit/express",
+      "version": "0.1.0",
+      "package": "express-rate-limit",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/express-rate-limit-express/recipe.json",
+      "sha256": "3e0f0e824c8fe84d773eba36234400b03f31d69250d0584162bfc4e633852f30"
+    },
+    {
+      "id": "express-validator/express",
+      "version": "0.1.0",
+      "package": "express-validator",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/express-validator-express/recipe.json",
+      "sha256": "289e8b848269d276ff899a1efe34a394d3be4d15020a96e5f85b1407391851da"
+    },
+    {
+      "id": "fastify-plugin/fastify",
+      "version": "0.1.0",
+      "package": "fastify-plugin",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/fastify-plugin-fastify/recipe.json",
+      "sha256": "36f3683b8ac9f704d95d8b45e6b0916455a3b1cf681223e391909c6c2308dfa5"
+    },
+    {
       "id": "filament/laravel-php",
       "version": "0.1.0",
       "package": "filament/filament",
@@ -13,6 +683,1477 @@
       "sha256": "f36cbaeb1bb94c3c3d1928c6a8cfb68620fecdbcb7c051d2497eb30a9b9cbea5"
     },
     {
+      "id": "formbody/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/formbody",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/formbody-fastify/recipe.json",
+      "sha256": "4e85c1fb45adcff705268a6e1496b1b82c95fa411c8c31435f406043d128285e"
+    },
+    {
+      "id": "fortify/laravel-php",
+      "version": "0.1.0",
+      "package": "laravel/fortify",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-fortify/recipe.json",
+      "sha256": "c9937ec7e5ec09d1e211780bdcc11e3e2f0213bdaf8710e6bfb81386e0df92ad"
+    },
+    {
+      "id": "futures/actix-web",
+      "version": "0.1.0",
+      "package": "futures",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/futures-actix-web/recipe.json",
+      "sha256": "5352e43e37ab3480325cde5573d76ae41b596b4f7047cb2642d9b9effb740296"
+    },
+    {
+      "id": "futures/axum",
+      "version": "0.1.0",
+      "package": "futures",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/futures-axum/recipe.json",
+      "sha256": "112c1e74879fcbfa54c7c814eff88f4f14305e43941abdac2cd8957137157444"
+    },
+    {
+      "id": "futures/poem",
+      "version": "0.1.0",
+      "package": "futures",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/futures-poem/recipe.json",
+      "sha256": "ed8e14628e84bfd4d2137a09a7bf2f1805225d1befd131cf1e7f483298be0075"
+    },
+    {
+      "id": "futures/rocket",
+      "version": "0.1.0",
+      "package": "futures",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/futures-rocket/recipe.json",
+      "sha256": "954f2f1fb24f4a19dd8fc1790c3d0446567ccfa12858759c5805b08cd8fd6ff1"
+    },
+    {
+      "id": "futures/warp",
+      "version": "0.1.0",
+      "package": "futures",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/futures-warp/recipe.json",
+      "sha256": "0680300568bda5cb578724142b8b779c022d6c897fa23226d9529d11099856c5"
+    },
+    {
+      "id": "go-redis/chi",
+      "version": "0.1.0",
+      "package": "github.com/redis/go-redis/v9",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/go-redis-chi/recipe.json",
+      "sha256": "82d1d4aed37f4705cd9cbccf5b5ff9f5ee478532ec2dc4433030d0a1cd3c3d6e"
+    },
+    {
+      "id": "go-redis/echo",
+      "version": "0.1.0",
+      "package": "github.com/redis/go-redis/v9",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/go-redis-echo/recipe.json",
+      "sha256": "6b8803b19ab39b7110ceba11bc0a6a4d384cb6ec0c494fcaabe9e9b850a6f7d5"
+    },
+    {
+      "id": "go-redis/fiber",
+      "version": "0.1.0",
+      "package": "github.com/redis/go-redis/v9",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/go-redis-fiber/recipe.json",
+      "sha256": "748c169a38520a46ed037d78cb5b8d69a3577a5d512c341f576c257b10bd4f53"
+    },
+    {
+      "id": "go-redis/gin",
+      "version": "0.1.0",
+      "package": "github.com/redis/go-redis/v9",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/go-redis-gin/recipe.json",
+      "sha256": "e8419e114fabcd6da2d5bc4aa1359dd6d5b865eab94f5a6817aa6202c3e2c814"
+    },
+    {
+      "id": "go-redis/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/redis/go-redis/v9",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/go-redis-gorilla-mux/recipe.json",
+      "sha256": "8862c1968b4dcbe5296c728ede596b06387a21792b8cdc8994a2f1086afc1a0c"
+    },
+    {
+      "id": "godotenv/chi",
+      "version": "0.1.0",
+      "package": "github.com/joho/godotenv",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/godotenv-chi/recipe.json",
+      "sha256": "e2cf0b76c914f08fe7a0b5b07131a6829a54685bcf7a3e77bf952ccea5b6b388"
+    },
+    {
+      "id": "godotenv/echo",
+      "version": "0.1.0",
+      "package": "github.com/joho/godotenv",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/godotenv-echo/recipe.json",
+      "sha256": "0cb84fe76c29dc986520285ef42221e38d19ea09b388f1d6a0ad7e23938188fe"
+    },
+    {
+      "id": "godotenv/fiber",
+      "version": "0.1.0",
+      "package": "github.com/joho/godotenv",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/godotenv-fiber/recipe.json",
+      "sha256": "402026b312bbf19f1539545c1be78c9e7bb0fc0a4f8c02e2ad01fa4b8272b252"
+    },
+    {
+      "id": "godotenv/gin",
+      "version": "0.1.0",
+      "package": "github.com/joho/godotenv",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/godotenv-gin/recipe.json",
+      "sha256": "87e6c7230ed69463ef549de70a813355acaf98a42a114babcdd2c38c86e7bfb3"
+    },
+    {
+      "id": "godotenv/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/joho/godotenv",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/godotenv-gorilla-mux/recipe.json",
+      "sha256": "942a18f35e9d16b109d5b0090f3314564a62dcbb6b64755e34a84cdb7892af31"
+    },
+    {
+      "id": "gorm/chi",
+      "version": "0.1.0",
+      "package": "gorm.io/gorm",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/gorm-chi/recipe.json",
+      "sha256": "c7a124478de8d3403f228e95a39f97443e1d9e014247fda5c5e14abe5ff57164"
+    },
+    {
+      "id": "gorm/echo",
+      "version": "0.1.0",
+      "package": "gorm.io/gorm",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/gorm-echo/recipe.json",
+      "sha256": "c8016a86809708bf3f8c4d5b705632619336dc3a443a9765f57f1593ea47e547"
+    },
+    {
+      "id": "gorm/fiber",
+      "version": "0.1.0",
+      "package": "gorm.io/gorm",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/gorm-fiber/recipe.json",
+      "sha256": "689af513e6ff1042b47d68392f973ae5ae386e926b80b99be517e0e2971a17ce"
+    },
+    {
+      "id": "gorm/gin",
+      "version": "0.1.0",
+      "package": "gorm.io/gorm",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/gorm-gin/recipe.json",
+      "sha256": "9dbc11cf735bab6a3caac40199749e6e843d8cc0161a8f824b7daa14af627c31"
+    },
+    {
+      "id": "gorm/gorilla-mux",
+      "version": "0.1.0",
+      "package": "gorm.io/gorm",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/gorm-gorilla-mux/recipe.json",
+      "sha256": "5da78eccc537c620e75e5fb15d38cf613760959d850689db8c8ffd2700f734e7"
+    },
+    {
+      "id": "helmet/express",
+      "version": "0.1.0",
+      "package": "helmet",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/helmet-express/recipe.json",
+      "sha256": "3955b0f0e4a5e35db9edc1c12d9157092889cdf98b11a1b97e0ee358ea2ecc94"
+    },
+    {
+      "id": "helmet/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/helmet",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/helmet-fastify/recipe.json",
+      "sha256": "939748108fc31aed86bfaf40b8505efcd6ee93f6fb4d78e321a6513e723be814"
+    },
+    {
+      "id": "hookform-resolvers/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "@hookform/resolvers",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/hookform-resolvers-nextjs-app-router/recipe.json",
+      "sha256": "11c32f6e46882cd515d2cd50d544fb471dc7b011757e52387c15d4a2b068bef1"
+    },
+    {
+      "id": "horizon/laravel-php",
+      "version": "0.1.0",
+      "package": "laravel/horizon",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-horizon/recipe.json",
+      "sha256": "97450be0e3aeb28bd231d1d3208a506f0e248f484a05991a83153f20c506c465"
+    },
+    {
+      "id": "http-errors/express",
+      "version": "0.1.0",
+      "package": "http-errors",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/http-errors-express/recipe.json",
+      "sha256": "64fcca4b3ae2b1855c74d4e5dc371959ce51dd91b20dbafff690067475f37e30"
+    },
+    {
+      "id": "http-status-codes/express",
+      "version": "0.1.0",
+      "package": "http-status-codes",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/http-status-codes-express/recipe.json",
+      "sha256": "3bdb319487f33bf86b0365ed37cf46626cd297ea28c4a28938f4ca2b3c531526"
+    },
+    {
+      "id": "ide-helper/laravel-php",
+      "version": "0.1.0",
+      "package": "barryvdh/laravel-ide-helper",
+      "aliases": [
+        "ide-helper",
+        "laravel-ide-helper"
+      ],
+      "framework": "laravel_php",
+      "path": "official/laravel-ide-helper/recipe.json",
+      "sha256": "711865df1674527ebf3866513c0d58b7a2a0e771cbb07ecfd6c4551c44bfc1c6"
+    },
+    {
+      "id": "joi/express",
+      "version": "0.1.0",
+      "package": "joi",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/joi-express/recipe.json",
+      "sha256": "d04c95e64210facb7458665bc9934ee05b9cffeb849e5ab69b479e4f618f643b"
+    },
+    {
+      "id": "joi/nestjs",
+      "version": "0.1.0",
+      "package": "joi",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/joi-nestjs/recipe.json",
+      "sha256": "399c6211210b0d3c9925bfee2a3d502d2938fe28827c95791e55ea12de9bcc5b"
+    },
+    {
+      "id": "jotai/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "jotai",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/jotai-nextjs-app-router/recipe.json",
+      "sha256": "b03122dcb24534a83baad3a518cad557667dbc712689a112ca6d94c20f7a405b"
+    },
+    {
+      "id": "jsonwebtoken/express",
+      "version": "0.1.0",
+      "package": "jsonwebtoken",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/jsonwebtoken-express/recipe.json",
+      "sha256": "65861530e7cfdc710c2ca5caee5afd86f44eac59cac33677a0d5274f8a9ebf7b"
+    },
+    {
+      "id": "jwt/chi",
+      "version": "0.1.0",
+      "package": "github.com/golang-jwt/jwt/v5",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/jwt-chi/recipe.json",
+      "sha256": "6bd47c3c73cd7e6ac1d09590fc809a4f1a19f1ddcf00cdd37f776d9cf0cb688a"
+    },
+    {
+      "id": "jwt/echo",
+      "version": "0.1.0",
+      "package": "github.com/golang-jwt/jwt/v5",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/jwt-echo/recipe.json",
+      "sha256": "37ef264f827b6b0318d28678f20c303ff79247060e5585116ea24c7049df113b"
+    },
+    {
+      "id": "jwt/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/jwt",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/jwt-fastify/recipe.json",
+      "sha256": "b754685138151b0489b6d98ed2e1366ecfd3762852848eb4ad7386e8c2d10298"
+    },
+    {
+      "id": "jwt/fiber",
+      "version": "0.1.0",
+      "package": "github.com/golang-jwt/jwt/v5",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/jwt-fiber/recipe.json",
+      "sha256": "6216114f3469930a01c8ce4634ac8d03dbf7c9b2c7d666ae9d0c61f3a730087d"
+    },
+    {
+      "id": "jwt/gin",
+      "version": "0.1.0",
+      "package": "github.com/golang-jwt/jwt/v5",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/jwt-gin/recipe.json",
+      "sha256": "d3ed916cf452add887c098892bbd53a41330f077c4ce3675a9cb0ff3130743ee"
+    },
+    {
+      "id": "jwt/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/golang-jwt/jwt/v5",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/jwt-gorilla-mux/recipe.json",
+      "sha256": "9c5698d35a9797952ea5398ff5e495a1eb5c0f78f3884e2c39cea3581641ec6d"
+    },
+    {
+      "id": "jwt/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/jwt",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/jwt-nestjs/recipe.json",
+      "sha256": "dfe54bbc3878510dd2ae498356494f98dc647e541bbfdeeec3ab9929fddceb13"
+    },
+    {
+      "id": "limiter/chi",
+      "version": "0.1.0",
+      "package": "github.com/ulule/limiter/v3",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/limiter-chi/recipe.json",
+      "sha256": "dc5bc0afc16406fb03aa018ff934f0e49f109cea6fed61cefcf7fb47e7302484"
+    },
+    {
+      "id": "limiter/echo",
+      "version": "0.1.0",
+      "package": "github.com/ulule/limiter/v3",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/limiter-echo/recipe.json",
+      "sha256": "66b5b4df70714c363c53de36ed338492a5c200dc305802ce856bc40d22dc6068"
+    },
+    {
+      "id": "limiter/fiber",
+      "version": "0.1.0",
+      "package": "github.com/ulule/limiter/v3",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/limiter-fiber/recipe.json",
+      "sha256": "d6bcd3210d04e45c8990ccec260f0bd40950541664eff3e6a7b77398d8f52edd"
+    },
+    {
+      "id": "limiter/gin",
+      "version": "0.1.0",
+      "package": "github.com/ulule/limiter/v3",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/limiter-gin/recipe.json",
+      "sha256": "f21c95efb5368212bd089bd4afddb46144702a882fb73e5162f6555ecc5a6d16"
+    },
+    {
+      "id": "limiter/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/ulule/limiter/v3",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/limiter-gorilla-mux/recipe.json",
+      "sha256": "b1279b732148703c353de47f3080c473e8e037917d86ca8cf7183fa2150dec92"
+    },
+    {
+      "id": "lit/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/lit",
+      "aliases": [
+        "astro-lit"
+      ],
+      "framework": "astro",
+      "path": "official/lit-astro/recipe.json",
+      "sha256": "6fdef02602ba247704d2411d4dc2b91a4a94048a9b1c21a2a6b77ce6c97fb281"
+    },
+    {
+      "id": "livewire/laravel-php",
+      "version": "0.1.0",
+      "package": "livewire/livewire",
+      "aliases": [
+        "livewire",
+        "laravel-livewire"
+      ],
+      "framework": "laravel_php",
+      "path": "official/livewire-laravel-php/recipe.json",
+      "sha256": "933218148052bd2cd802ac99f4113787e7ebc157c40127b25fd2d1c303bee7a9"
+    },
+    {
+      "id": "logrus/chi",
+      "version": "0.1.0",
+      "package": "github.com/sirupsen/logrus",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/logrus-chi/recipe.json",
+      "sha256": "bbf7ee1b097ac75173542b4e402e5b47087eca1b66db553be5e2fdf70f04d73f"
+    },
+    {
+      "id": "logrus/echo",
+      "version": "0.1.0",
+      "package": "github.com/sirupsen/logrus",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/logrus-echo/recipe.json",
+      "sha256": "1a43af2eb66fd7f900e2dbe125e278b251bcb4840141106d81211457bb2e38fd"
+    },
+    {
+      "id": "logrus/fiber",
+      "version": "0.1.0",
+      "package": "github.com/sirupsen/logrus",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/logrus-fiber/recipe.json",
+      "sha256": "57ffef3a8d254561efa7477429ddb4ddb603fefbb55827a0cb1ffa191b7cb0a7"
+    },
+    {
+      "id": "logrus/gin",
+      "version": "0.1.0",
+      "package": "github.com/sirupsen/logrus",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/logrus-gin/recipe.json",
+      "sha256": "4fb26649c54063a9b8ee2ec85db59b4878d6ff0fcd288ef712b95be382532724"
+    },
+    {
+      "id": "logrus/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/sirupsen/logrus",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/logrus-gorilla-mux/recipe.json",
+      "sha256": "c9c428b316cf45cf95a11095be54aafa3ed20c2e9681933137b1a6ee28f87d45"
+    },
+    {
+      "id": "lucide-react/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "lucide-react",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/lucide-react-nextjs-app-router/recipe.json",
+      "sha256": "9cbda4d0ea8ab3e1a38ee763cd3e59f2703a9647d8bf5aab9279cff48421439e"
+    },
+    {
+      "id": "markdoc/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/markdoc",
+      "aliases": [
+        "astro-markdoc"
+      ],
+      "framework": "astro",
+      "path": "official/markdoc-astro/recipe.json",
+      "sha256": "5c704ad1534bd7c68e9729361af0e1e2778d22142d5b72fb8591626096b72fed"
+    },
+    {
+      "id": "mdx/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/mdx",
+      "aliases": [
+        "astro-mdx"
+      ],
+      "framework": "astro",
+      "path": "official/mdx-astro/recipe.json",
+      "sha256": "91cc82f7be9a585d7e71efa55c9709cd90d18e6839f1fd0cc0b1cb56c305b9f9"
+    },
+    {
+      "id": "medialibrary/laravel-php",
+      "version": "0.1.0",
+      "package": "spatie/laravel-medialibrary",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-medialibrary/recipe.json",
+      "sha256": "eed1400550114ee1f5051ca034b87f844ff014a89178390655dd65d1b421ae91"
+    },
+    {
+      "id": "mongodb/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/mongodb",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/mongodb-fastify/recipe.json",
+      "sha256": "bef55f22e650dca50e33775cff76af4edeece9de93af145292e43f7ff178e30c"
+    },
+    {
+      "id": "mongoose/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/mongoose",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/mongoose-nestjs/recipe.json",
+      "sha256": "f0d5b4c8955396af016111096fb322c5718b3022eb3249f27ddd663f4cab1744"
+    },
+    {
+      "id": "morgan/express",
+      "version": "0.1.0",
+      "package": "morgan",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/morgan-express/recipe.json",
+      "sha256": "ea8b5db3fc07a4049adc14d82773b39d78c21322062dd192f35a2c5806be522b"
+    },
+    {
+      "id": "multer/express",
+      "version": "0.1.0",
+      "package": "multer",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/multer-express/recipe.json",
+      "sha256": "0f96b70ed3a64426b02d98bd281acac12ea81d11d736cb93f87daf2435b33007"
+    },
+    {
+      "id": "multipart/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/multipart",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/multipart-fastify/recipe.json",
+      "sha256": "770d9a7c96be77fd33f5b2bb91c63434fb8029e0c5344b5b07705723a3e2d8f8"
+    },
+    {
+      "id": "mysql/chi",
+      "version": "0.1.0",
+      "package": "github.com/go-sql-driver/mysql",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/mysql-chi/recipe.json",
+      "sha256": "89cd21c1a6eb0b3e22b8ba53d3cff405828f2daf02ce0b6cb43ae01823598271"
+    },
+    {
+      "id": "mysql/echo",
+      "version": "0.1.0",
+      "package": "github.com/go-sql-driver/mysql",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/mysql-echo/recipe.json",
+      "sha256": "a2a57d0821f83d0df8d7d97ff04fc54dec87928a0b3a49dce3bc637aa2bd6561"
+    },
+    {
+      "id": "mysql/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/mysql",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/mysql-fastify/recipe.json",
+      "sha256": "401cca0212f320f4ec70f3e13b540fade0a074f3e8617fb1dfd422bcd59d5fe9"
+    },
+    {
+      "id": "mysql/fiber",
+      "version": "0.1.0",
+      "package": "github.com/go-sql-driver/mysql",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/mysql-fiber/recipe.json",
+      "sha256": "06a99bafd509e4df5892905b270a0498175175b773191451954d51278ea9ff8c"
+    },
+    {
+      "id": "mysql/gin",
+      "version": "0.1.0",
+      "package": "github.com/go-sql-driver/mysql",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/mysql-gin/recipe.json",
+      "sha256": "1f5091574c1ed4a52c6dc3903b7a3a8260566ff9248a6c071f4ffeec6f3ba10a"
+    },
+    {
+      "id": "mysql/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/go-sql-driver/mysql",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/mysql-gorilla-mux/recipe.json",
+      "sha256": "f94b50127e1917c930c2aa5efac6ba201b55e1a8d814712da46a6fc2e8c03bb9"
+    },
+    {
+      "id": "netlify/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/netlify",
+      "aliases": [
+        "netlify",
+        "astro-netlify"
+      ],
+      "framework": "astro",
+      "path": "official/netlify-astro/recipe.json",
+      "sha256": "e631db2c1b128a7461be88153409428c5132e0528102cf0ad373eca32b642034"
+    },
+    {
+      "id": "next-intl/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "next-intl",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/next-intl-nextjs-app-router/recipe.json",
+      "sha256": "41b7dfc771a3bb16e0a9a1b60a4a9b8f7b97f1527eb4ef8b95ec42cc09d90aef"
+    },
+    {
+      "id": "next-themes/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "next-themes",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/next-themes-nextjs-app-router/recipe.json",
+      "sha256": "ede32bed3772d6c3e61f0eb91b963e39167e8878c4431b98e116ad15cd204325"
+    },
+    {
+      "id": "node/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/node",
+      "aliases": [
+        "astro-node"
+      ],
+      "framework": "astro",
+      "path": "official/node-astro/recipe.json",
+      "sha256": "4c7429730482e029f4e798009171465a395bea420f3223fd2bab0a5d53bce707"
+    },
+    {
+      "id": "octane/laravel-php",
+      "version": "0.1.0",
+      "package": "laravel/octane",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-octane/recipe.json",
+      "sha256": "e4d074b62ddef47d924e5d5170485817c29d2d8d63812c10ef2426934eed19bb"
+    },
+    {
+      "id": "pail/laravel-php",
+      "version": "0.1.0",
+      "package": "laravel/pail",
+      "aliases": [
+        "pail",
+        "laravel-pail"
+      ],
+      "framework": "laravel_php",
+      "path": "official/laravel-pail/recipe.json",
+      "sha256": "b8e694095c2645ff2d01cf161325db99c75c1d374d8f57a6c4054b3ccd57b3e6"
+    },
+    {
+      "id": "partytown/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/partytown",
+      "aliases": [
+        "astro-partytown"
+      ],
+      "framework": "astro",
+      "path": "official/partytown-astro/recipe.json",
+      "sha256": "85d5abc12258385e24409377598cfd4f62f38be714ad4eceeeb924088fab5a5f"
+    },
+    {
+      "id": "passport/express",
+      "version": "0.1.0",
+      "package": "passport",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/passport-express/recipe.json",
+      "sha256": "b0dab0a69967c613eab981d35dcb91631c8edf5288f29c9314f875f71f0c48b4"
+    },
+    {
+      "id": "passport/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/passport",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/passport-nestjs/recipe.json",
+      "sha256": "cc532d389a3952e234eb69780ec43181f6bcecbc71e796c70fb58fa970455233"
+    },
+    {
+      "id": "permission/laravel-php",
+      "version": "0.1.0",
+      "package": "spatie/laravel-permission",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-permission/recipe.json",
+      "sha256": "4f9e66a6a584992dc56aeb039b6e61f43d5852bf74356c44e7872446397a1577"
+    },
+    {
+      "id": "pgx/chi",
+      "version": "0.1.0",
+      "package": "github.com/jackc/pgx/v5",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/pgx-chi/recipe.json",
+      "sha256": "b8309b6037868d0f448e6f60886defe4c0e44bf35b8d8b1da8bc9de66d31b767"
+    },
+    {
+      "id": "pgx/echo",
+      "version": "0.1.0",
+      "package": "github.com/jackc/pgx/v5",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/pgx-echo/recipe.json",
+      "sha256": "adfc47a8b78014649b4272d6fd6e9cbb3d240c37bbf4835730ab18e7800c396b"
+    },
+    {
+      "id": "pgx/fiber",
+      "version": "0.1.0",
+      "package": "github.com/jackc/pgx/v5",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/pgx-fiber/recipe.json",
+      "sha256": "fecdf9c3d93217fa1a00e23e2b8c3e529e4506cae07b3d6024c7a5284188b671"
+    },
+    {
+      "id": "pgx/gin",
+      "version": "0.1.0",
+      "package": "github.com/jackc/pgx/v5",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/pgx-gin/recipe.json",
+      "sha256": "cd396d26b04ca2a07f5856fd115caf99fe0dcde5a998e251b2b048f79e4551e2"
+    },
+    {
+      "id": "pgx/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/jackc/pgx/v5",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/pgx-gorilla-mux/recipe.json",
+      "sha256": "ef1430443c34d93377f0710507793e6882b6998984629e227b96b5c8c00fa5f9"
+    },
+    {
+      "id": "pino/express",
+      "version": "0.1.0",
+      "package": "pino",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/pino-express/recipe.json",
+      "sha256": "7bfbd7c641b1cb188590270ab89c44aff07f832732bb716d512acd96f842ceac"
+    },
+    {
+      "id": "pint/laravel-php",
+      "version": "0.1.0",
+      "package": "laravel/pint",
+      "aliases": [
+        "pint",
+        "laravel-pint"
+      ],
+      "framework": "laravel_php",
+      "path": "official/pint-laravel-php/recipe.json",
+      "sha256": "4f6a7acf566a3f9c052c0ff1ad2456978760388a23b0faacd7a1feacdb6fc199"
+    },
+    {
+      "id": "platform-express/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/platform-express",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/platform-express-nestjs/recipe.json",
+      "sha256": "36f65a26de212828a4240771e6fabd50abb9eb1c884a56e3c81c7d277cc774c8"
+    },
+    {
+      "id": "postgres/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/postgres",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/postgres-fastify/recipe.json",
+      "sha256": "114caebb1fd3005c802daf3ceba7a3788036facdbfc79bb863c0e2d757d0f863"
+    },
+    {
+      "id": "pq/chi",
+      "version": "0.1.0",
+      "package": "github.com/lib/pq",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/pq-chi/recipe.json",
+      "sha256": "1434c4dffb91499bdd06244813a669f7243e979b2047d91d9b759078c33dc875"
+    },
+    {
+      "id": "pq/echo",
+      "version": "0.1.0",
+      "package": "github.com/lib/pq",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/pq-echo/recipe.json",
+      "sha256": "5e3c2be432882c6c43216e7a97ddc795e5d08ff7f11fcaa151118384c6710607"
+    },
+    {
+      "id": "pq/fiber",
+      "version": "0.1.0",
+      "package": "github.com/lib/pq",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/pq-fiber/recipe.json",
+      "sha256": "f67c99b26d8c200bee8e1d8cc5631d7265b4d843bad32f361a836b2fe86189bd"
+    },
+    {
+      "id": "pq/gin",
+      "version": "0.1.0",
+      "package": "github.com/lib/pq",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/pq-gin/recipe.json",
+      "sha256": "9a7197eda780e9730bbca44ac740b66b66aa80e4cd504ff15232e667c33b4d0c"
+    },
+    {
+      "id": "pq/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/lib/pq",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/pq-gorilla-mux/recipe.json",
+      "sha256": "69e2d19d07b718188d0ce2ffdb1cd683533867053979bd5b8f02c9bb40326d01"
+    },
+    {
+      "id": "preact/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/preact",
+      "aliases": [
+        "preact",
+        "astro-preact"
+      ],
+      "framework": "astro",
+      "path": "official/preact-astro/recipe.json",
+      "sha256": "0828969da6de2dadbe21f2d91700779e5d7b9748ffa2632c425f00ae0e0e8c46"
+    },
+    {
+      "id": "query-builder/laravel-php",
+      "version": "0.1.0",
+      "package": "spatie/laravel-query-builder",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-query-builder/recipe.json",
+      "sha256": "61fc82c9f89e6487c3f3caa380f34899bd1728704aabc8b2796c7bfeef5662a8"
+    },
+    {
+      "id": "rate-limit/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/rate-limit",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/rate-limit-fastify/recipe.json",
+      "sha256": "99501f6a7d1838b8c29e689d11574addcfc73e7f058f3591cd3e258a5749ff31"
+    },
+    {
+      "id": "react-hook-form/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "react-hook-form",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/react-hook-form-nextjs-app-router/recipe.json",
+      "sha256": "3d373543ae2f8cc262759307aa44d15734f7843a9e011503f20bc33bc8241ebc"
+    },
+    {
+      "id": "react/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/react",
+      "aliases": [
+        "react",
+        "astro-react"
+      ],
+      "framework": "astro",
+      "path": "official/react-astro/recipe.json",
+      "sha256": "495ffb11af32242d26f622f1e2c9296e38a83d0e469e5e7608e4912e265acded"
+    },
+    {
+      "id": "recharts/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "recharts",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/recharts-nextjs-app-router/recipe.json",
+      "sha256": "8f4beab8626cc02291d3f7821cfdeb9883a252c91a67f5dec59cf4af19faf83d"
+    },
+    {
+      "id": "redis/actix-web",
+      "version": "0.1.0",
+      "package": "redis",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/redis-actix-web/recipe.json",
+      "sha256": "786077270a7497dd4d5c3d7c237c92f4dc1d9284b92cfffcf7661b9e7c13aada"
+    },
+    {
+      "id": "redis/axum",
+      "version": "0.1.0",
+      "package": "redis",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/redis-axum/recipe.json",
+      "sha256": "92a5c95b55ae6f208a9e33d77c1e53cd4983053bf51570bf9cf7dd7e79745990"
+    },
+    {
+      "id": "redis/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/redis",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/redis-fastify/recipe.json",
+      "sha256": "1000f75a32d6c98544367eee8d4b5d29901ab9c0039108ffaffcf07e05283b40"
+    },
+    {
+      "id": "redis/poem",
+      "version": "0.1.0",
+      "package": "redis",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/redis-poem/recipe.json",
+      "sha256": "92fc74d3b62c4cf12e97aeaac072423d0a3296d90ebb434de36f13b5910431d3"
+    },
+    {
+      "id": "redis/rocket",
+      "version": "0.1.0",
+      "package": "redis",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/redis-rocket/recipe.json",
+      "sha256": "40b8353c69a755cce51e1c340e46717637789811342335fe04b96a008fa387fa"
+    },
+    {
+      "id": "redis/warp",
+      "version": "0.1.0",
+      "package": "redis",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/redis-warp/recipe.json",
+      "sha256": "750cb31d9d1415cd3301a334c7ebbf5d4f178ac8b44e49df8f80a936b76acb52"
+    },
+    {
+      "id": "reflect-metadata/nestjs",
+      "version": "0.1.0",
+      "package": "reflect-metadata",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/reflect-metadata-nestjs/recipe.json",
+      "sha256": "0be375f2d1aad4ec0735a7277f3a7d6582796526176552b95f1880203e190397"
+    },
+    {
+      "id": "reqwest/actix-web",
+      "version": "0.1.0",
+      "package": "reqwest",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/reqwest-actix-web/recipe.json",
+      "sha256": "930586e7aa29c44e3327f7f54cd8f87d2540d6d7913d5847dd45b9248fc65779"
+    },
+    {
+      "id": "reqwest/axum",
+      "version": "0.1.0",
+      "package": "reqwest",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/reqwest-axum/recipe.json",
+      "sha256": "d22b0258a73261c5921ec9be068b978a83a8609a8a4784f7cf2f636c8129f079"
+    },
+    {
+      "id": "reqwest/poem",
+      "version": "0.1.0",
+      "package": "reqwest",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/reqwest-poem/recipe.json",
+      "sha256": "a393551b36ea2cc50fb0413d03a1807c3cef8ac43cda31725ad2017587cc9cb1"
+    },
+    {
+      "id": "reqwest/rocket",
+      "version": "0.1.0",
+      "package": "reqwest",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/reqwest-rocket/recipe.json",
+      "sha256": "e8fd040fdebf10a5b5e41434bcc9f1fed937bf5b11e6d0e55162a3cea7abd03c"
+    },
+    {
+      "id": "reqwest/warp",
+      "version": "0.1.0",
+      "package": "reqwest",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/reqwest-warp/recipe.json",
+      "sha256": "76098c1c8c410988acd7a6d05c4a29c9f5b57e10257ae72759e72f639d0a60c8"
+    },
+    {
+      "id": "reverb/laravel-php",
+      "version": "0.1.0",
+      "package": "laravel/reverb",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-reverb/recipe.json",
+      "sha256": "5f0c0ed5bca1d11379ca6e6b9847a60051030993b6980a700d0919a4acfb783e"
+    },
+    {
+      "id": "rss/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/rss",
+      "aliases": [],
+      "framework": "astro",
+      "path": "official/rss-astro/recipe.json",
+      "sha256": "2109e9b24a136eb7574028afd19ad8344b523e2e91b64741e751f4a79ad7d1e7"
+    },
+    {
+      "id": "rxjs/nestjs",
+      "version": "0.1.0",
+      "package": "rxjs",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/rxjs-nestjs/recipe.json",
+      "sha256": "f680ae4b98ebc325936e258d33770163a86520d3a041b95822e1473251fc3dfb"
+    },
+    {
+      "id": "sanctum/laravel-php",
+      "version": "0.1.0",
+      "package": "laravel/sanctum",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-sanctum/recipe.json",
+      "sha256": "d83a345b3d732405c7cf725f37a036e2c898df46adfbd4a09aa5c79baaeee105"
+    },
+    {
+      "id": "schedule/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/schedule",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/schedule-nestjs/recipe.json",
+      "sha256": "3d4d3bcacb68abcc99aed58e6189229712f9e6d9fb7bc44a4f6c25d9cf418031"
+    },
+    {
+      "id": "scout/laravel-php",
+      "version": "0.1.0",
+      "package": "laravel/scout",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-scout/recipe.json",
+      "sha256": "86da0f2836e41004e395e721750ca990a615037c4bebc83a9a76771604fc4aae"
+    },
+    {
+      "id": "sea-orm/actix-web",
+      "version": "0.1.0",
+      "package": "sea-orm",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/sea-orm-actix-web/recipe.json",
+      "sha256": "aff7020ebdbd6476975b487551066d3d667ce531d1d3d557f90d943a3cbab0bd"
+    },
+    {
+      "id": "sea-orm/axum",
+      "version": "0.1.0",
+      "package": "sea-orm",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/sea-orm-axum/recipe.json",
+      "sha256": "fa02ebc4beff4dab896787cce909ce937519ee315349184372e4651fe9e8d5fc"
+    },
+    {
+      "id": "sea-orm/poem",
+      "version": "0.1.0",
+      "package": "sea-orm",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/sea-orm-poem/recipe.json",
+      "sha256": "188276fb7893bed96ad47c5cc82c78def8dceadf7b75646bfeb8c933e73e41b3"
+    },
+    {
+      "id": "sea-orm/rocket",
+      "version": "0.1.0",
+      "package": "sea-orm",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/sea-orm-rocket/recipe.json",
+      "sha256": "e4f3efa7027b9b626c53994ff67ad72faea20663187bd066843137fdc9566fa6"
+    },
+    {
+      "id": "sea-orm/warp",
+      "version": "0.1.0",
+      "package": "sea-orm",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/sea-orm-warp/recipe.json",
+      "sha256": "288b51eabc12e112b8ab7c5927e5ca956f35b89d6396f32b8933594fac0a9a47"
+    },
+    {
+      "id": "sensible/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/sensible",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/sensible-fastify/recipe.json",
+      "sha256": "e26747d70f6c7552dba151a99b4f338300d8f25191a373305db63391e50f0f15"
+    },
+    {
+      "id": "serde/actix-web",
+      "version": "0.1.0",
+      "package": "serde",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/serde-actix-web/recipe.json",
+      "sha256": "57e2596d8bd0958f905aadd497f1117e34d4c7f87b907bb69091040ea83af797"
+    },
+    {
+      "id": "serde/axum",
+      "version": "0.1.0",
+      "package": "serde",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/serde-axum/recipe.json",
+      "sha256": "82ef6c9131c699217a822d68c32058f5b3cdf041cd1255d07af01a148b0968b9"
+    },
+    {
+      "id": "serde/poem",
+      "version": "0.1.0",
+      "package": "serde",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/serde-poem/recipe.json",
+      "sha256": "0cdd6a76e0032e05c7ebf61e0595461d799ad6d5527b9ef73e324281c60ce97c"
+    },
+    {
+      "id": "serde/rocket",
+      "version": "0.1.0",
+      "package": "serde",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/serde-rocket/recipe.json",
+      "sha256": "1e8e899f6453963de2784d496e5a7ea776ede37a0098feebc58604c90c62b6d9"
+    },
+    {
+      "id": "serde/warp",
+      "version": "0.1.0",
+      "package": "serde",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/serde-warp/recipe.json",
+      "sha256": "9b4925925dcd80ac963496b05d861767da0e71e34003b6d6220b6966e431d477"
+    },
+    {
+      "id": "sitemap/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/sitemap",
+      "aliases": [
+        "sitemap",
+        "astro-sitemap"
+      ],
+      "framework": "astro",
+      "path": "official/sitemap-astro/recipe.json",
+      "sha256": "56eec9ed3276ffa425e017eb086059674f3ebb8d44d7eb84066550ce2ec3fae8"
+    },
+    {
+      "id": "socialite/laravel-php",
+      "version": "0.1.0",
+      "package": "laravel/socialite",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-socialite/recipe.json",
+      "sha256": "3a261d390dd464a339aa5c2adef2413369e4e2245d75460e464088b1ceb8dfd7"
+    },
+    {
+      "id": "solid-js/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/solid-js",
+      "aliases": [
+        "solid",
+        "astro-solid"
+      ],
+      "framework": "astro",
+      "path": "official/solid-js-astro/recipe.json",
+      "sha256": "7e74395ae0911b06d5526a5f11ed9abcb82f02b885a3ce90ab16d301be2b95cd"
+    },
+    {
+      "id": "sonner/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "sonner",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/sonner-nextjs-app-router/recipe.json",
+      "sha256": "7eb5a5695afcb4d5c18e1f1cb0bb1657afb0013fc93e111f8ff94230634600a1"
+    },
+    {
+      "id": "sqlite3/chi",
+      "version": "0.1.0",
+      "package": "github.com/mattn/go-sqlite3",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/sqlite3-chi/recipe.json",
+      "sha256": "88e0270bd65139a675a9d8afb66f5823f06f4960968ae748e9b340154f916279"
+    },
+    {
+      "id": "sqlite3/echo",
+      "version": "0.1.0",
+      "package": "github.com/mattn/go-sqlite3",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/sqlite3-echo/recipe.json",
+      "sha256": "0b88d151ac28b8113d1fd093d226f2ab3ee39271ff1deab902a742ca54282659"
+    },
+    {
+      "id": "sqlite3/fiber",
+      "version": "0.1.0",
+      "package": "github.com/mattn/go-sqlite3",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/sqlite3-fiber/recipe.json",
+      "sha256": "1a4b12c27937357de324e1f18ed89c1929f946fc91c8549b5010aa764476c371"
+    },
+    {
+      "id": "sqlite3/gin",
+      "version": "0.1.0",
+      "package": "github.com/mattn/go-sqlite3",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/sqlite3-gin/recipe.json",
+      "sha256": "c066e3b9db8a2c9042b7779c7a4575cad16edc1c0566c1ba21d378e8b6d6e300"
+    },
+    {
+      "id": "sqlite3/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/mattn/go-sqlite3",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/sqlite3-gorilla-mux/recipe.json",
+      "sha256": "34d210d5b62b2892f6def4ad753e4ab6b1b2550507ec1a42c01d5aed05836e1d"
+    },
+    {
+      "id": "sqlx/actix-web",
+      "version": "0.1.0",
+      "package": "sqlx",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/sqlx-actix-web/recipe.json",
+      "sha256": "d86f5f17baaa96d448f0e070d1d17a55057a54d50dec4745b1a3eaca873edc0a"
+    },
+    {
+      "id": "sqlx/axum",
+      "version": "0.1.0",
+      "package": "sqlx",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/sqlx-axum/recipe.json",
+      "sha256": "786422bb9af48f467481b570f50dafd26935e5837eee3e4428108abd3af3c193"
+    },
+    {
+      "id": "sqlx/chi",
+      "version": "0.1.0",
+      "package": "github.com/jmoiron/sqlx",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/sqlx-chi/recipe.json",
+      "sha256": "4e3a5797312932ca3d3b938e10263325ea1300f0b564198cda9250c32fa09643"
+    },
+    {
+      "id": "sqlx/echo",
+      "version": "0.1.0",
+      "package": "github.com/jmoiron/sqlx",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/sqlx-echo/recipe.json",
+      "sha256": "af7883e66098da3a46e810e878cb610eef794fa89db3262905684a5641243648"
+    },
+    {
+      "id": "sqlx/fiber",
+      "version": "0.1.0",
+      "package": "github.com/jmoiron/sqlx",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/sqlx-fiber/recipe.json",
+      "sha256": "da473412e53eb4763c46d7d0f0630d56c8fe7cf4b291d12157d39dd099bd5451"
+    },
+    {
+      "id": "sqlx/gin",
+      "version": "0.1.0",
+      "package": "github.com/jmoiron/sqlx",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/sqlx-gin/recipe.json",
+      "sha256": "958e9fffa91cf8a2fd27b5b8d0cf294fc8227545b72fcabf8317ea4c3e9f4bca"
+    },
+    {
+      "id": "sqlx/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/jmoiron/sqlx",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/sqlx-gorilla-mux/recipe.json",
+      "sha256": "7de14ace352aa336b1090cabf0fb667c308b2bd1ccac46cbb968b83e9c51fa06"
+    },
+    {
+      "id": "sqlx/poem",
+      "version": "0.1.0",
+      "package": "sqlx",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/sqlx-poem/recipe.json",
+      "sha256": "fde075b4b775d57aa323d5c0552038da028ded584f10b8cecf6599d466d4a9d0"
+    },
+    {
+      "id": "sqlx/rocket",
+      "version": "0.1.0",
+      "package": "sqlx",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/sqlx-rocket/recipe.json",
+      "sha256": "a547f0183596764f9859c733253a1bb39e1cfed5ab08a7c61c6c3a7601cf61ce"
+    },
+    {
+      "id": "sqlx/warp",
+      "version": "0.1.0",
+      "package": "sqlx",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/sqlx-warp/recipe.json",
+      "sha256": "f93906f5c51ed36683ee32973846bdf4387a7d11df73b3c75411c1d9c438064d"
+    },
+    {
+      "id": "starlight/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/starlight",
+      "aliases": [],
+      "framework": "astro",
+      "path": "official/starlight-astro/recipe.json",
+      "sha256": "499766bec459f015da40dbea4884ec1faeefb064360ac8abf0c6ec3bdc056077"
+    },
+    {
+      "id": "static/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/static",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/static-fastify/recipe.json",
+      "sha256": "987c1ce86efe9ede992d67d2c1ab39fc765133ba76025ae46ca963747b0b90fe"
+    },
+    {
+      "id": "svelte/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/svelte",
+      "aliases": [
+        "svelte",
+        "astro-svelte"
+      ],
+      "framework": "astro",
+      "path": "official/svelte-astro/recipe.json",
+      "sha256": "fa688fdff235092d022b1143ac32980494ea5029d3bdb655ad1327bc3022c206"
+    },
+    {
+      "id": "swag/chi",
+      "version": "0.1.0",
+      "package": "github.com/swaggo/swag",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/swag-chi/recipe.json",
+      "sha256": "0f7fda8d2401e4cfbaecfaa3b1fbb11bdbea0a140e60bf4e690d9b93d0682ed2"
+    },
+    {
+      "id": "swag/echo",
+      "version": "0.1.0",
+      "package": "github.com/swaggo/swag",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/swag-echo/recipe.json",
+      "sha256": "62de2fadbfceb603749a70d825a87eabae7534265749c00cfd00cc6cf793c472"
+    },
+    {
+      "id": "swag/fiber",
+      "version": "0.1.0",
+      "package": "github.com/swaggo/swag",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/swag-fiber/recipe.json",
+      "sha256": "e529b6477813608e20c1a73c2fcd889a9d7bc57d4ecc4d6b0afab4c5834d3ec3"
+    },
+    {
+      "id": "swag/gin",
+      "version": "0.1.0",
+      "package": "github.com/swaggo/swag",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/swag-gin/recipe.json",
+      "sha256": "24e644053b33bbf5b4f551c25b924fad5866f054a90475644e200ad3955b070a"
+    },
+    {
+      "id": "swag/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/swaggo/swag",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/swag-gorilla-mux/recipe.json",
+      "sha256": "40be063f5771b5d20a641b25c10c27994a19e0101e4d9eac62c903bfe2fff774"
+    },
+    {
+      "id": "swagger-ui-express/express",
+      "version": "0.1.0",
+      "package": "swagger-ui-express",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/swagger-ui-express-express/recipe.json",
+      "sha256": "7d1457d8ef1905392c9969046fc397293e5aae8f8a8f0fb43dc5843843c9b761"
+    },
+    {
+      "id": "swagger-ui/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/swagger-ui",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/swagger-ui-fastify/recipe.json",
+      "sha256": "71ca6e33b913fec03b8984858c24cd0facec99aba59af0d914ed97773fc98837"
+    },
+    {
+      "id": "swagger/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/swagger",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/swagger-fastify/recipe.json",
+      "sha256": "0c15bc363976c104739f5503bbf8b0ac5ffb13a8d1787122fd0aa25e7f17dfdc"
+    },
+    {
+      "id": "swagger/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/swagger",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/swagger-nestjs/recipe.json",
+      "sha256": "a47ba6f37297c884ced5d198b21448a6dbf2b0ebdbededcb396f3060135680b4"
+    },
+    {
+      "id": "swr/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "swr",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/swr-nextjs-app-router/recipe.json",
+      "sha256": "a68f56c79ce04c2e0a07d40e726a5a0d25bc2f4c6b0304ab85f197abb894b128"
+    },
+    {
+      "id": "tailwind-merge/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "tailwind-merge",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/tailwind-merge-nextjs-app-router/recipe.json",
+      "sha256": "c62f8fd483f528f317a7b9a874d9c7e3a8105898633a26552eb295acaf1dd73a"
+    },
+    {
       "id": "tailwindcss/astro",
       "version": "0.2.0",
       "package": "tailwindcss",
@@ -20,6 +2161,788 @@
       "framework": "astro",
       "path": "official/tailwindcss-astro/recipe.json",
       "sha256": "c9e8686038a34d4c4def15b93f2a1f8a660ef22238dd61ad28502e4fc5998032"
+    },
+    {
+      "id": "tailwindcss/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "tailwindcss",
+      "aliases": [
+        "tailwindcss-nextjs"
+      ],
+      "framework": "nextjs_app_router",
+      "path": "official/tailwindcss-nextjs-app-router/recipe.json",
+      "sha256": "1ec12be0c8c53acd0c6003861774753bb0b87425c2f686be068ee1a4c462de8d"
+    },
+    {
+      "id": "tanstack-react-query/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "@tanstack/react-query",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/tanstack-react-query-nextjs-app-router/recipe.json",
+      "sha256": "136f1f5191091192a1036c40847ac9f293c47c23572dd392140f01450298ba14"
+    },
+    {
+      "id": "telescope/laravel-php",
+      "version": "0.1.0",
+      "package": "laravel/telescope",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-telescope/recipe.json",
+      "sha256": "2e030b332aacf19484bd7295dc1ecc88ef714b1b88cf0c9c38c1ea9a85c7245b"
+    },
+    {
+      "id": "terminus/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/terminus",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/terminus-nestjs/recipe.json",
+      "sha256": "8061972e99a8578b95c32b84633f5f437595e3537cc987b7a68a97ff2c9c80ff"
+    },
+    {
+      "id": "testify/chi",
+      "version": "0.1.0",
+      "package": "github.com/stretchr/testify",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/testify-chi/recipe.json",
+      "sha256": "299f1aaccbd7e22581ecca84d9d9ff0a468bd24626a1256263f03ac7faa0f65b"
+    },
+    {
+      "id": "testify/echo",
+      "version": "0.1.0",
+      "package": "github.com/stretchr/testify",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/testify-echo/recipe.json",
+      "sha256": "bc5f2c8d092197e48893449042f57bcb91086a25a46f8e4e2255678a2e0bf6e4"
+    },
+    {
+      "id": "testify/fiber",
+      "version": "0.1.0",
+      "package": "github.com/stretchr/testify",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/testify-fiber/recipe.json",
+      "sha256": "4e6b18ffb29cdc2eedcae014c85f56a45d0f67d967c9a467c20fc782d8d1e1af"
+    },
+    {
+      "id": "testify/gin",
+      "version": "0.1.0",
+      "package": "github.com/stretchr/testify",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/testify-gin/recipe.json",
+      "sha256": "65d80e1070b39c7054456575aada00fd56ae0f4d4257f7246ed7ccdcc2bae681"
+    },
+    {
+      "id": "testify/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/stretchr/testify",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/testify-gorilla-mux/recipe.json",
+      "sha256": "5d3570d310b76c3afcaf5eb5bc66044701e6c21e7b300119c80d8c3198fa4e2b"
+    },
+    {
+      "id": "testing/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/testing",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/testing-nestjs/recipe.json",
+      "sha256": "bac49d35870f8ae2b5e22233bf826120abb6823c8c926edb65ad118a6567dcc6"
+    },
+    {
+      "id": "thiserror/actix-web",
+      "version": "0.1.0",
+      "package": "thiserror",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/thiserror-actix-web/recipe.json",
+      "sha256": "f29a39a3b91350d8ddabe38659ae75b8e49974fee6c90e561fde9b0d2fb55bd8"
+    },
+    {
+      "id": "thiserror/axum",
+      "version": "0.1.0",
+      "package": "thiserror",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/thiserror-axum/recipe.json",
+      "sha256": "463ea540eac163296b3b6c7d6e300e95c46c16c67175a965478e2f3fe106cde1"
+    },
+    {
+      "id": "thiserror/poem",
+      "version": "0.1.0",
+      "package": "thiserror",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/thiserror-poem/recipe.json",
+      "sha256": "79d31e3e4af43967a34194e4342e0e6dd896e3473f12d6353fa8d774041bd51b"
+    },
+    {
+      "id": "thiserror/rocket",
+      "version": "0.1.0",
+      "package": "thiserror",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/thiserror-rocket/recipe.json",
+      "sha256": "58027b1cbbcfc649bd1ea27745aac84ebb4c1b6812660df1a95640c51e6d24bc"
+    },
+    {
+      "id": "thiserror/warp",
+      "version": "0.1.0",
+      "package": "thiserror",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/thiserror-warp/recipe.json",
+      "sha256": "7af7833c76d23d1232320fb34766151b565411e3a2239f92f1bf31b009b7228e"
+    },
+    {
+      "id": "throttler/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/throttler",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/throttler-nestjs/recipe.json",
+      "sha256": "987024bbf398b5e2a3003fb8812b76592bd066e23aefe9b283556b617ec1f992"
+    },
+    {
+      "id": "tokio/actix-web",
+      "version": "0.1.0",
+      "package": "tokio",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/tokio-actix-web/recipe.json",
+      "sha256": "90ed1e87a9c8687a565c8114d36feba9ba11cad1869c7d3c470c00238cea65b4"
+    },
+    {
+      "id": "tokio/axum",
+      "version": "0.1.0",
+      "package": "tokio",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/tokio-axum/recipe.json",
+      "sha256": "ebe3b06a2d09fbb1a3dc24fd08bf08e5befa9b019271d589e8db571d38d9f601"
+    },
+    {
+      "id": "tokio/poem",
+      "version": "0.1.0",
+      "package": "tokio",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/tokio-poem/recipe.json",
+      "sha256": "9f0eea8cdf4c328470d69c3b8181043d28e8fe69ffd554495674691faa21b578"
+    },
+    {
+      "id": "tokio/rocket",
+      "version": "0.1.0",
+      "package": "tokio",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/tokio-rocket/recipe.json",
+      "sha256": "772c4db91a2772e207206881c18eb64221d7b783112ed843ce71549306880ece"
+    },
+    {
+      "id": "tokio/warp",
+      "version": "0.1.0",
+      "package": "tokio",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/tokio-warp/recipe.json",
+      "sha256": "1ba8e7e617c87edac9a5c227150acf9fe15ec14103e878effbb7c640bbbe67db"
+    },
+    {
+      "id": "tower-http/actix-web",
+      "version": "0.1.0",
+      "package": "tower-http",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/tower-http-actix-web/recipe.json",
+      "sha256": "23f7220dbf376284316ecf19091544ecf0a1de729f5a07238f56962083f9f84c"
+    },
+    {
+      "id": "tower-http/axum",
+      "version": "0.1.0",
+      "package": "tower-http",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/tower-http-axum/recipe.json",
+      "sha256": "76960fc38a176ece836c9bfeca0c608c20ebc45adf1bc323aeaee3d209c46b44"
+    },
+    {
+      "id": "tower-http/poem",
+      "version": "0.1.0",
+      "package": "tower-http",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/tower-http-poem/recipe.json",
+      "sha256": "c50e686f1aabcaa7501bfafa80f5b36af049088b8c770262c5c885bcdea8300d"
+    },
+    {
+      "id": "tower-http/rocket",
+      "version": "0.1.0",
+      "package": "tower-http",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/tower-http-rocket/recipe.json",
+      "sha256": "d89b6992f6f214f5ed60f08938fb0e3ce7cd0ccf83604a70f4eae2dd1fad4eb2"
+    },
+    {
+      "id": "tower-http/warp",
+      "version": "0.1.0",
+      "package": "tower-http",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/tower-http-warp/recipe.json",
+      "sha256": "8689fb4c71cc7133fa64975dddaa3170737df1c232afb7de90a32e5475ac48a2"
+    },
+    {
+      "id": "tracing-subscriber/actix-web",
+      "version": "0.1.0",
+      "package": "tracing-subscriber",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/tracing-subscriber-actix-web/recipe.json",
+      "sha256": "e9f34ca3e82494af565cd6ebe3b2fe50ae78c36426c0df69acd5f85c077a11cb"
+    },
+    {
+      "id": "tracing-subscriber/axum",
+      "version": "0.1.0",
+      "package": "tracing-subscriber",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/tracing-subscriber-axum/recipe.json",
+      "sha256": "72820990c17abbef410b7b4c598f6a6c70aebe404d22217d613d3c807b938389"
+    },
+    {
+      "id": "tracing-subscriber/poem",
+      "version": "0.1.0",
+      "package": "tracing-subscriber",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/tracing-subscriber-poem/recipe.json",
+      "sha256": "ff7b07b1c047749c450727dfac3fe798b2d904e8a2d36f22c7b1b7eb61ea062a"
+    },
+    {
+      "id": "tracing-subscriber/rocket",
+      "version": "0.1.0",
+      "package": "tracing-subscriber",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/tracing-subscriber-rocket/recipe.json",
+      "sha256": "bce698bd58bf30f2d8375946cdaba9622e442aa6847f28d9cb09d3015defe75a"
+    },
+    {
+      "id": "tracing-subscriber/warp",
+      "version": "0.1.0",
+      "package": "tracing-subscriber",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/tracing-subscriber-warp/recipe.json",
+      "sha256": "57a2f8e9e4120d4e3874b3e8f3feea6ded73faae3c223c8f7553952834adee31"
+    },
+    {
+      "id": "tracing/actix-web",
+      "version": "0.1.0",
+      "package": "tracing",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/tracing-actix-web/recipe.json",
+      "sha256": "0a106ab628b5dabe24019c401443037ef386df92fe52ec9f1f71c4186fb27a5d"
+    },
+    {
+      "id": "tracing/axum",
+      "version": "0.1.0",
+      "package": "tracing",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/tracing-axum/recipe.json",
+      "sha256": "5a475589d5c53ed46619eea5f78818cdfdeba0b03527a8e80be6792ccca96dce"
+    },
+    {
+      "id": "tracing/poem",
+      "version": "0.1.0",
+      "package": "tracing",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/tracing-poem/recipe.json",
+      "sha256": "d16425ece822e2f38e54c8cf0937b5c4338834ae4c5337e045b48ffc04a54986"
+    },
+    {
+      "id": "tracing/rocket",
+      "version": "0.1.0",
+      "package": "tracing",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/tracing-rocket/recipe.json",
+      "sha256": "c2f4e8d5029a1bbaef0e82042a8b63e0d33587470139ed2fc8c83105cfff1cf5"
+    },
+    {
+      "id": "tracing/warp",
+      "version": "0.1.0",
+      "package": "tracing",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/tracing-warp/recipe.json",
+      "sha256": "2b865377bfcb270bd7bcfb3100550aef2c87b593188225917916762a5450a16d"
+    },
+    {
+      "id": "translatable/laravel-php",
+      "version": "0.1.0",
+      "package": "spatie/laravel-translatable",
+      "aliases": [],
+      "framework": "laravel_php",
+      "path": "official/laravel-translatable/recipe.json",
+      "sha256": "5cc6d43ca5be5a9d89841d0f7bf8bb4890bf200fe3fa413cd609392d1e1d5ce1"
+    },
+    {
+      "id": "typeorm/nestjs",
+      "version": "0.1.0",
+      "package": "@nestjs/typeorm",
+      "aliases": [],
+      "framework": "nestjs",
+      "path": "official/typeorm-nestjs/recipe.json",
+      "sha256": "7a71e22defccab2f19531bcb09e3d623dc5a2c9f470b1f4f1769f39af094933f"
+    },
+    {
+      "id": "utoipa/actix-web",
+      "version": "0.1.0",
+      "package": "utoipa",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/utoipa-actix-web/recipe.json",
+      "sha256": "a6e94a8cfbc6785cf9dcb602ab07db3fa60bfaae63202e42617fd0406834b78d"
+    },
+    {
+      "id": "utoipa/axum",
+      "version": "0.1.0",
+      "package": "utoipa",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/utoipa-axum/recipe.json",
+      "sha256": "a04ae6c7f924cec14aae7f8ba5916392fd09081c85b3629db2a86b74540c19f7"
+    },
+    {
+      "id": "utoipa/poem",
+      "version": "0.1.0",
+      "package": "utoipa",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/utoipa-poem/recipe.json",
+      "sha256": "920c754ecd763780689e21cd095449d952ca48c54f32a82410c83fb61adbf7e8"
+    },
+    {
+      "id": "utoipa/rocket",
+      "version": "0.1.0",
+      "package": "utoipa",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/utoipa-rocket/recipe.json",
+      "sha256": "a86abc716adb6ebb78837c6ef6b464043d34d18495cd5a19e276ee4f0287ef66"
+    },
+    {
+      "id": "utoipa/warp",
+      "version": "0.1.0",
+      "package": "utoipa",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/utoipa-warp/recipe.json",
+      "sha256": "7c60930fbe0e5292b5724fd1e31b1aa7441ae145cb2cdee96d337d8fd17ea66c"
+    },
+    {
+      "id": "uuid/actix-web",
+      "version": "0.1.0",
+      "package": "uuid",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/uuid-actix-web/recipe.json",
+      "sha256": "6ab70f9bf9de521b21523c7d1c5d393593a0f7d0f110bc9ba4ae4ef402c4ce0c"
+    },
+    {
+      "id": "uuid/axum",
+      "version": "0.1.0",
+      "package": "uuid",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/uuid-axum/recipe.json",
+      "sha256": "ee9025b9c25b1462e37b21867e54840adb951016fb14781a376e9f218ef654e6"
+    },
+    {
+      "id": "uuid/chi",
+      "version": "0.1.0",
+      "package": "github.com/google/uuid",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/uuid-chi/recipe.json",
+      "sha256": "d9d756199843ae0a4aa7d61390f5b0dd4073d5206caa31a47d2b3a1962c56866"
+    },
+    {
+      "id": "uuid/echo",
+      "version": "0.1.0",
+      "package": "github.com/google/uuid",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/uuid-echo/recipe.json",
+      "sha256": "9ddba76af52eae0f47e6b4c776c33c7c0ab985cc2ff71be2daf7834234c16f0a"
+    },
+    {
+      "id": "uuid/fiber",
+      "version": "0.1.0",
+      "package": "github.com/google/uuid",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/uuid-fiber/recipe.json",
+      "sha256": "b509ff3547057233177e7dd4d6c6750f0fbd613e5e92f87c8e9005b1f6fa6a62"
+    },
+    {
+      "id": "uuid/gin",
+      "version": "0.1.0",
+      "package": "github.com/google/uuid",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/uuid-gin/recipe.json",
+      "sha256": "f734d4e4a5451d070f033acd08f8b3701a3e4a6d238d565a1862892c46a519c0"
+    },
+    {
+      "id": "uuid/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/google/uuid",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/uuid-gorilla-mux/recipe.json",
+      "sha256": "dff71a9fe7e0f6dd1ef8bd7fdaedb999c623af189cf877a6ef05d2fdf5f8c38c"
+    },
+    {
+      "id": "uuid/poem",
+      "version": "0.1.0",
+      "package": "uuid",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/uuid-poem/recipe.json",
+      "sha256": "09a811bf9a7fd62234a7858d6d7552a5db21191d923fb7c97356807c72d82413"
+    },
+    {
+      "id": "uuid/rocket",
+      "version": "0.1.0",
+      "package": "uuid",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/uuid-rocket/recipe.json",
+      "sha256": "12352357ff2b6f494159d2cf7261c3b8eeace1e54b63cfee7a15f36aec8158fa"
+    },
+    {
+      "id": "uuid/warp",
+      "version": "0.1.0",
+      "package": "uuid",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/uuid-warp/recipe.json",
+      "sha256": "a271531ed6fee941c6bc6e6ab53ffeccd552c2fd62b6b00ed13af71db81f9cfc"
+    },
+    {
+      "id": "validator/actix-web",
+      "version": "0.1.0",
+      "package": "validator",
+      "aliases": [],
+      "framework": "actix_web",
+      "path": "official/validator-actix-web/recipe.json",
+      "sha256": "9f57714f0a8e91c4c1acc045208a6f6dde72bae16f23d91e46cef4b6989adaad"
+    },
+    {
+      "id": "validator/axum",
+      "version": "0.1.0",
+      "package": "validator",
+      "aliases": [],
+      "framework": "axum",
+      "path": "official/validator-axum/recipe.json",
+      "sha256": "f05640505a3a970439869b3cbad3f429cb0b9f29748a41f069b568c6415d8dc3"
+    },
+    {
+      "id": "validator/chi",
+      "version": "0.1.0",
+      "package": "github.com/go-playground/validator/v10",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/validator-chi/recipe.json",
+      "sha256": "c8540c59424531964ec130fd17fe4f6fe79c18d7e1cd9b185b62a5a32615c58d"
+    },
+    {
+      "id": "validator/echo",
+      "version": "0.1.0",
+      "package": "github.com/go-playground/validator/v10",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/validator-echo/recipe.json",
+      "sha256": "87013e61f7e407152a21aa81a424504fd11ef7ccbc3aa75c680e9375404fbed1"
+    },
+    {
+      "id": "validator/fiber",
+      "version": "0.1.0",
+      "package": "github.com/go-playground/validator/v10",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/validator-fiber/recipe.json",
+      "sha256": "28c42c67ae0374e49f2774b892a216afa78eff64c3d529311d8f3c941c5a0bae"
+    },
+    {
+      "id": "validator/gin",
+      "version": "0.1.0",
+      "package": "github.com/go-playground/validator/v10",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/validator-gin/recipe.json",
+      "sha256": "ef1fb11b948530a48db8a5af907047585cbb830c23514cee146521c1240948cd"
+    },
+    {
+      "id": "validator/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/go-playground/validator/v10",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/validator-gorilla-mux/recipe.json",
+      "sha256": "6ffd1323e5146c3bc25e6b68607ba800e8ae9ebb035184623f084aac349c48f8"
+    },
+    {
+      "id": "validator/poem",
+      "version": "0.1.0",
+      "package": "validator",
+      "aliases": [],
+      "framework": "poem",
+      "path": "official/validator-poem/recipe.json",
+      "sha256": "2987df51a9e760f3016c2e891fb480f94b41b7531960f2d0be14aec7d3079ea5"
+    },
+    {
+      "id": "validator/rocket",
+      "version": "0.1.0",
+      "package": "validator",
+      "aliases": [],
+      "framework": "rocket",
+      "path": "official/validator-rocket/recipe.json",
+      "sha256": "6b3a93ae4c1f00d85afb23b920a74815af1d85e24df16a7454cf3afb170f7d7e"
+    },
+    {
+      "id": "validator/warp",
+      "version": "0.1.0",
+      "package": "validator",
+      "aliases": [],
+      "framework": "warp",
+      "path": "official/validator-warp/recipe.json",
+      "sha256": "2efc9b085ca2699fa11ad338846c565b8199c672ea90b5bceb90a35fa0e15769"
+    },
+    {
+      "id": "vercel/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/vercel",
+      "aliases": [
+        "vercel",
+        "astro-vercel"
+      ],
+      "framework": "astro",
+      "path": "official/vercel-astro/recipe.json",
+      "sha256": "b9dd1f45bb174d9ac683630ec0e538dcf4a11386f41d6166e5f4881424d52ce2"
+    },
+    {
+      "id": "viper/chi",
+      "version": "0.1.0",
+      "package": "github.com/spf13/viper",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/viper-chi/recipe.json",
+      "sha256": "df72c9ccf528e20ea9c67a035ce2d7bd0388df15397337e3228c09a3963b7a8d"
+    },
+    {
+      "id": "viper/echo",
+      "version": "0.1.0",
+      "package": "github.com/spf13/viper",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/viper-echo/recipe.json",
+      "sha256": "ac6d8cb3d5dd4d6d43cbe8a010bc6925ce2e6963857f099fa72e3acf0f88226e"
+    },
+    {
+      "id": "viper/fiber",
+      "version": "0.1.0",
+      "package": "github.com/spf13/viper",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/viper-fiber/recipe.json",
+      "sha256": "98c7788666bd9a5be42493151982249bcf2c8d1891f5158b8533588eb13c94f9"
+    },
+    {
+      "id": "viper/gin",
+      "version": "0.1.0",
+      "package": "github.com/spf13/viper",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/viper-gin/recipe.json",
+      "sha256": "5cdb53892ea3619fbd0738fc6dfa2e22646a8c735ab686175c2793069c279e12"
+    },
+    {
+      "id": "viper/gorilla-mux",
+      "version": "0.1.0",
+      "package": "github.com/spf13/viper",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/viper-gorilla-mux/recipe.json",
+      "sha256": "d2513873ea85edac68a3436475d477cd825609395f1dfadb8c194e25b0b3410a"
+    },
+    {
+      "id": "vue/astro",
+      "version": "0.1.0",
+      "package": "@astrojs/vue",
+      "aliases": [
+        "vue",
+        "astro-vue"
+      ],
+      "framework": "astro",
+      "path": "official/vue-astro/recipe.json",
+      "sha256": "0b76875432558d0607754b23aeac2fb2772fa6a2ee5d00739edd1d32267d3b99"
+    },
+    {
+      "id": "websocket/fastify",
+      "version": "0.1.0",
+      "package": "@fastify/websocket",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/websocket-fastify/recipe.json",
+      "sha256": "b169aff287cb4cf3202d6fcaf642da73baed6a051a7b32d5c1d7d3e5167bf6cf"
+    },
+    {
+      "id": "winston/express",
+      "version": "0.1.0",
+      "package": "winston",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/winston-express/recipe.json",
+      "sha256": "811fb37f0cce68f57eede90ecd97b3bdf6595c3166310c579de111486f3bb08a"
+    },
+    {
+      "id": "x-crypto/chi",
+      "version": "0.1.0",
+      "package": "golang.org/x/crypto",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/x-crypto-chi/recipe.json",
+      "sha256": "998dcb3170f17c3cec5600104f43805723f1104f260e8fc7479a50edfb4ab172"
+    },
+    {
+      "id": "x-crypto/echo",
+      "version": "0.1.0",
+      "package": "golang.org/x/crypto",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/x-crypto-echo/recipe.json",
+      "sha256": "7b2d3a65e6e59d543d1b02ed05ac4c3c4eb8aac43e20a4aba6f0a88bf64e7fa9"
+    },
+    {
+      "id": "x-crypto/fiber",
+      "version": "0.1.0",
+      "package": "golang.org/x/crypto",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/x-crypto-fiber/recipe.json",
+      "sha256": "4c4bb5bd50f2c266aa060002a9ba7a7738e5f68905bc8dc15ccb00f4ca459f97"
+    },
+    {
+      "id": "x-crypto/gin",
+      "version": "0.1.0",
+      "package": "golang.org/x/crypto",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/x-crypto-gin/recipe.json",
+      "sha256": "b5080d31f31e851873ec2a4b494c05079d0a1c124074bf86d516d781aec20041"
+    },
+    {
+      "id": "x-crypto/gorilla-mux",
+      "version": "0.1.0",
+      "package": "golang.org/x/crypto",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/x-crypto-gorilla-mux/recipe.json",
+      "sha256": "1a991d67f27fac5432c1bcdd833d82c76c86d4a1544c64d40437569e551dd0f8"
+    },
+    {
+      "id": "zap/chi",
+      "version": "0.1.0",
+      "package": "go.uber.org/zap",
+      "aliases": [],
+      "framework": "chi",
+      "path": "official/zap-chi/recipe.json",
+      "sha256": "47539120adc9b3fcb97ff22228d180e268c6276a65d3364ea60bfeda1df117c7"
+    },
+    {
+      "id": "zap/echo",
+      "version": "0.1.0",
+      "package": "go.uber.org/zap",
+      "aliases": [],
+      "framework": "echo",
+      "path": "official/zap-echo/recipe.json",
+      "sha256": "14fcc864098da7b0714fe17f34cbeea029b4bc7bcc1f66e4f08e8aca77c27322"
+    },
+    {
+      "id": "zap/fiber",
+      "version": "0.1.0",
+      "package": "go.uber.org/zap",
+      "aliases": [],
+      "framework": "fiber",
+      "path": "official/zap-fiber/recipe.json",
+      "sha256": "265c493abc20578a4eb489b13221faebfb052a5ba22a88faa7e9700b98293ba8"
+    },
+    {
+      "id": "zap/gin",
+      "version": "0.1.0",
+      "package": "go.uber.org/zap",
+      "aliases": [],
+      "framework": "gin",
+      "path": "official/zap-gin/recipe.json",
+      "sha256": "ae5c5bde112d50cfc862ba0d8554a4175089847943e1daece760a027260384fa"
+    },
+    {
+      "id": "zap/gorilla-mux",
+      "version": "0.1.0",
+      "package": "go.uber.org/zap",
+      "aliases": [],
+      "framework": "gorilla_mux",
+      "path": "official/zap-gorilla-mux/recipe.json",
+      "sha256": "267127b48fd5d7565f01e44a8d32bf90a370a8949831738eaec8a258ebec9d36"
+    },
+    {
+      "id": "zod/express",
+      "version": "0.1.0",
+      "package": "zod",
+      "aliases": [],
+      "framework": "express",
+      "path": "official/zod-express/recipe.json",
+      "sha256": "0e6f85129340cb2fcda5dd951c600d818976c7a075b81cfc6ff6790597b9417d"
+    },
+    {
+      "id": "zod/fastify",
+      "version": "0.1.0",
+      "package": "zod",
+      "aliases": [],
+      "framework": "fastify",
+      "path": "official/zod-fastify/recipe.json",
+      "sha256": "4b3814db4f56872b4d03cde66ceb8ebeca4f2201121247e420bb228999540965"
+    },
+    {
+      "id": "zod/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "zod",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/zod-nextjs-app-router/recipe.json",
+      "sha256": "536aa5c5046fa1d7296682bd3484cde14d07def6b4e7104771ad523e311191c6"
+    },
+    {
+      "id": "zustand/nextjs-app-router",
+      "version": "0.1.0",
+      "package": "zustand",
+      "aliases": [],
+      "framework": "nextjs_app_router",
+      "path": "official/zustand-nextjs-app-router/recipe.json",
+      "sha256": "418588ff95616662706277f9e3e0c6e953b25d6d9c52a61badb7cfd17a2d1bb4"
     }
   ]
 }

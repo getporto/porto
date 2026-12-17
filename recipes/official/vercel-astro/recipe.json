@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "vercel/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/vercel",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "dependencies": {
+    "@astrojs/vercel": "^12.0"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_vercel"
+  ],
+  "aliases": [
+    "vercel",
+    "astro-vercel"
+  ]
+}

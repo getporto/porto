@@ -85,6 +85,45 @@ impl Manager {
             Self::Pnpm | Self::Yarn | Self::Bun | Self::Cargo => "add",
         }
     }
+
+    /// Build the argument prefix for adding one or more registry packages.
+    /// The caller appends the package operands after the returned arguments.
+    pub fn add_arguments(self, dev: bool, exact: bool) -> Vec<String> {
+        let mut args = vec![self.add_subcommand().to_owned()];
+        match self {
+            Self::Npm | Self::Pnpm => {
+                if dev {
+                    args.push("--save-dev".into());
+                }
+                if exact {
+                    args.push("--save-exact".into());
+                }
+            }
+            Self::Yarn | Self::Bun => {
+                if dev {
+                    args.push("--dev".into());
+                }
+                if exact {
+                    args.push("--exact".into());
+                }
+            }
+            Self::Composer => {
+                if dev {
+                    args.push("--dev".into());
+                }
+            }
+            Self::Cargo => {
+                if dev {
+                    args.push("--dev".into());
+                }
+                if exact {
+                    args.push("--exact".into());
+                }
+            }
+            Self::Go => {}
+        }
+        args
+    }
 }
 
 pub struct Target {

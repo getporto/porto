@@ -480,7 +480,7 @@ dependencies = [
 
 [[package]]
 name = "porto-adapters"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "porto-core",
  "serde_json",
@@ -489,7 +489,7 @@ dependencies = [
 
 [[package]]
 name = "porto-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "porto-adapters",
@@ -501,22 +501,23 @@ dependencies = [
 
 [[package]]
 name = "porto-core"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "porto-recipes"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "porto-adapters",
  "porto-core",
  "serde",
  "serde_json",
  "sha2",
+ "toml",
 ]
 
 [[package]]
 name = "porto-registry"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "ed25519-dalek",
  "getrandom",

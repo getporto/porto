@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "mysql/gin",
+  "version": "0.1.0",
+  "package": "github.com/go-sql-driver/mysql",
+  "framework": "gin",
+  "compatibility": {
+    "min": "1.0.0",
+    "before": "2.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "github.com/go-sql-driver/mysql": "^1.11.0"
+  }
+}

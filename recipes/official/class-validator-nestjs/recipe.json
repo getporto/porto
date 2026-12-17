@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "class-validator/nestjs",
+  "version": "0.1.0",
+  "package": "class-validator",
+  "framework": "nestjs",
+  "compatibility": {
+    "min": "12.0.0",
+    "before": "13.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "class-validator": "^0.15"
+  }
+}

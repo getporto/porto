@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "id": "sitemap/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/sitemap",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_sitemap"
+  ],
+  "aliases": [
+    "sitemap",
+    "astro-sitemap"
+  ]
+}

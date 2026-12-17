@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "horizon/laravel-php",
+  "version": "0.1.0",
+  "package": "laravel/horizon",
+  "framework": "laravel_php",
+  "compatibility": {
+    "min": "12.0.0",
+    "before": "14.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "laravel/horizon": "^5.52"
+  }
+}

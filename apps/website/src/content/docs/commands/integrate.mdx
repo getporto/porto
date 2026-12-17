@@ -20,13 +20,13 @@ porto [--path <DIR>] integrate <PACKAGE> [OPTIONS]
 | `--remote [<URL>]` | Load a recipe from the signed official catalog, or a custom signed bundle |
 | `--public-key <HEX>` | Trusted Ed25519 public key for a custom remote URL |
 | `--offline` | Use the previously verified remote cache without network access |
-| `--yes` | Approve the dependency step and skip unselected optional steps |
+| `--yes` | Approve required operations for Laravel Filament and Next.js Dashild plans and skip unselected optional steps |
 | `--install-panel` | Approve the Filament panel installer |
-| `--migrate` | Approve pending Laravel migrations |
+| `--migrate` | Approve pending Laravel or Prisma migrations |
 | `--create-user` | Approve creation of a Filament admin user |
 | `--user-name`, `--user-email`, `--password-stdin` | Provide scripted Filament user credentials |
 
-The official catalog currently contains recipes for **Astro (JavaScript)** and **Laravel PHP**. Rust and Go projects can use the package-management commands, but there are no official integration recipes for them yet.
+The official catalog contains **320 recipes**: Astro, Next.js App Router, Express, NestJS, and Fastify (20 each); Axum, Actix Web, Rocket, Warp, and Poem (20 each); Gin, Echo, Fiber, Chi, and Gorilla Mux (20 each); and Laravel PHP (20). Wiring recipes (Astro integrations/Tailwind, Next.js Tailwind and Dashild, Filament) preview file edits or framework CLI steps. Express, NestJS, Fastify, Rust, Go, and the remaining Astro/Laravel recipes are dependency-only plans that verify the framework and delegate to the native package manager without modifying application code.
 
 ## Examples
 
@@ -136,6 +136,10 @@ Integration verified: dependencies are declared and the supported files are conf
 
 </TabItem>
 </Tabs>
+
+## Dependency-only recipes
+
+Dependency-only recipes verify the declared framework and print the exact native manager command. For example, on a Cargo project with Axum 0.8, `porto integrate serde --dry-run` plans `cargo add serde@^1.0`; on a pnpm Express project, `porto integrate cors --dry-run` plans `pnpm add cors@^2.8`. These recipes do not edit source or configuration and state that wiring remains in your application.
 
 ## Remote and local recipes
 

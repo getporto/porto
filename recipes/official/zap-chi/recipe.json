@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "zap/chi",
+  "version": "0.1.0",
+  "package": "go.uber.org/zap",
+  "framework": "chi",
+  "compatibility": {
+    "min": "5.0.0",
+    "before": "6.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "go.uber.org/zap": "^1.28.0"
+  }
+}

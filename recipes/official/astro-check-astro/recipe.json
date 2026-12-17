@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "astro-check/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/check",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dev_dependencies": {
+    "@astrojs/check": "^0.9"
+  }
+}

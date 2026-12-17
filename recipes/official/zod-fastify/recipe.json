@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "zod/fastify",
+  "version": "0.1.0",
+  "package": "zod",
+  "framework": "fastify",
+  "compatibility": {
+    "min": "5.0.0",
+    "before": "6.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "zod": "^4.0"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "sqlite3/chi",
+  "version": "0.1.0",
+  "package": "github.com/mattn/go-sqlite3",
+  "framework": "chi",
+  "compatibility": {
+    "min": "5.0.0",
+    "before": "6.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "github.com/mattn/go-sqlite3": "^1.14.0"
+  }
+}

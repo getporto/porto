@@ -318,3 +318,396 @@ fn refuses_symlinked_parent_directories() {
     assert!(String::from_utf8_lossy(&output.stderr).contains("symlink or reparse point"));
     assert!(!outside.0.join("src/global.css").exists());
 }
+
+fn next_fixture() -> Project {
+    let project = Project::new();
+    let _ = fs::remove_file(project.0.join("astro.config.mjs"));
+    let _ = fs::remove_file(project.0.join("src/pages/index.astro"));
+    project.write(
+        "package.json",
+        r#"{
+  "packageManager": "pnpm@10",
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@prisma/client": "^7.10.0"
+  },
+  "devDependencies": {
+    "prisma": "^7.10.0",
+    "typescript": "^5.0.0"
+  }
+}"#,
+    );
+    project.write("pnpm-lock.yaml", "lockfileVersion: '9.0'\n");
+    project.write(
+        "prisma/schema.prisma",
+        "datasource db {\n  provider = \"postgresql\"\n}\n\ngenerator client {\n  provider = \"prisma-client\"\n  output   = \"../src/generated/prisma\"\n}\n\nmodel Customer {\n  id    String @id @default(uuid())\n  email String @unique\n}\n",
+    );
+    project.write(
+        "prisma.config.ts",
+        "import \"dotenv/config\";\nimport { defineConfig, env } from \"prisma/config\";\nexport default defineConfig({\n  schema: \"prisma/schema.prisma\",\n  datasource: { url: process.env.DIRECT_URL || env(\"DATABASE_URL\") },\n});\n",
+    );
+    project.write(
+        "src/lib/prisma.ts",
+        "import { PrismaClient } from \"../generated/prisma/client\";\nexport const prisma = new PrismaClient();\n",
+    );
+    project.write(
+        "src/app/layout.tsx",
+        "import \"./globals.css\";\nexport default function RootLayout({ children }: { children: React.ReactNode }) { return <html><body>{children}</body></html>; }\n",
+    );
+    project.write(
+        "src/app/page.tsx",
+        "export default function Home() { return <main>Home</main>; }\n",
+    );
+    project.write("src/app/globals.css", "body { margin: 0; }\n");
+    project.write(
+        ".env.example",
+        "DATABASE_URL=\"postgresql://user:password@localhost:5432/app\"\n",
+    );
+    project
+}
+
+#[test]
+fn previews_dashild_app_router_detection_and_plan_without_writes() {
+    let project = next_fixture();
+    let before = snapshot(&project.0);
+    let detect = Command::new(env!("CARGO_BIN_EXE_porto"))
+        .arg("--path")
+        .arg(&project.0)
+        .arg("detect")
+        .output()
+        .unwrap();
+    assert!(detect.status.success(), "{detect:?}");
+    let detect_text = String::from_utf8_lossy(&detect.stdout);
+    assert!(
+        detect_text.contains("Framework: Next.js (App Router)"),
+        "{detect_text}"
+    );
+    assert!(detect_text.contains("pnpm"), "{detect_text}");
+
+    let output = project.run(&["dashild", "--dry-run"]);
+    assert!(output.status.success(), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    for expected in [
+        "dashild/nextjs-app-router@0.1.0 (built-in)",
+        "Framework: Next.js App Router (package.json: next ^16.4.6; app: src/app)",
+        "pnpm add --save-exact @dashild/core@0.1.0-alpha.15 @dashild/admin@0.1.0-alpha.15 @dashild/prisma@0.1.0-alpha.15",
+        "pnpm add --save-exact --save-dev @dashild/cli@0.1.0-alpha.15",
+        "Append to prisma/schema.prisma",
+        "generator dashild {",
+        "pnpm exec prisma generate",
+        "pnpm exec dashild init --auth none --path /admin --yes",
+        "src/app/admin/[[...dashild]]/page.tsx",
+        "src/lib/safe-redirect.ts",
+        "Optional (approval required): pnpm exec prisma migrate deploy",
+        "Check generated Dashild metadata at src/generated/dashild/dashild-metadata.json",
+        "Run Dashild doctor diagnostics",
+        "Database migrations and user bootstrap are separate",
+    ] {
+        assert!(text.contains(expected), "missing {expected:?} in {text}");
+    }
+    assert_eq!(snapshot(&project.0), before);
+    assert_eq!(project.run(&["dashild", "--dry-run"]).stdout, output.stdout);
+}
+
+#[test]
+fn distinguishes_incompatible_nextjs_projects_and_reports_collisions() {
+    // Pages Router only is detected as incompatible.
+    let pages = next_fixture();
+    fs::remove_dir_all(pages.0.join("src/app")).unwrap();
+    pages.write(
+        "src/pages/index.tsx",
+        "export default function Home() { return null; }\n",
+    );
+    let before = snapshot(&pages.0);
+    let output = pages.run(&["dashild", "--dry-run"]);
+    assert!(!output.status.success(), "{output:?}");
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("Pages Router"), "{stderr}");
+    assert_eq!(snapshot(&pages.0), before);
+
+    // Non-pnpm projects are incompatible with the Dashild command runner.
+    let npm = next_fixture();
+    npm.write(
+        "package.json",
+        r#"{"packageManager":"npm@10","dependencies":{"next":"^16.4.6","@prisma/client":"^7.10.0"},"devDependencies":{"prisma":"^7.10.0"}}"#,
+    );
+    fs::remove_file(npm.0.join("pnpm-lock.yaml")).unwrap();
+    let output = npm.run(&["dashild", "--dry-run"]);
+    assert!(!output.status.success(), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("require pnpm"));
+
+    // Existing panel, auth, and Prisma outputs fail closed as collisions.
+    for (path, content, recipe, expected) in [
+        (
+            "src/dashild/panel.ts",
+            "export const customPanel = true;\n",
+            "dashild",
+            "panel.ts",
+        ),
+        (
+            "src/lib/auth.ts",
+            "export const customAuth = true;\n",
+            "dashild-auth",
+            "auth.ts",
+        ),
+        (
+            "src/app/admin/page.tsx",
+            "export default function Page() { return null; }\n",
+            "dashild",
+            "route /admin is unavailable",
+        ),
+        (
+            "prisma/schema.prisma",
+            "datasource db {\n  provider = \"postgresql\"\n}\ngenerator client {\n  provider = \"prisma-client\"\n}\ngenerator dashild {\n  provider = \"other\"\n  output = \"./x\"\n}\n",
+            "dashild",
+            "Conflict in prisma/schema.prisma",
+        ),
+        (
+            "prisma/schema.prisma",
+            "datasource db {\n  provider = \"postgresql\"\n}\ngenerator client {\n  provider = \"prisma-client\"\n}\nmodel User {\n  id String @id\n}\n",
+            "dashild-auth",
+            "existing auth models",
+        ),
+    ] {
+        let project = next_fixture();
+        project.write(path, content);
+        let before = snapshot(&project.0);
+        let output = project.run(&[recipe, "--dry-run"]);
+        assert!(!output.status.success(), "{path}: {output:?}");
+        assert!(
+            String::from_utf8_lossy(&output.stderr).contains(expected),
+            "{path}: {output:?}"
+        );
+        assert_eq!(snapshot(&project.0), before);
+    }
+}
+
+#[test]
+fn previews_and_applies_nextjs_tailwind_preserving_existing_styles() {
+    let project = next_fixture();
+    let before = snapshot(&project.0);
+    let output = project.run(&["tailwindcss", "--dry-run"]);
+    assert!(output.status.success(), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    for expected in [
+        "tailwindcss/nextjs-app-router@0.1.0 (built-in)",
+        "pnpm add tailwindcss@^4 @tailwindcss/postcss@^4",
+        "Create postcss.config.mjs",
+        "Edit src/app/globals.css",
+        "@import \"tailwindcss\";",
+    ] {
+        assert!(text.contains(expected), "missing {expected:?} in {text}");
+    }
+    assert_eq!(snapshot(&project.0), before);
+
+    let conflict = next_fixture();
+    conflict.write("postcss.config.mjs", "export default customPostcss();\n");
+    let before_conflict = snapshot(&conflict.0);
+    let output = conflict.run(&["tailwindcss", "--dry-run"]);
+    assert!(!output.status.success(), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("Conflicting PostCSS"));
+    assert_eq!(snapshot(&conflict.0), before_conflict);
+
+    // Apply only file edits by declaring compatible dependencies already.
+    let apply_project = next_fixture();
+    apply_project.write(
+        "package.json",
+        r#"{"packageManager":"pnpm@10","dependencies":{"next":"^16.4.6","tailwindcss":"^4.1.0","@tailwindcss/postcss":"4.1.0"}}"#,
+    );
+    let plan = porto_recipes::plan(&apply_project.0, "tailwindcss").unwrap();
+    let changed = porto_recipes::apply(&plan).unwrap();
+    assert_eq!(changed, ["postcss.config.mjs", "src/app/globals.css"]);
+    assert!(
+        fs::read_to_string(apply_project.0.join("src/app/globals.css"))
+            .unwrap()
+            .starts_with("@import \"tailwindcss\";\nbody { margin: 0; }\n")
+    );
+    let after = snapshot(&apply_project.0);
+    let updated = porto_recipes::plan(&apply_project.0, "tailwindcss").unwrap();
+    assert!(porto_recipes::apply(&updated).unwrap().is_empty());
+    assert_eq!(snapshot(&apply_project.0), after);
+}
+
+#[test]
+fn dashild_requires_separate_migration_approval_and_handles_complete_state() {
+    let project = next_fixture();
+    // Create the files a completed Dashild integration would leave behind.
+    for (path, content) in [
+        (
+            "src/dashild/panel.ts",
+            "// dashild:generated 0.1.0-alpha.15\nexport const panel = {};\n",
+        ),
+        (
+            "src/dashild/policies.ts",
+            "// dashild:generated 0.1.0-alpha.15\nexport const policies = {};\n",
+        ),
+        (
+            "src/dashild/actions/index.ts",
+            "// dashild:generated 0.1.0-alpha.15\nexport const resourceActions = {};\n",
+        ),
+        (
+            "src/dashild/icons.tsx",
+            "// dashild:generated 0.1.0-alpha.15\nexport const icons = {};\n",
+        ),
+        (
+            "src/dashild/runtime.ts",
+            "// dashild:generated 0.1.0-alpha.15\nexport const runtime = {};\n",
+        ),
+        (
+            "src/dashild/server.ts",
+            "// dashild:generated 0.1.0-alpha.15\nexport const server = {};\n",
+        ),
+        (
+            "src/dashild/registry.tsx",
+            "// dashild:generated 0.1.0-alpha.15\nexport const registry = {};\n",
+        ),
+        (
+            "src/lib/safe-redirect.ts",
+            "export function safeRedirectPath() { return \"/admin\"; }\n",
+        ),
+        (
+            "src/app/admin/[[...dashild]]/page.tsx",
+            "// dashild:generated 0.1.0-alpha.15\nexport default function Page() { return null; }\n",
+        ),
+        (
+            "src/generated/dashild/dashild-metadata.json",
+            "{\"formatVersion\":1,\"models\":[{\"name\":\"Customer\"}],\"enums\":[]}\n",
+        ),
+    ] {
+        project.write(path, content);
+    }
+    project.write(
+        "prisma/schema.prisma",
+        "datasource db {\n  provider = \"postgresql\"\n}\ngenerator client {\n  provider = \"prisma-client\"\n  output = \"../src/generated/prisma\"\n}\ngenerator dashild {\n  provider = \"dashild-prisma-generator\"\n  output = \"../src/generated/dashild\"\n}\nmodel Customer {\n  id String @id\n}\n",
+    );
+    project.write(
+        "package.json",
+        r#"{"packageManager":"pnpm@10","dependencies":{"next":"^16.4.6","@dashild/core":"0.1.0-alpha.15","@dashild/admin":"0.1.0-alpha.15","@dashild/prisma":"0.1.0-alpha.15","@prisma/client":"^7.10.0"},"devDependencies":{"@dashild/cli":"0.1.0-alpha.15","prisma":"^7.10.0"}}"#,
+    );
+    let before = snapshot(&project.0);
+    let migrate_only = project.run(&["dashild", "--migrate"]);
+    assert!(!migrate_only.status.success(), "{migrate_only:?}");
+    assert!(
+        String::from_utf8_lossy(&migrate_only.stderr).contains("requires an interactive terminal")
+    );
+    assert_eq!(snapshot(&project.0), before);
+    let already_done = project.run(&["dashild", "--yes"]);
+    assert!(already_done.status.success(), "{already_done:?}");
+    assert_eq!(snapshot(&project.0), before);
+}
+
+#[test]
+fn applies_and_chains_astro_integration_recipes() {
+    let project = Project::new();
+    project.write(
+        "package.json",
+        r#"{"packageManager":"pnpm@10","dependencies":{"astro":"^7.5.2","@astrojs/react":"^7.1","react":"^19.0","react-dom":"^19.0","@astrojs/vue":"^7.1","vue":"^3.5","tailwindcss":"^4","@tailwindcss/vite":"^4"}}"#,
+    );
+    let react = porto_recipes::plan(&project.0, "react").unwrap();
+    assert_eq!(porto_recipes::apply(&react).unwrap(), ["astro.config.mjs"]);
+    let vue = porto_recipes::plan(&project.0, "vue").unwrap();
+    assert_eq!(porto_recipes::apply(&vue).unwrap(), ["astro.config.mjs"]);
+    let tailwind = porto_recipes::plan(&project.0, "tailwindcss").unwrap();
+    porto_recipes::apply(&tailwind).unwrap();
+    let config = fs::read_to_string(project.0.join("astro.config.mjs")).unwrap();
+    assert_eq!(
+        config,
+        "// @ts-check\nimport { defineConfig } from 'astro/config';\nimport react from '@astrojs/react';\nimport vue from '@astrojs/vue';\nimport tailwindcss from '@tailwindcss/vite';\n\n// https://astro.build/config\nexport default defineConfig({\n  vite: { plugins: [tailwindcss()] },\n  integrations: [react(), vue()],\n});\n"
+    );
+    let noop = porto_recipes::plan(&project.0, "react").unwrap();
+    assert!(porto_recipes::apply(&noop).unwrap().is_empty());
+}
+
+#[test]
+fn previews_dev_dependency_recipes_for_laravel() {
+    let project = laravel_fixture(false);
+    let before = snapshot(&project.0);
+    let output = project.run(&["pint", "--dry-run"]);
+    assert!(output.status.success(), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("pint/laravel-php@0.1.0 (built-in)"), "{text}");
+    assert!(
+        text.contains(
+            "composer require --dev laravel/pint:^1.33 --no-interaction --no-scripts --no-plugins"
+        ),
+        "{text}"
+    );
+    assert_eq!(snapshot(&project.0), before);
+}
+
+#[test]
+fn previews_dependency_recipes_for_express_rust_and_go_frameworks() {
+    // Express middleware recipe selects by declared framework.
+    let express = Project::new();
+    let _ = fs::remove_file(express.0.join("astro.config.mjs"));
+    let _ = fs::remove_file(express.0.join("src/pages/index.astro"));
+    express.write(
+        "package.json",
+        r#"{"packageManager":"pnpm@10","dependencies":{"express":"^5.0.0"}}"#,
+    );
+    let before = snapshot(&express.0);
+    let output = express.run(&["cors", "--dry-run"]);
+    assert!(output.status.success(), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("cors/express@0.1.0 (built-in)"), "{text}");
+    assert!(text.contains("Framework: Express"), "{text}");
+    assert!(text.contains("pnpm add cors@^2.8"), "{text}");
+    assert_eq!(snapshot(&express.0), before);
+
+    // Rust crate recipe selects the matching framework variant.
+    let rust = Project::new();
+    for path in ["package.json", "astro.config.mjs", "src/pages/index.astro"] {
+        let _ = fs::remove_file(rust.0.join(path));
+    }
+    rust.write(
+        "Cargo.toml",
+        "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[dependencies]\naxum = \"0.8\"\n",
+    );
+    let before = snapshot(&rust.0);
+    let output = rust.run(&["serde", "--dry-run"]);
+    assert!(output.status.success(), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("serde/axum@0.1.0 (built-in)"), "{text}");
+    assert!(text.contains("Framework: Axum"), "{text}");
+    assert!(text.contains("cargo add serde@^1.0"), "{text}");
+    assert_eq!(snapshot(&rust.0), before);
+
+    // Go module recipe selects the matching Go framework variant.
+    let go = Project::new();
+    for path in ["package.json", "astro.config.mjs", "src/pages/index.astro"] {
+        let _ = fs::remove_file(go.0.join(path));
+    }
+    go.write(
+        "go.mod",
+        "module example.test/app\n\ngo 1.27\n\nrequire github.com/gin-gonic/gin v1.12.0\n",
+    );
+    let before = snapshot(&go.0);
+    let output = go.run(&["github.com/google/uuid", "--dry-run"]);
+    assert!(output.status.success(), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("uuid/gin@0.1.0 (built-in)"), "{text}");
+    assert!(text.contains("Framework: Gin"), "{text}");
+    assert!(
+        text.contains("go get github.com/google/uuid@v1.6.0"),
+        "{text}"
+    );
+    assert_eq!(snapshot(&go.0), before);
+
+    // Incompatible framework versions fail closed without an applicable plan.
+    let incompatible = Project::new();
+    for path in ["package.json", "astro.config.mjs", "src/pages/index.astro"] {
+        let _ = fs::remove_file(incompatible.0.join(path));
+    }
+    incompatible.write(
+        "Cargo.toml",
+        "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[dependencies]\naxum = \"0.7\"\n",
+    );
+    let before = snapshot(&incompatible.0);
+    let output = incompatible.run(&["serde", "--dry-run"]);
+    assert!(!output.status.success(), "{output:?}");
+    assert!(String::from_utf8_lossy(&output.stderr).contains("does not support"));
+    assert_eq!(snapshot(&incompatible.0), before);
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "dotenv/express",
+  "version": "0.1.0",
+  "package": "dotenv",
+  "framework": "express",
+  "compatibility": {
+    "min": "4.18.0",
+    "before": "6.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "dotenv": "^18.0"
+  }
+}

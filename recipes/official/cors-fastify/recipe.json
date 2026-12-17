@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "cors/fastify",
+  "version": "0.1.0",
+  "package": "@fastify/cors",
+  "framework": "fastify",
+  "compatibility": {
+    "min": "5.0.0",
+    "before": "6.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "@fastify/cors": "^11.0"
+  }
+}

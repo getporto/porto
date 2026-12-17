@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "jwt/echo",
+  "version": "0.1.0",
+  "package": "github.com/golang-jwt/jwt/v5",
+  "framework": "echo",
+  "compatibility": {
+    "min": "4.0.0",
+    "before": "5.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "github.com/golang-jwt/jwt/v5": "^5.4.0"
+  }
+}

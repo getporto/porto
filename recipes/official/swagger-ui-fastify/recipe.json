@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "swagger-ui/fastify",
+  "version": "0.1.0",
+  "package": "@fastify/swagger-ui",
+  "framework": "fastify",
+  "compatibility": {
+    "min": "5.0.0",
+    "before": "6.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "@fastify/swagger-ui": "^6.0"
+  }
+}

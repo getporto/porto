@@ -20,13 +20,13 @@ porto [--path <DIR>] integrate <PACKAGE> [OPTIONS]
 | `--remote [<URL>]` | Carga una receta del catálogo oficial firmado, o de un bundle firmado personalizado |
 | `--public-key <HEX>` | Clave pública Ed25519 de confianza para una URL remota personalizada |
 | `--offline` | Usa la caché remota verificada previamente sin acceso a red |
-| `--yes` | Aprueba el paso de dependencias y omite los pasos opcionales no seleccionados |
+| `--yes` | Aprueba las operaciones requeridas en planes Laravel Filament y Next.js Dashild y omite los pasos opcionales no seleccionados |
 | `--install-panel` | Aprueba el instalador del panel Filament |
-| `--migrate` | Aprueba las migraciones pendientes de Laravel |
+| `--migrate` | Aprueba las migraciones pendientes de Laravel o Prisma |
 | `--create-user` | Aprueba la creación de un usuario administrador de Filament |
 | `--user-name`, `--user-email`, `--password-stdin` | Credenciales programadas para el usuario de Filament |
 
-El catálogo oficial contiene actualmente recetas para **Astro (JavaScript)** y **Laravel PHP**. Los proyectos Rust y Go pueden usar los comandos de gestión de paquetes, pero todavía no tienen recetas oficiales de integración.
+El catálogo oficial contiene **320 recetas**: Astro, Next.js App Router, Express, NestJS y Fastify (20 cada uno); Axum, Actix Web, Rocket, Warp y Poem (20 cada uno); Gin, Echo, Fiber, Chi y Gorilla Mux (20 cada uno); y Laravel PHP (20). Las recetas con cableado (integraciones/Tailwind de Astro, Tailwind y Dashild de Next.js, Filament) previsualizan ediciones de archivos o pasos del CLI del framework. Express, NestJS, Fastify, Rust, Go y el resto de recetas de Astro/Laravel son planes solo de dependencias que verifican el framework y delegan en el gestor nativo sin modificar el código de la aplicación.
 
 ## Ejemplos
 
@@ -136,6 +136,10 @@ Integration verified: dependencies are declared and the supported files are conf
 
 </TabItem>
 </Tabs>
+
+## Recetas solo de dependencias
+
+Las recetas solo de dependencias verifican el framework declarado e imprimen el comando exacto del gestor nativo. Por ejemplo, en un proyecto Cargo con Axum 0.8, `porto integrate serde --dry-run` planifica `cargo add serde@^1.0`; en un proyecto Express con pnpm, `porto integrate cors --dry-run` planifica `pnpm add cors@^2.8`. Estas recetas no editan código ni configuración e indican que el cableado queda en tu aplicación.
 
 ## Recetas remotas y locales
 

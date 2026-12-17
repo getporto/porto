@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "cloudflare/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/cloudflare",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_cloudflare"
+  ],
+  "aliases": [
+    "cloudflare",
+    "astro-cloudflare"
+  ],
+  "dev_dependencies": {
+    "cf": "^1.1"
+  }
+}

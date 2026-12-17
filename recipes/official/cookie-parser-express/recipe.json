@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "cookie-parser/express",
+  "version": "0.1.0",
+  "package": "cookie-parser",
+  "framework": "express",
+  "compatibility": {
+    "min": "4.18.0",
+    "before": "6.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "cookie-parser": "^1.4"
+  }
+}

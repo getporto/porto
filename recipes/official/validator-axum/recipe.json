@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "validator/axum",
+  "version": "0.1.0",
+  "package": "validator",
+  "framework": "axum",
+  "compatibility": {
+    "min": "0.8.0",
+    "before": "0.9.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "validator": "^0.21"
+  }
+}

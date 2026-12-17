@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "pq/echo",
+  "version": "0.1.0",
+  "package": "github.com/lib/pq",
+  "framework": "echo",
+  "compatibility": {
+    "min": "4.0.0",
+    "before": "5.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "github.com/lib/pq": "^1.12.0"
+  }
+}

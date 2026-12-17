@@ -154,7 +154,7 @@ export const landingContent: Record<LandingLocale, LandingContent> = {
       },
       {
         title: 'Integration workflow',
-        description: 'Preview and apply Tailwind in Astro or Filament in Laravel.',
+        description: 'Explore 320 recipes across Astro, Next.js, Express, NestJS, Fastify, Laravel, Rust, and Go.',
         href: '/integrations/',
       },
       {
@@ -283,7 +283,7 @@ export const landingContent: Record<LandingLocale, LandingContent> = {
       },
       {
         title: 'Flujo de integración',
-        description: 'Previsualiza y aplica Tailwind en Astro o Filament en Laravel.',
+        description: 'Explora 320 recetas para Astro, Next.js, Express, NestJS, Fastify, Laravel, Rust y Go.',
         href: '/es/integrations/',
       },
       {

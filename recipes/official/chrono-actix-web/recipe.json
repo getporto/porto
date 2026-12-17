@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "chrono/actix-web",
+  "version": "0.1.0",
+  "package": "chrono",
+  "framework": "actix_web",
+  "compatibility": {
+    "min": "4.0.0",
+    "before": "5.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "chrono": "^0.4"
+  }
+}

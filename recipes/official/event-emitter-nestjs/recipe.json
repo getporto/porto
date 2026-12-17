@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "event-emitter/nestjs",
+  "version": "0.1.0",
+  "package": "@nestjs/event-emitter",
+  "framework": "nestjs",
+  "compatibility": {
+    "min": "12.0.0",
+    "before": "13.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "@nestjs/event-emitter": "^12.0"
+  }
+}

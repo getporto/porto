@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "sea-orm/poem",
+  "version": "0.1.0",
+  "package": "sea-orm",
+  "framework": "poem",
+  "compatibility": {
+    "min": "3.0.0",
+    "before": "4.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "sea-orm": "^2.0"
+  }
+}

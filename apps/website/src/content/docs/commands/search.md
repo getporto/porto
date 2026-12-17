@@ -24,7 +24,7 @@ Remote bundles and their detached `.sig` sibling are size-bounded, verified with
 ## Bundled catalog examples
 
 ```sh
-$ porto search tailwind
+$ porto search tailwindcss/astro
 tailwindcss/astro@0.2.0 — package tailwindcss
   framework: astro
   recipe: official/tailwindcss-astro/recipe.json
@@ -50,7 +50,7 @@ No recipes found for "nonexistent" in the bundled index.
 A local index uses the same format with a different source label:
 
 ```sh
-$ porto search tailwind --index recipes/index.json
+$ porto search tailwindcss/astro --index recipes/index.json
 tailwindcss/astro@0.2.0 — package tailwindcss
   framework: astro
   recipe: official/tailwindcss-astro/recipe.json
@@ -63,7 +63,7 @@ tailwindcss/astro@0.2.0 — package tailwindcss
 The official release catalog is fetched with `--remote` and no URL:
 
 ```sh
-$ porto search tailwind --remote
+$ porto search tailwindcss/astro --remote
 tailwindcss/astro@0.2.0 — package tailwindcss
   framework: astro
   recipe: official/tailwindcss-astro/recipe.json
@@ -86,14 +86,14 @@ filament/laravel-php@0.1.0 — package filament/filament
 Custom remote URLs must supply a trusted key:
 
 ```sh
-$ porto search tailwind --remote https://example.test/porto-recipes-registry.json
+$ porto search dashild --remote https://example.test/porto-recipes-registry.json
 Cannot load remote recipe registry: A custom --remote URL requires an explicit --public-key.
 ```
 
 Using `--offline` before the URL has been cached fails explicitly:
 
 ```sh
-$ porto search tailwind --remote https://example.test/porto-recipes-registry.json --public-key <64-hex-key> --offline
+$ porto search dashild --remote https://example.test/porto-recipes-registry.json --public-key <64-hex-key> --offline
 Cannot load remote recipe registry: No cached verified registry for https://example.test/porto-recipes-registry.json. Run without --offline once to populate the cache.
 ```
 

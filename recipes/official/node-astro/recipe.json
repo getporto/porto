@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "node/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/node",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.2"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_node"
+  ],
+  "aliases": [
+    "astro-node"
+  ]
+}

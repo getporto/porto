@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "markdoc/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/markdoc",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "dependencies": {
+    "@astrojs/markdoc": "^2.1"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_markdoc"
+  ],
+  "aliases": [
+    "astro-markdoc"
+  ]
+}

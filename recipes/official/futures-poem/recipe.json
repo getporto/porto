@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "futures/poem",
+  "version": "0.1.0",
+  "package": "futures",
+  "framework": "poem",
+  "compatibility": {
+    "min": "3.0.0",
+    "before": "4.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "futures": "^0.3"
+  }
+}

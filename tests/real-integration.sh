@@ -3,8 +3,8 @@ set -euo pipefail
 
 suite="${1:-}"
 porto="${PORTO_BIN:-target/debug/porto}"
-if [[ "$suite" != "astro" && "$suite" != "laravel" ]]; then
-  echo "Usage: tests/real-integration.sh <astro|laravel>" >&2
+if [[ "$suite" != "astro" && "$suite" != "laravel" && "$suite" != "dashild" ]]; then
+  echo "Usage: tests/real-integration.sh <astro|laravel|dashild>" >&2
   exit 2
 fi
 
@@ -134,6 +134,137 @@ class PortoFilamentTest extends TestCase
 PHP
   (cd "$project" && php artisan test --filter=PortoFilamentTest)
   echo "Laravel/Filament real integration passed."
+}
+
+
+run_dashild() {
+  local project="$tmp/dashild"
+  mkdir -p "$project/src/app" "$project/src/lib" "$project/prisma"
+  cat > "$project/package.json" <<'JSON'
+{
+  "name": "porto-dashild-integration",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@prisma/client": "7.10.1"
+  },
+  "devDependencies": {
+    "prisma": "7.10.1",
+    "typescript": "^5.0.0"
+  }
+}
+JSON
+  cat > "$project/pnpm-workspace.yaml" <<'YAML'
+allowBuilds:
+  prisma: true
+  "@prisma/engines": true
+YAML
+  cat > "$project/prisma/schema.prisma" <<'PRISMA'
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+model Customer {
+  id    String @id @default(uuid())
+  email String @unique
+}
+PRISMA
+  cat > "$project/prisma.config.ts" <<'TS'
+import "dotenv/config";
+import { defineConfig, env } from "prisma/config";
+export default defineConfig({
+  schema: "prisma/schema.prisma",
+  datasource: { url: process.env.DIRECT_URL || env("DATABASE_URL") },
+});
+TS
+  cat > "$project/src/lib/prisma.ts" <<'TS'
+import { PrismaClient } from "../generated/prisma/client";
+// The integration only plans and verifies metadata generation; no database
+// connection is made by prisma generate or dashild doctor.
+export const prisma = new PrismaClient();
+TS
+  cat > "$project/src/app/layout.tsx" <<'TSX'
+import "./globals.css";
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return <html lang="en"><body>{children}</body></html>;
+}
+TSX
+  cat > "$project/src/app/page.tsx" <<'TSX'
+export default function Home() {
+  return <main>Porto Dashild integration</main>;
+}
+TSX
+  cat > "$project/src/app/globals.css" <<'CSS'
+body { margin: 0; }
+CSS
+  cat > "$project/.env.example" <<'ENV'
+DATABASE_URL="postgresql://user:password@localhost:5432/app"
+ENV
+  cp "$project/.env.example" "$project/.env"
+
+  (cd "$project" && pnpm install --no-frozen-lockfile)
+  "$porto" --path "$project" integrate dashild --dry-run > "$tmp/dashild-dry-run.txt"
+  grep -q "pnpm exec dashild init --auth none --path /admin --yes" "$tmp/dashild-dry-run.txt"
+  grep -q "Optional (approval required): pnpm exec prisma migrate deploy" "$tmp/dashild-dry-run.txt"
+  grep -q "src/app/admin/[[...dashild]]/page.tsx" "$tmp/dashild-dry-run.txt"
+  test ! -e "$project/src/dashild"
+
+  # No PostgreSQL server is provisioned. --yes does not authorize migrations,
+  # so a successful apply also proves migrations were not run implicitly.
+  "$porto" --path "$project" integrate dashild --yes > "$tmp/dashild-apply.txt"
+  grep -q "Dashild integration verified" "$tmp/dashild-apply.txt"
+  test -f "$project/src/dashild/panel.ts"
+  test -f "$project/src/dashild/policies.ts"
+  test -f "$project/src/app/admin/[[...dashild]]/page.tsx"
+  test -f "$project/src/generated/dashild/dashild-metadata.json"
+  test -f "$project/src/generated/prisma/client.ts"
+
+  python3 - "$project" <<'PYCODE'
+import json
+import pathlib
+import sys
+
+project = pathlib.Path(sys.argv[1])
+metadata = json.loads((project / "src/generated/dashild/dashild-metadata.json").read_text())
+assert metadata["formatVersion"] == 1, metadata
+assert [model["name"] for model in metadata["models"]] == ["Customer"], metadata
+package = json.loads((project / "package.json").read_text())
+assert package["scripts"]["dev"] == "next dev"
+assert package["scripts"]["dashild"] == "dashild"
+assert package["dependencies"]["next"] == "16.4.6"
+assert package["dependencies"]["@dashild/core"] == "0.1.0-alpha.15"
+assert package["devDependencies"]["@dashild/cli"] == "0.1.0-alpha.15"
+assert package["devDependencies"]["prisma"] == "7.10.1"
+assert (project / "pnpm-lock.yaml").is_file()
+PYCODE
+
+  (cd "$project" && pnpm exec dashild make:resource Customer)
+  (cd "$project" && pnpm exec dashild doctor --json) > "$tmp/dashild-doctor.json"
+  python3 - "$tmp/dashild-doctor.json" <<'PYCODE'
+import json
+import sys
+report = json.load(open(sys.argv[1]))
+assert report["ok"] is True, report
+assert report["errors"] == 0 and report["warnings"] == 0, report
+assert report["resources"][0]["model"] == "Customer", report
+PYCODE
+
+  "$porto" --path "$project" integrate dashild --yes > "$tmp/dashild-noop.txt"
+  grep -q "Dashild integration verified" "$tmp/dashild-noop.txt"
+  echo "Next.js Dashild real integration passed."
 }
 
 run_"$suite"

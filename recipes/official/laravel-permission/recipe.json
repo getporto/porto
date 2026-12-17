@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "permission/laravel-php",
+  "version": "0.1.0",
+  "package": "spatie/laravel-permission",
+  "framework": "laravel_php",
+  "compatibility": {
+    "min": "12.0.0",
+    "before": "14.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "spatie/laravel-permission": "^8.6"
+  }
+}

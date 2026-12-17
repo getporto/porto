@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "dotenvy/poem",
+  "version": "0.1.0",
+  "package": "dotenvy",
+  "framework": "poem",
+  "compatibility": {
+    "min": "3.0.0",
+    "before": "4.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "dotenvy": "^0.15"
+  }
+}

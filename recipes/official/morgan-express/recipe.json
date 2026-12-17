@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "morgan/express",
+  "version": "0.1.0",
+  "package": "morgan",
+  "framework": "express",
+  "compatibility": {
+    "min": "4.18.0",
+    "before": "6.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "morgan": "^1.12"
+  }
+}

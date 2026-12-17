@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "x-crypto/chi",
+  "version": "0.1.0",
+  "package": "golang.org/x/crypto",
+  "framework": "chi",
+  "compatibility": {
+    "min": "5.0.0",
+    "before": "6.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "golang.org/x/crypto": "^0.62.0"
+  }
+}

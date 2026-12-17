@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "partytown/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/partytown",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "dependencies": {
+    "@astrojs/partytown": "^2.1"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_partytown"
+  ],
+  "aliases": [
+    "astro-partytown"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "go-redis/gorilla-mux",
+  "version": "0.1.0",
+  "package": "github.com/redis/go-redis/v9",
+  "framework": "gorilla_mux",
+  "compatibility": {
+    "min": "1.0.0",
+    "before": "2.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "github.com/redis/go-redis/v9": "^9.24.0"
+  }
+}

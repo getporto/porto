@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "ide-helper/laravel-php",
+  "version": "0.1.0",
+  "package": "barryvdh/laravel-ide-helper",
+  "aliases": [
+    "ide-helper",
+    "laravel-ide-helper"
+  ],
+  "framework": "laravel_php",
+  "compatibility": {
+    "min": "11.28.0",
+    "before": "14.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dev_dependencies": {
+    "barryvdh/laravel-ide-helper": "^3.8"
+  }
+}

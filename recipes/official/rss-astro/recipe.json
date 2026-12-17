@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "rss/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/rss",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "@astrojs/rss": "^4.0"
+  }
+}

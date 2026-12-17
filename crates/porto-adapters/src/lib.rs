@@ -7,6 +7,7 @@ use std::{
 
 pub mod add;
 pub mod audit;
+mod framework;
 pub mod install;
 pub mod list;
 pub mod outdated;
@@ -43,19 +44,32 @@ fn ordered_managers(managers: &[&'static str]) -> Vec<&'static str> {
 /// Inspect only the selected directory; never execute project code.
 pub fn detect(root: &Path) -> Vec<Project> {
     let mut found = Vec::new();
-    for (manifest, ecosystem, manager) in [
-        ("composer.json", "PHP", "composer"),
-        ("Cargo.toml", "Rust", "cargo"),
-        ("go.mod", "Go", "go"),
-    ] {
-        if root.join(manifest).is_file() {
-            found.push(Project {
-                root: root.into(),
-                ecosystem,
-                managers: vec![manager],
-                warning: None,
-            });
-        }
+    if root.join("composer.json").is_file() {
+        found.push(Project {
+            root: root.into(),
+            ecosystem: "PHP",
+            managers: vec!["composer"],
+            warning: None,
+            frameworks: Vec::new(),
+        });
+    }
+    if root.join("Cargo.toml").is_file() {
+        found.push(Project {
+            root: root.into(),
+            ecosystem: "Rust",
+            managers: vec!["cargo"],
+            warning: None,
+            frameworks: framework::detect_rust(root),
+        });
+    }
+    if root.join("go.mod").is_file() {
+        found.push(Project {
+            root: root.into(),
+            ecosystem: "Go",
+            managers: vec!["go"],
+            warning: None,
+            frameworks: framework::detect_go(root),
+        });
     }
     if root.join("package.json").is_file() {
         found.push(detect_javascript(root));
@@ -73,6 +87,7 @@ fn detect_javascript(root: &Path) -> Project {
 
     let mut warnings = Vec::new();
     let mut declared = None;
+    let mut frameworks = Vec::new();
     if lock_managers.len() > 1 {
         warnings.push("Conflicting JavaScript package managers".to_string());
     }
@@ -95,6 +110,7 @@ fn detect_javascript(root: &Path) -> Project {
                         None => warnings.push("Invalid packageManager field".to_string()),
                     }
                 }
+                frameworks = framework::detect(root, &manifest);
             }
             Ok(_) => warnings.push("Invalid package.json: expected an object".to_string()),
             Err(_) => warnings.push("Cannot parse package.json".to_string()),
@@ -125,6 +141,7 @@ fn detect_javascript(root: &Path) -> Project {
         } else {
             Some(warnings.join("; "))
         },
+        frameworks,
     }
 }
 
@@ -355,6 +372,113 @@ mod tests {
                 .unwrap()
                 .contains("Invalid package.json: expected an object")
         );
+    }
+
+    #[test]
+    fn detects_nextjs_app_router_and_pages_router_distinctly() {
+        let app = TempDir::new();
+        app.write(
+            "package.json",
+            r#"{"packageManager":"pnpm@10","dependencies":{"next":"^16.4.6"}}"#,
+        );
+        fs::create_dir_all(app.path.join("src/app")).unwrap();
+        app.write(
+            "src/app/layout.tsx",
+            "export default function Layout() {}\n",
+        );
+        let project = detect_js(&app.path);
+        assert_eq!(project.frameworks.len(), 1);
+        let framework = &project.frameworks[0];
+        assert_eq!(framework.id, "nextjs");
+        assert_eq!(framework.router, Some("app"));
+        assert_eq!(framework.version.as_deref(), Some("^16.4.6"));
+        assert!(framework.warning.is_none());
+        assert!(
+            framework
+                .evidence
+                .iter()
+                .any(|entry| entry == "app:src/app")
+        );
+
+        let pages = TempDir::new();
+        pages.write(
+            "package.json",
+            r#"{"packageManager":"pnpm@10","dependencies":{"next":"^15.0.0"}}"#,
+        );
+        fs::create_dir_all(pages.path.join("pages")).unwrap();
+        pages.write("pages/index.tsx", "export default function Home() {}\n");
+        let project = detect_js(&pages.path);
+        let framework = &project.frameworks[0];
+        assert_eq!(framework.router, Some("pages"));
+        assert!(framework.warning.as_deref().unwrap().contains("App Router"));
+
+        let missing = TempDir::new();
+        missing.write(
+            "package.json",
+            r#"{"packageManager":"pnpm@10","dependencies":{"next":"^16.0.0"}}"#,
+        );
+        let project = detect_js(&missing.path);
+        let framework = &project.frameworks[0];
+        assert_eq!(framework.router, None);
+        assert!(
+            framework
+                .warning
+                .as_deref()
+                .unwrap()
+                .contains("no App Router directory")
+        );
+
+        let not_next = TempDir::new();
+        not_next.write(
+            "package.json",
+            r#"{"packageManager":"pnpm@10","dependencies":{"zod":"^4.0.0"}}"#,
+        );
+        let project = detect_js(&not_next.path);
+        assert!(project.frameworks.is_empty());
+    }
+
+    #[test]
+    fn detects_javascript_rust_and_go_frameworks_without_execution() {
+        let express = TempDir::new();
+        express.write(
+            "package.json",
+            r#"{"packageManager":"pnpm@10","dependencies":{"express":"^5.3.0","astro":"^7.5.2"},"devDependencies":{"fastify":"^5.0.0"}}"#,
+        );
+        let project = detect_js(&express.path);
+        let ids: Vec<_> = project
+            .frameworks
+            .iter()
+            .map(|framework| framework.id)
+            .collect();
+        assert!(ids.contains(&"express"));
+        assert!(ids.contains(&"astro"));
+        assert!(ids.contains(&"fastify"));
+
+        let rust = TempDir::new();
+        rust.write(
+            "Cargo.toml",
+            "[package]\nname = \"fixture\"\nversion = \"0.1.0\"\n\n[dependencies]\naxum = \"0.8\"\n",
+        );
+        let project = detect(&rust.path)
+            .into_iter()
+            .find(|project| project.ecosystem == "Rust")
+            .unwrap();
+        assert_eq!(project.frameworks.len(), 1);
+        assert_eq!(project.frameworks[0].id, "axum");
+        assert_eq!(project.frameworks[0].version.as_deref(), Some("0.8"));
+
+        let go = TempDir::new();
+        go.write(
+            "go.mod",
+            "module example.test/app\n\ngo 1.27\n\nrequire github.com/gin-gonic/gin v1.12.0\n",
+        );
+        let project = detect(&go.path)
+            .into_iter()
+            .find(|project| project.ecosystem == "Go")
+            .unwrap();
+        assert_eq!(project.frameworks.len(), 1);
+        assert_eq!(project.frameworks[0].id, "gin");
+        assert_eq!(project.frameworks[0].version.as_deref(), Some("1.12.0"));
     }
 
     #[test]

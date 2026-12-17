@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "terminus/nestjs",
+  "version": "0.1.0",
+  "package": "@nestjs/terminus",
+  "framework": "nestjs",
+  "compatibility": {
+    "min": "12.0.0",
+    "before": "13.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "@nestjs/terminus": "^12.0"
+  }
+}

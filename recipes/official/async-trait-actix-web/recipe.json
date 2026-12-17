@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "async-trait/actix-web",
+  "version": "0.1.0",
+  "package": "async-trait",
+  "framework": "actix_web",
+  "compatibility": {
+    "min": "4.0.0",
+    "before": "5.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "async-trait": "^0.1"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "pq/gin",
+  "version": "0.1.0",
+  "package": "github.com/lib/pq",
+  "framework": "gin",
+  "compatibility": {
+    "min": "1.0.0",
+    "before": "2.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "github.com/lib/pq": "^1.12.0"
+  }
+}

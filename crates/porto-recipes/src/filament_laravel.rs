@@ -74,32 +74,49 @@ pub(super) fn plan(root: &Path, source: Source) -> Result<IntegrationPlan, Strin
     }
     project_file(root, "vendor/autoload.php")?
         .ok_or("Missing vendor/autoload.php. Install Laravel dependencies with Composer first.")?;
+    let require_dev = requirements.get("require-dev").and_then(Value::as_object);
     let mut operations = Vec::new();
     let mut verification = Vec::new();
-    let mut args = vec!["require".into()];
-    for (package, constraint) in recipe.dependencies_in_order() {
-        if require.contains_key(package) {
-            if !locked_version(&locked, package).is_some_and(|version| {
-                satisfies(version.strip_prefix('v').unwrap_or(version), constraint)
-            }) {
-                return Err(format!(
-                    "Existing dependency {package} must be locked to a version compatible with {constraint}. Review it in Composer first."
-                ));
-            }
+    for dev in [false, true] {
+        let dependencies: Vec<_> = if dev {
+            recipe.dev_dependencies_in_order().collect()
         } else {
-            args.push(format!("{package}:{constraint}"));
+            recipe.regular_dependencies_in_order().collect()
+        };
+        let mut args = vec!["require".to_owned()];
+        if dev {
+            args.push("--dev".into());
         }
-        verification.push(Verification::DependencyDeclared {
-            package: package.into(),
-            constraint: constraint.into(),
-        });
-    }
-    if args.len() > 1 {
-        args.extend(["--no-interaction", "--no-scripts", "--no-plugins"].map(str::to_owned));
-        operations.push(Operation::NativeInstall {
-            executable: "composer",
-            args,
-        });
+        for (package, constraint) in dependencies {
+            let declared = if dev {
+                require_dev.is_some_and(|section| section.contains_key(package))
+                    || require.contains_key(package)
+            } else {
+                require.contains_key(package)
+            };
+            if declared {
+                if !locked_version(&locked, package).is_some_and(|version| {
+                    satisfies(version.strip_prefix('v').unwrap_or(version), constraint)
+                }) {
+                    return Err(format!(
+                        "Existing dependency {package} must be locked to a version compatible with {constraint}. Review it in Composer first."
+                    ));
+                }
+            } else {
+                args.push(format!("{package}:{constraint}"));
+            }
+            verification.push(Verification::DependencyDeclared {
+                package: package.into(),
+                constraint: constraint.into(),
+            });
+        }
+        if args.len() > if dev { 2 } else { 1 } {
+            args.extend(["--no-interaction", "--no-scripts", "--no-plugins"].map(str::to_owned));
+            operations.push(Operation::NativeInstall {
+                executable: "composer",
+                args,
+            });
+        }
     }
     let installs_panel = recipe.steps.contains(&Step::FilamentInstallPanel);
     let creates_user = recipe.steps.contains(&Step::FilamentCreateUser);
@@ -153,6 +170,7 @@ pub(super) fn plan(root: &Path, source: Source) -> Result<IntegrationPlan, Strin
         input_fingerprints,
         operations,
         verification,
+        notes: Vec::new(),
     })
 }
 
@@ -182,47 +200,56 @@ pub fn apply(
         return Err("Install the admin panel before creating its user.".into());
     }
 
-    for operation in &approved.operations {
-        match operation {
-            Operation::NativeInstall { executable, args } => {
-                run(root, executable, args)?;
-                let updated = replan(approved)?;
-                if updated
-                    .operations
+    let mut operations = approved.operations.clone();
+    let mut index = 0;
+    while index < operations.len() {
+        if matches!(operations[index], Operation::NativeInstall { .. }) {
+            let (executable, args) = match &operations[index] {
+                Operation::NativeInstall { executable, args } => (*executable, args.clone()),
+                _ => unreachable!(),
+            };
+            run(root, executable, &args)?;
+            let updated = replan(approved)?;
+            let remaining = operations[index + 1..].to_vec();
+            if updated.operations != remaining
+                || approved.recipe_input != updated.recipe_input
+                || approved.framework_requirement != updated.framework_requirement
+                || approved.verification != updated.verification
+                || !approved
+                    .input_fingerprints
                     .iter()
-                    .any(|operation| matches!(operation, Operation::NativeInstall { .. }))
-                    || approved.recipe_input != updated.recipe_input
-                    || approved.framework_requirement != updated.framework_requirement
-                    || !approved
-                        .input_fingerprints
-                        .iter()
-                        .skip(1)
-                        .eq(updated.input_fingerprints.iter().skip(1))
-                {
-                    return Err("Composer ran, but the dependencies or Laravel inputs changed unexpectedly. No Artisan steps were run; review the project and retry.".into());
-                }
+                    .skip(1)
+                    .eq(updated.input_fingerprints.iter().skip(1))
+            {
+                return Err("Composer ran, but the dependencies or Laravel inputs changed unexpectedly. No Artisan steps were run; review the project and retry.".into());
             }
-            Operation::Artisan(step) if selected.contains(step) => {
+            operations = updated.operations;
+            index = 0;
+            continue;
+        }
+        if let Operation::Artisan(step) = operations[index] {
+            if selected.contains(&step) {
                 if matches!(step, ArtisanStep::Migrate | ArtisanStep::CreateUser) {
                     verify_database_inputs(approved)?;
                 }
-                if *step == ArtisanStep::CreateUser {
+                if step == ArtisanStep::CreateUser {
                     verify_login(root)?;
                     if let Some(credentials) = credentials {
                         create_scripted_user(root, credentials)?;
+                        index += 1;
                         continue;
                     }
                 }
-                if *step == ArtisanStep::InstallPanel {
+                if step == ArtisanStep::InstallPanel {
                     run(root, "php", DISCOVER_PACKAGES)?;
                 }
                 run(root, "php", step.args())?;
-                if *step == ArtisanStep::InstallPanel {
+                if step == ArtisanStep::InstallPanel {
                     verify_login(root)?;
                 }
             }
-            _ => {}
         }
+        index += 1;
     }
     Ok(())
 }

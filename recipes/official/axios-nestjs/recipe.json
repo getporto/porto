@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "axios/nestjs",
+  "version": "0.1.0",
+  "package": "@nestjs/axios",
+  "framework": "nestjs",
+  "compatibility": {
+    "min": "12.0.0",
+    "before": "13.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "@nestjs/axios": "^12.0"
+  }
+}

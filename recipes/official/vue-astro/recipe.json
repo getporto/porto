@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "vue/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/vue",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "dependencies": {
+    "@astrojs/vue": "^7.1",
+    "vue": "^3.5"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_vue"
+  ],
+  "aliases": [
+    "vue",
+    "astro-vue"
+  ]
+}

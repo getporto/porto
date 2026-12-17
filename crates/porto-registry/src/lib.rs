@@ -67,21 +67,34 @@ impl RemoteBundle {
             .collect()
     }
 
-    pub fn recipe_for(&self, package: &str) -> Result<&str, String> {
-        let mut matches = self.recipes.iter().filter(|entry| {
-            entry.package == package || entry.aliases.iter().any(|alias| alias == package)
-        });
-        let Some(entry) = matches.next() else {
+    pub fn recipe_for(&self, package: &str, preferred_frameworks: &[&str]) -> Result<&str, String> {
+        let matches: Vec<_> = self
+            .recipes
+            .iter()
+            .filter(|entry| {
+                entry.package == package || entry.aliases.iter().any(|alias| alias == package)
+            })
+            .collect();
+        let Some(first) = matches.first() else {
             return Err(format!(
                 "No remote recipe targets {package:?}. Run porto search against the same registry."
             ));
         };
-        if matches.next().is_some() {
-            return Err(format!(
-                "Multiple remote recipes match {package:?}. Select a framework with a matching project or use a local recipe."
-            ));
+        if matches.len() == 1 {
+            return Ok(&first.content);
         }
-        Ok(&entry.content)
+        if !preferred_frameworks.is_empty() {
+            let filtered: Vec<_> = matches
+                .into_iter()
+                .filter(|entry| preferred_frameworks.contains(&entry.framework.as_str()))
+                .collect();
+            if filtered.len() == 1 {
+                return Ok(&filtered[0].content);
+            }
+        }
+        Err(format!(
+            "Multiple remote recipes match {package:?}. Select a framework with a matching project or use a local recipe."
+        ))
     }
 
     fn parse(input: &str) -> Result<Self, String> {

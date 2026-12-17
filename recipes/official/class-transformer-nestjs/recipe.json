@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "class-transformer/nestjs",
+  "version": "0.1.0",
+  "package": "class-transformer",
+  "framework": "nestjs",
+  "compatibility": {
+    "min": "12.0.0",
+    "before": "13.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "class-transformer": "^0.5"
+  }
+}

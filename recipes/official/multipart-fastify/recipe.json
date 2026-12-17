@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "multipart/fastify",
+  "version": "0.1.0",
+  "package": "@fastify/multipart",
+  "framework": "fastify",
+  "compatibility": {
+    "min": "5.0.0",
+    "before": "6.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "@fastify/multipart": "^10.0"
+  }
+}

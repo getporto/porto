@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "redis/actix-web",
+  "version": "0.1.0",
+  "package": "redis",
+  "framework": "actix_web",
+  "compatibility": {
+    "min": "4.0.0",
+    "before": "5.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "redis": "^1.0"
+  }
+}

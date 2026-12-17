@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "sea-orm/actix-web",
+  "version": "0.1.0",
+  "package": "sea-orm",
+  "framework": "actix_web",
+  "compatibility": {
+    "min": "4.0.0",
+    "before": "5.0.0"
+  },
+  "steps": [
+    "install_dependencies"
+  ],
+  "dependencies": {
+    "sea-orm": "^2.0"
+  }
+}

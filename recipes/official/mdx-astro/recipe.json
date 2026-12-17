@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "mdx/astro",
+  "version": "0.1.0",
+  "package": "@astrojs/mdx",
+  "framework": "astro",
+  "compatibility": {
+    "min": "7.5.0",
+    "before": "8.0.0"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.2"
+  },
+  "steps": [
+    "install_dependencies",
+    "astro_mdx"
+  ],
+  "aliases": [
+    "astro-mdx"
+  ]
+}
