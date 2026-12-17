@@ -62,7 +62,7 @@ porto recipe validate recipes/official/tailwindcss-astro/recipe.json
 porto recipe validate /path/to/local-recipe.json --fixture /tmp/disposable-astro-project
 ```
 
-Without `--fixture`, validation checks JSON structure, duplicate keys, schema constraints, canonical names, compatibility bounds, allowed steps, and presentation constraints. With `--fixture`, it also runs the read-only planner against a disposable project, validating the plan, file preconditions, ordering, and Verification list without modifying files or starting commands.
+Without `--fixture`, validation checks JSON structure, duplicate keys, schema constraints, canonical names, compatibility bounds, allowed steps, and presentation constraints. With `--fixture`, it also runs the read-only planner against a disposable project, validating the plan, file preconditions, ordering, and Verification list without modifying files or starting commands. Official fixtures live under `tests/fixtures/recipes/` and `tests/validate-recipe-fixtures.sh` (run by the `Recipes` workflow) checks their planned commands and edits.
 
 Use the same local file in integration planning or approved application:
 

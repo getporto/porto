@@ -77,7 +77,7 @@ The cache defaults to `<user cache dir>/porto/recipes`, or `$PORTO_CACHE_DIR/por
 
 ## Distribution and publication
 
-The `Recipes` GitHub Actions workflow validates official recipe files in this repository and checks that `recipes/index.json` is current on relevant pull requests and pushes. Community recipes use equivalent validation and publication workflows in [getporto/recipes](https://github.com/getporto/recipes). The manual `Real Integration` workflow runs disposable real-tool Astro/Tailwind and Laravel/Filament integration tests opt-in; recipe CI can later add fixture-based plan validation and isolated native tests.
+The `Recipes` GitHub Actions workflow validates official recipe files in this repository, checks that `recipes/index.json` is current, and runs fixture-based plan validation for official recipes on relevant pushes and pull requests. Community recipes use equivalent validation and publication workflows in [getporto/recipes](https://github.com/getporto/recipes). The manual `Real Integration` workflow runs disposable real-tool Astro/Tailwind and Laravel/Filament integration tests opt-in.
 
 The manual `Publish Recipes` workflow is the approved publication path. A maintainer selects an existing release tag after review and runs it in the `recipes-publish` environment; configure that environment with required reviewers and set the `RECIPES_SIGNING_KEY` secret to the hex private key seed. The workflow checks out the tag, regenerates and verifies the index, validates recipes, builds the unsigned registry bundle, signs it using a temporary protected key file, generates `SHA256SUMS`, and attaches these assets to the existing release without overwriting them:
 

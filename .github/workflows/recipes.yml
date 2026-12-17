@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - 'recipes/**'
+      - 'tests/fixtures/recipes/**'
+      - 'tests/validate-recipe-fixtures.sh'
       - 'crates/porto-recipes/**'
       - 'crates/porto-cli/**'
       - 'Cargo.toml'
@@ -13,6 +15,8 @@ on:
     branches: [main]
     paths:
       - 'recipes/**'
+      - 'tests/fixtures/recipes/**'
+      - 'tests/validate-recipe-fixtures.sh'
       - 'crates/porto-recipes/**'
       - 'crates/porto-cli/**'
       - 'Cargo.toml'
@@ -54,3 +58,8 @@ jobs:
             echo 'recipes/index.json is stale. Run: cargo run --locked -p porto-cli -- recipe index --recipes-dir recipes --output recipes/index.json' >&2
             exit 1
           fi
+      - name: Validate official recipe fixtures
+        shell: bash
+        env:
+          PORTO_BIN: ${{ github.workspace }}/target/debug/porto
+        run: bash tests/validate-recipe-fixtures.sh

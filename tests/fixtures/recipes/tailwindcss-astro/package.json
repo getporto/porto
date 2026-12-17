@@ -1,0 +1,8 @@
+{
+  "name": "porto-astro-fixture",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "dependencies": {
+    "astro": "^7.5.2"
+  }
+}
