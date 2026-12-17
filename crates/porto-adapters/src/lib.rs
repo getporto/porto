@@ -6,6 +6,7 @@ use std::{
 };
 
 pub mod add;
+pub mod audit;
 pub mod install;
 pub mod list;
 pub mod outdated;

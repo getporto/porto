@@ -10,7 +10,7 @@ Doctor also probes `composer`, `cargo`, `go`, `node`, `npm`, `pnpm`, `yarn`, and
 
 ## Layer A — Universal package management
 
-Operations delegate to the native manager or its authoritative registry; `list` is read-only manifest inspection and `outdated` is a native read-only report. `add`, `remove`, `install`, `update`, `outdated`, and `list` are implemented alongside `detect` and `doctor`; the other operations below are planned.
+Operations delegate to the native manager or its authoritative registry; `list` is read-only manifest inspection, and `outdated`/`audit` are native read-only reports. `add`, `remove`, `install`, `update`, `outdated`, `audit`, and `list` are implemented alongside `detect` and `doctor`; the remaining operation below is planned.
 
 | Invocation | Contract |
 |---|---|
@@ -20,8 +20,8 @@ Operations delegate to the native manager or its authoritative registry; `list` 
 | `porto update` | Implemented: update within native constraints with `--dry-run` |
 | `porto outdated` | Implemented: native read-only update report where supported |
 | `porto list` | Implemented: report declared direct dependencies grouped by ecosystem |
-| `porto search tailwindcss` | Query authoritative metadata and return canonical IDs |
-| `porto audit` | Report supported native advisories; unsupported is not clean |
+| `porto search tailwindcss` | Query authoritative metadata and return canonical IDs (recipe catalog search is implemented; package-registry search is not) |
+| `porto audit` | Implemented: report supported native advisories; unsupported fails, never clean |
 
 ### Selecting an ecosystem
 
@@ -51,7 +51,7 @@ Capability gaps remain explicit: for example, `go mod tidy` is not a generic rem
 | Cargo | `cargo fetch` | `cargo fetch --locked` |
 | Go Modules | `go mod download` | unsupported explicitly; no generic locked flag is pretended |
 
-`--dry-run` prints the native command and directory without starting it; it still performs read-only locked-mode checks such as requiring `composer.lock`. Native nonzero exit codes are propagated when representable. Updating dependencies, listing dependencies, and running portable audits remain planned and require independent capability mapping.
+`--dry-run` prints the native command and directory without starting it; it still performs read-only locked-mode checks such as requiring `composer.lock`. Native nonzero exit codes are propagated when representable. Dependency updates, listing, and audits have their own sections below; package-registry search remains planned.
 
 ### Removing dependencies
 
@@ -101,6 +101,23 @@ Capability gaps remain explicit: for example, `go mod tidy` is not a generic rem
 | Yarn 2+/Berry | unsupported explicitly; use the interactive upgrade workflow or an external tool |
 
 `--dry-run` prints the command without executing it or accessing the network. Actual reports inherit native configuration, credentials, registry access, and cache behavior. Porto does not edit manifests or lockfiles. Native stdout/stderr is preserved. npm, pnpm, and Yarn 1 use exit status 1 when they find updates; Porto treats that as a successful report only when the native command produced stdout, while failures without report output remain failures. Go's report includes indirect modules and may populate the module cache; Composer restricts its report to direct dependencies.
+
+### Auditing dependencies
+
+`porto audit` selects one target using the same rules as `add` and delegates a native advisory report:
+
+| Manager | Native command |
+|---|---|
+| Composer | `composer audit --no-interaction` |
+| npm | `npm audit` |
+| pnpm | `pnpm audit` |
+| Yarn 1 | `yarn audit` |
+| Yarn 2+/Berry | `yarn npm audit` |
+| Bun | `bun audit` |
+| Cargo | unsupported explicitly; `cargo audit` is not built in |
+| Go Modules | unsupported explicitly; `govulncheck` is not built in |
+
+`--dry-run` prints the command without executing it or accessing the network. Actual reports inherit native configuration, credentials, registry access, and lifecycle/output behavior; they may contact registries and caches. Porto does not edit manifests or lockfiles. Native stdout/stderr and exit status are preserved, including nonzero findings, so audit failures remain visible to CI. Unsupported managers return a nonzero error and emit an explicit message that no audit was performed; they are never reported as clean. Unsupported native audit checks are not replaced with approximate scans.
 
 ### Updating Porto itself
 

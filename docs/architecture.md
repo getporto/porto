@@ -5,7 +5,7 @@
 | Crate | Implemented today | Proposed responsibility |
 |---|---|---|
 | `porto-core` | `Project` model and typed preview-only Integration Plan | Shared target and evidence types, capabilities, operation results, and errors |
-| `porto-adapters` | Directory-local detection, native version probes, typed native `add`, `remove`, `install`, `update`, and `outdated` delegation, and manifest-only `list` inspection | Project Intelligence, Framework Detectors, Package Manager Adapters, and framework-specific transformations |
+| `porto-adapters` | Directory-local detection, native version probes, typed native `add`, `remove`, `install`, `update`, `outdated`, and `audit` delegation, and manifest-only `list` inspection | Project Intelligence, Framework Detectors, Package Manager Adapters, and framework-specific transformations |
 | `porto-recipes` | Bundled JSON recipes, local recipe loading/validation, static catalog index and signed bundle generation, read-only planning, and approved application | Broader recipe selection and cross-platform execution hardening |
 | `porto-registry` | Ed25519 key/signature tooling, signed remote bundle loading, verified local cache, and Porto release metadata lookup | Future package metadata Registry Providers and additional remote recipe distribution schemes |
 | `porto-cli` | Clap commands, shared target selection for native operations, manifest list filters, self-update confirmation, and Integration Plan rendering | Argument parsing, rendering, approval prompts, and exit status; reusable libraries own rules |

@@ -2,6 +2,7 @@ use clap::{Parser, Subcommand};
 use std::path::PathBuf;
 
 mod add;
+mod audit;
 mod install;
 mod integrate;
 mod list;
@@ -37,6 +38,8 @@ enum Action {
     List(list::Args),
     /// Report available dependency updates from the native manager
     Outdated(outdated::Args),
+    /// Report security advisories from the native manager
+    Audit(audit::Args),
     /// Update dependencies within their declared native constraints
     Update(update::Args),
     /// Update the installed Porto CLI from the official release repository
@@ -69,6 +72,7 @@ fn main() -> std::process::ExitCode {
         Action::Remove(args) => return remove::run(&root, args),
         Action::List(args) => return list::run(&root, args),
         Action::Outdated(args) => return outdated::run(&root, args),
+        Action::Audit(args) => return audit::run(&root, args),
         Action::Update(args) => return update::run(&root, args),
         Action::Integrate(args) => return integrate::run(&root, args),
         Action::Detect | Action::Doctor => {}
