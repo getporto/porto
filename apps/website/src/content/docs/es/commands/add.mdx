@@ -1,0 +1,156 @@
+---
+title: porto add
+description: Valida un selector de paquete y delega la instalación en el gestor de paquetes nativo del proyecto.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto add` valida un nombre de paquete y un selector de versión, elige el gestor nativo adecuado para el proyecto y le delega la instalación. Porto no resuelve el grafo de dependencias ni edita los manifiestos por sí mismo.
+
+## Sintaxis
+
+```sh
+porto [--path <DIR>] add <PACKAGE>[@<VERSION>|@<TAG>] [--php | --js | --rust | --go] [--manager <MGR>] [--dry-run]
+```
+
+
+| Opción | Significado |
+| --- | --- |
+| `--php`, `--js`, `--rust`, `--go` | Selecciona un ecosistema explícitamente |
+| `--manager composer\|npm\|pnpm\|yarn\|bun\|cargo\|go` | Selecciona un gestor nativo explícitamente |
+| `--dry-run` | Imprime el comando nativo sin ejecutarlo |
+
+Cuando un proyecto tiene más de un candidato, Porto pide el ecosistema y, si hace falta, el gestor en una terminal interactiva. En modo no interactivo, pasa las opciones explícitamente.
+
+## Formatos de paquete y alias
+
+| Ecosistema | Entrada aceptada | Ejemplo de comando nativo |
+| --- | --- | --- |
+| PHP | `vendor/package` canónico o alias `stripe` | `composer require stripe/stripe-php` |
+| JavaScript | Nombre de registro, `@scope/name`, alias `tailwind` | `pnpm add tailwindcss@3.3.2` |
+| Rust | Nombre de crate | `cargo add serde` |
+| Go | Ruta de importación con dominio en el host | `go get example.com/lib@v1.2.3` |
+
+Los selectores de versión y etiqueta usan `@` en el argumento de Porto, por ejemplo `stripe@dev-main` o `tailwind@3.3.2`. Porto convierte el selector a `:` para Composer y mantiene `@` para el resto de gestores. Las rutas locales, URLs, nombres de archivo comprimido y nombres mal formados se rechazan antes de iniciar la herramienta nativa.
+
+## Ejemplos
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop add stripe --php --dry-run
+Would run in /work/harbor-shop: composer require stripe/stripe-php
+```
+
+```sh
+$ porto --path /work/harbor-shop add stripe@dev-main --php --dry-run
+Would run in /work/harbor-shop: composer require stripe/stripe-php:dev-main
+```
+
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk add tailwind@3.3.2 --js --dry-run
+Would run in /work/signal-desk: pnpm add tailwindcss@3.3.2
+```
+
+
+**Fleet Console (npm)**
+
+```sh
+$ porto --path /work/fleet-console add zod --js --dry-run
+Would run in /work/fleet-console: npm install zod
+```
+
+
+**Beacon Docs (Yarn)**
+
+```sh
+$ porto --path /work/beacon-docs add astro --js --dry-run
+Would run in /work/beacon-docs: yarn add astro
+```
+
+
+**Harbor Lab (Bun)**
+
+```sh
+$ porto --path /work/harbor-lab add elysia --js --dry-run
+Would run in /work/harbor-lab: bun add elysia
+```
+
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer add serde --rust --dry-run
+Would run in /work/tide-indexer: cargo add serde
+```
+
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+```sh
+$ porto --path /work/pilot-sync add golang.org/x/sync@v0.10.0 --go --dry-run
+Would run in /work/pilot-sync: go get golang.org/x/sync@v0.10.0
+```
+
+
+</TabItem>
+</Tabs>
+
+## Proyectos mixtos
+
+**Atlas Monorepo**
+
+```text
+$ porto --path /work/atlas-monorepo add zod --dry-run
+Select an ecosystem:
+  1. PHP (composer, --php)
+  2. JavaScript (npm, --js)
+Choice (Enter to cancel): 2
+Would run in /work/atlas-monorepo: npm install zod
+```
+
+Pasar `--js` omite el menú.
+
+## Ejecutar el comando nativo
+
+Sin `--dry-run`, Porto imprime su línea de progreso en stderr, ejecuta el comando nativo en el directorio del proyecto, reenvía su salida y devuelve el código de salida nativo:
+
+```text
+Running in /work/fleet-console: npm install zod
+
+...native npm output...
+```
+
+
+## Errores
+
+Un nombre de paquete inválido falla antes de ejecutar cualquier comando nativo:
+
+```text
+Invalid package name for pnpm: "./local-package". Use a registry package name (name or @scope/name).
+```
+
+
+Elegir un ecosistema y un gestor de ecosistemas distintos falla, y un proyecto JavaScript con evidencia de gestores en conflicto exige `--manager npm`, `--manager pnpm`, `--manager yarn` o `--manager bun`.
+
+## Comandos relacionados
+
+- [porto remove](../remove/) — elimina una dependencia directa.
+- [porto list](../list/) — inspecciona las dependencias directas existentes.
+- [porto integrate](../integrate/) — configura un paquete para un framework tras instalarlo.
+- [Proyectos de ejemplo](../../examples/) — proyectos ficticios usados en estos ejemplos.

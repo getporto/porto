@@ -1,0 +1,183 @@
+---
+title: porto list
+description: List declared direct dependencies from Composer, package.json, Cargo, and Go manifests without running a package manager.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto list` reads direct dependencies from project manifests and groups them by ecosystem and dependency section. It never starts a package manager, downloads packages, or modifies files.
+
+## Syntax
+
+```sh
+porto [--path <DIR>] list [--php | --js | --rust | --go]
+```
+
+
+Pass at most one ecosystem filter. Without a filter, all detected manifests are listed.
+
+## How manifests are read
+
+- **PHP:** `require` and `require-dev` from `composer.json`. Platform requirements such as `php`, `ext-*`, `lib-*`, and `composer-*` are omitted.
+- **JavaScript:** `dependencies`, `devDependencies`, `peerDependencies`, and `optionalDependencies` from `package.json`. The package manager (npm, pnpm, Yarn, Bun) does not change this output.
+- **Rust:** `dependencies`, `dev-dependencies`, `build-dependencies`, and target-specific dependency tables from `Cargo.toml`. Inline tables report their version, `path`, or `git` source.
+- **Go:** direct `require` entries from `go.mod`. Entries marked `// indirect` are omitted.
+
+Malformed manifests fail with an error such as `Cannot parse package.json: ...` and a nonzero exit status.
+
+## Examples
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop list --php
+Project: /work/harbor-shop
+PHP (composer.json):
+  require:
+    laravel/framework ^13.0
+    stripe/stripe-php ^16.0
+  require-dev:
+    laravel/pint ^1.20
+    phpunit/phpunit ^12.0
+```
+
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk list --js
+Project: /work/signal-desk
+JavaScript (package.json):
+  dependencies:
+    astro ^7.5.2
+  devDependencies:
+    typescript ^5.7.0
+```
+
+
+**Fleet Console (npm)**
+
+```sh
+$ porto --path /work/fleet-console list --js
+Project: /work/fleet-console
+JavaScript (package.json):
+  dependencies:
+    express ^5.1.0
+    zod ^3.24.0
+  devDependencies:
+    vitest ^3.0.0
+```
+
+
+**Beacon Docs (Yarn 4) and Harbor Lab (Bun)**
+
+Yarn and Bun projects use the same `package.json` reader. Beacon Docs prints:
+
+```sh
+$ porto --path /work/beacon-docs list --js
+Project: /work/beacon-docs
+JavaScript (package.json):
+  dependencies:
+    astro ^7.5.2
+```
+
+Harbor Lab prints:
+
+```sh
+$ porto --path /work/harbor-lab list --js
+Project: /work/harbor-lab
+JavaScript (package.json):
+  dependencies:
+    elysia ^1.2.0
+```
+
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer list --rust
+Project: /work/tide-indexer
+Rust (Cargo.toml):
+  dependencies:
+    clap 4.5
+    serde 1
+  dev-dependencies:
+    tempfile 3
+```
+
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+The indirect dependency is intentionally omitted:
+
+```sh
+$ porto --path /work/pilot-sync list --go
+Project: /work/pilot-sync
+Go (go.mod):
+  require:
+    github.com/spf13/cobra v1.8.1
+    golang.org/x/sync v0.10.0
+```
+
+
+</TabItem>
+</Tabs>
+
+## Mixed projects
+
+**Atlas Monorepo**
+
+```sh
+$ porto --path /work/atlas-monorepo list
+Project: /work/atlas-monorepo
+PHP (composer.json):
+  require:
+    laravel/framework ^13.0
+    stripe/stripe-php ^16.0
+  require-dev:
+    laravel/pint ^1.20
+    phpunit/phpunit ^12.0
+JavaScript (package.json):
+  dependencies:
+    express ^5.1.0
+    zod ^3.24.0
+  devDependencies:
+    vitest ^3.0.0
+```
+
+
+## Empty and filtered results
+
+```sh
+$ porto --path /work/empty list
+Project: /work/empty
+No supported manifests found.
+```
+
+
+A manifest with no matching direct dependencies prints:
+
+```text
+JavaScript (package.json): no direct dependencies.
+```
+
+
+Conflicting filters such as `--php --js` are rejected by the argument parser.
+
+## Related commands
+
+- [porto add](../add/) — add a direct dependency through the native manager.
+- [porto outdated](../outdated/) — ask the native manager which updates are available.
+- [Example projects](../../examples/) — fictional manifests used in these examples.

@@ -1,0 +1,160 @@
+---
+title: porto detect
+description: Inspect a directory for PHP, JavaScript, Rust, and Go manifests without running tools.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto detect` inspects one directory and reports the ecosystems and package managers it recognizes. It reads manifests and lockfile names only; it does not execute project code or package managers.
+
+## Syntax
+
+```sh
+porto [--path <DIR>] detect
+```
+
+
+`--path` defaults to the current directory. The path is canonicalized and must be a directory.
+
+## How detection works
+
+Porto checks the selected directory for these manifest files:
+
+| File | Ecosystem | Manager |
+| --- | --- | --- |
+| `composer.json` | PHP | Composer |
+| `Cargo.toml` | Rust | Cargo |
+| `go.mod` | Go | Go Modules |
+| `package.json` | JavaScript | npm, pnpm, Yarn, or Bun |
+
+JavaScript manager evidence comes from lockfiles (`package-lock.json` / `npm-shrinkwrap.json` → npm, `pnpm-lock.yaml` → pnpm, `yarn.lock` → Yarn, `bun.lock` / `bun.lockb` → Bun) and the `packageManager` field in `package.json`. Conflicting evidence adds a warning instead of guessing.
+
+Projects are printed in a stable order: PHP, Rust, Go, then JavaScript.
+
+## Examples
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop detect
+Project: /work/harbor-shop
+PHP: composer
+```
+
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk detect
+Project: /work/signal-desk
+JavaScript: pnpm
+```
+
+
+**Fleet Console (npm)**
+
+```sh
+$ porto --path /work/fleet-console detect
+Project: /work/fleet-console
+JavaScript: npm
+```
+
+
+**Beacon Docs (Yarn 4 / Berry)**
+
+```sh
+$ porto --path /work/beacon-docs detect
+Project: /work/beacon-docs
+JavaScript: yarn
+```
+
+The Yarn 1 project `beacon-blog` prints the same `JavaScript: yarn` line.
+
+**Harbor Lab (Bun)**
+
+```sh
+$ porto --path /work/harbor-lab detect
+Project: /work/harbor-lab
+JavaScript: bun
+```
+
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer detect
+Project: /work/tide-indexer
+Rust: cargo
+```
+
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+```sh
+$ porto --path /work/pilot-sync detect
+Project: /work/pilot-sync
+Go: go
+```
+
+
+</TabItem>
+</Tabs>
+
+## Mixed projects
+
+**Atlas Monorepo (PHP + JavaScript)**
+
+```sh
+$ porto --path /work/atlas-monorepo detect
+Project: /work/atlas-monorepo
+PHP: composer
+JavaScript: npm
+```
+
+
+## Warnings and empty directories
+
+An empty directory is reported without failing:
+
+```sh
+$ porto --path /work/empty detect
+Project: /work/empty
+No supported manifests found.
+```
+
+
+If JavaScript evidence conflicts, Porto still reports the detected managers and adds a warning:
+
+```sh
+$ porto --path /work/conflict detect
+Project: /work/conflict
+JavaScript: npm, pnpm
+  Warning: Conflicting JavaScript package managers
+```
+
+
+An invalid directory exits with an error:
+
+```sh
+$ porto --path /work/missing detect
+Invalid project directory: /work/missing
+```
+
+
+## Related commands
+
+- [porto doctor](../doctor/) — runs the same detection and probes native tools.
+- [porto list](../list/) — reads declared direct dependencies.
+- [Getting started](../../getting-started/) — first steps after detection.

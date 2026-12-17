@@ -1,0 +1,147 @@
+---
+title: porto audit
+description: Report security advisories through the selected native package manager.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto audit` delegates a security-advisory report to the native package manager. It preserves the native output and exit status, so a manager that reports findings fails the command. Cargo and Go Modules have no built-in audit command and fail explicitly instead of being treated as clean.
+
+## Syntax
+
+```sh
+porto [--path <DIR>] audit [--php | --js | --rust | --go] [--manager <MGR>] [--dry-run]
+```
+
+
+## Native commands and capability gaps
+
+| Manager | Native command |
+| --- | --- |
+| Composer | `composer audit --no-interaction` |
+| npm | `npm audit` |
+| pnpm | `pnpm audit` |
+| Yarn 1 | `yarn audit` |
+| Yarn 2+/Berry | `yarn npm audit` |
+| Bun | `bun audit` |
+| Cargo | Unsupported — use `cargo-audit` externally |
+| Go Modules | Unsupported — use `govulncheck` externally |
+
+## Examples
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop audit --php --dry-run
+Would run in /work/harbor-shop: composer audit --no-interaction
+```
+
+Illustrative clean native output:
+
+```text
+$ porto --path /work/harbor-shop audit --php
+Running in /work/harbor-shop: composer audit --no-interaction
+
+No security vulnerability advisories found.
+```
+
+If Composer reports an advisory, its output is shown unchanged and its failure exit status is forwarded.
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk audit --js --dry-run
+Would run in /work/signal-desk: pnpm audit
+```
+
+
+**Fleet Console (npm)**
+
+```sh
+$ porto --path /work/fleet-console audit --js --dry-run
+Would run in /work/fleet-console: npm audit
+```
+
+Illustrative native output:
+
+```text
+$ porto --path /work/fleet-console audit --js
+Running in /work/fleet-console: npm audit
+
+found 0 vulnerabilities
+```
+
+
+**Beacon Blog (Yarn 1) and Beacon Docs (Yarn 4)**
+
+```sh
+$ porto --path /work/beacon-blog audit --js --dry-run
+Would run in /work/beacon-blog: yarn audit
+```
+
+```sh
+$ porto --path /work/beacon-docs audit --js --dry-run
+Would run in /work/beacon-docs: yarn npm audit
+```
+
+
+**Harbor Lab (Bun)**
+
+```sh
+$ porto --path /work/harbor-lab audit --js --dry-run
+Would run in /work/harbor-lab: bun audit
+```
+
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer audit --rust --dry-run
+Cargo has no built-in audit command. Install and run cargo-audit directly for this project; an unsupported audit is not a clean result.
+```
+
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+```sh
+$ porto --path /work/pilot-sync audit --go --dry-run
+Go Modules has no built-in vulnerability audit command. Install and run govulncheck directly for this project; an unsupported audit is not a clean result.
+```
+
+
+</TabItem>
+</Tabs>
+
+## Mixed projects
+
+```sh
+$ porto --path /work/atlas-monorepo audit --php --dry-run
+Would run in /work/atlas-monorepo: composer audit --no-interaction
+```
+
+
+```sh
+$ porto --path /work/atlas-monorepo audit --js --dry-run
+Would run in /work/atlas-monorepo: npm audit
+```
+
+
+Without `--dry-run`, Porto prints `Running in <project>: <command>` to stderr, runs the native manager, streams its output, and returns the native exit code.
+
+## Related commands
+
+- [porto outdated](../outdated/) — check available updates.
+- [porto update](../update/) — apply updates within constraints.
+- [Example projects](../../examples/) — fictional projects used in these examples.

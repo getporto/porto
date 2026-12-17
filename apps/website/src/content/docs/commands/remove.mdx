@@ -1,0 +1,133 @@
+---
+title: porto remove
+description: Remove one direct dependency through the project's native package manager.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto remove` asks the native package manager to remove a single direct dependency. It accepts the same canonical names and aliases as `add`, rejects version selectors, and reports Go Modules removal as unsupported because removing a module depends on imports.
+
+## Syntax
+
+```sh
+porto [--path <DIR>] remove <PACKAGE> [--php | --js | --rust | --go] [--manager <MGR>] [--dry-run]
+```
+
+
+Supported managers and their native removal subcommands:
+
+| Manager | Native command |
+| --- | --- |
+| Composer | `composer remove <package>` |
+| npm | `npm uninstall <package>` |
+| pnpm | `pnpm remove <package>` |
+| Yarn | `yarn remove <package>` |
+| Bun | `bun remove <package>` |
+| Cargo | `cargo remove <package>` |
+| Go Modules | Unsupported — remove the import and run `go mod tidy` |
+
+## Examples
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop remove stripe --php --dry-run
+Would run in /work/harbor-shop: composer remove stripe/stripe-php
+```
+
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk remove tailwindcss --js --dry-run
+Would run in /work/signal-desk: pnpm remove tailwindcss
+```
+
+
+**Fleet Console (npm)**
+
+```sh
+$ porto --path /work/fleet-console remove zod --js --dry-run
+Would run in /work/fleet-console: npm uninstall zod
+```
+
+
+**Beacon Docs (Yarn) and Harbor Lab (Bun)**
+
+```sh
+$ porto --path /work/beacon-docs remove astro --js --dry-run
+Would run in /work/beacon-docs: yarn remove astro
+```
+
+```sh
+$ porto --path /work/harbor-lab remove elysia --js --dry-run
+Would run in /work/harbor-lab: bun remove elysia
+```
+
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer remove clap --rust --dry-run
+Would run in /work/tide-indexer: cargo remove clap
+```
+
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+Removal is rejected with an explicit explanation:
+
+```sh
+$ porto --path /work/pilot-sync remove golang.org/x/sync --go --dry-run
+Go Modules does not provide a generic remove command because removal and tidy depend on imports. Remove the import and run go mod tidy directly.
+```
+
+
+</TabItem>
+</Tabs>
+
+## Mixed projects
+
+**Atlas Monorepo**
+
+```sh
+$ porto --path /work/atlas-monorepo remove zod --js --dry-run
+Would run in /work/atlas-monorepo: npm uninstall zod
+```
+
+Without `--js`, `porto remove` prompts for an ecosystem like [porto add](../add/).
+
+## Version selectors and errors
+
+`remove` accepts only a package name. Passing a version or tag selector fails:
+
+```sh
+$ porto --path /work/harbor-shop remove stripe@dev-main --php --dry-run
+Remove does not accept a version or tag selector; pass only the package name.
+```
+
+
+Unknown PHP aliases and invalid package names are rejected before the native command runs.
+
+## Running the native command
+
+Without `--dry-run`, Porto prints `Running in <project>: <command>` to stderr, delegates to the native manager, streams its output, and returns its exit status.
+
+## Related commands
+
+- [porto add](../add/) — add a dependency.
+- [porto install](../install/) — restore the remaining dependencies.
+- [porto list](../list/) — inspect direct dependencies.
+- [Example projects](../../examples/) — fictional projects used in these examples.

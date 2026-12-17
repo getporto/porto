@@ -1,0 +1,183 @@
+---
+title: porto list
+description: Lista las dependencias directas declaradas en Composer, package.json, Cargo y Go sin ejecutar un gestor de paquetes.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto list` lee las dependencias directas de los manifiestos del proyecto y las agrupa por ecosistema y sección. Nunca inicia un gestor de paquetes, descarga paquetes ni modifica archivos.
+
+## Sintaxis
+
+```sh
+porto [--path <DIR>] list [--php | --js | --rust | --go]
+```
+
+
+Indica como máximo un filtro de ecosistema. Sin filtro se listan todos los manifiestos detectados.
+
+## Cómo se leen los manifiestos
+
+- **PHP:** `require` y `require-dev` de `composer.json`. Los requisitos de plataforma como `php`, `ext-*`, `lib-*` y `composer-*` se omiten.
+- **JavaScript:** `dependencies`, `devDependencies`, `peerDependencies` y `optionalDependencies` de `package.json`. El gestor (npm, pnpm, Yarn, Bun) no cambia esta salida.
+- **Rust:** `dependencies`, `dev-dependencies`, `build-dependencies` y tablas de dependencias específicas de target de `Cargo.toml`. Las tablas en línea muestran su versión, `path` o `git`.
+- **Go:** entradas `require` directas de `go.mod`. Las marcadas con `// indirect` se omiten.
+
+Un manifiesto mal formado termina con un error como `Cannot parse package.json: ...` y código de salida distinto de cero.
+
+## Ejemplos
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop list --php
+Project: /work/harbor-shop
+PHP (composer.json):
+  require:
+    laravel/framework ^13.0
+    stripe/stripe-php ^16.0
+  require-dev:
+    laravel/pint ^1.20
+    phpunit/phpunit ^12.0
+```
+
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk list --js
+Project: /work/signal-desk
+JavaScript (package.json):
+  dependencies:
+    astro ^7.5.2
+  devDependencies:
+    typescript ^5.7.0
+```
+
+
+**Fleet Console (npm)**
+
+```sh
+$ porto --path /work/fleet-console list --js
+Project: /work/fleet-console
+JavaScript (package.json):
+  dependencies:
+    express ^5.1.0
+    zod ^3.24.0
+  devDependencies:
+    vitest ^3.0.0
+```
+
+
+**Beacon Docs (Yarn 4) y Harbor Lab (Bun)**
+
+Los proyectos con Yarn y Bun usan el mismo lector de `package.json`. Beacon Docs imprime:
+
+```sh
+$ porto --path /work/beacon-docs list --js
+Project: /work/beacon-docs
+JavaScript (package.json):
+  dependencies:
+    astro ^7.5.2
+```
+
+Harbor Lab imprime:
+
+```sh
+$ porto --path /work/harbor-lab list --js
+Project: /work/harbor-lab
+JavaScript (package.json):
+  dependencies:
+    elysia ^1.2.0
+```
+
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer list --rust
+Project: /work/tide-indexer
+Rust (Cargo.toml):
+  dependencies:
+    clap 4.5
+    serde 1
+  dev-dependencies:
+    tempfile 3
+```
+
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+La dependencia indirecta se omite deliberadamente:
+
+```sh
+$ porto --path /work/pilot-sync list --go
+Project: /work/pilot-sync
+Go (go.mod):
+  require:
+    github.com/spf13/cobra v1.8.1
+    golang.org/x/sync v0.10.0
+```
+
+
+</TabItem>
+</Tabs>
+
+## Proyectos mixtos
+
+**Atlas Monorepo**
+
+```sh
+$ porto --path /work/atlas-monorepo list
+Project: /work/atlas-monorepo
+PHP (composer.json):
+  require:
+    laravel/framework ^13.0
+    stripe/stripe-php ^16.0
+  require-dev:
+    laravel/pint ^1.20
+    phpunit/phpunit ^12.0
+JavaScript (package.json):
+  dependencies:
+    express ^5.1.0
+    zod ^3.24.0
+  devDependencies:
+    vitest ^3.0.0
+```
+
+
+## Resultados vacíos y filtrados
+
+```sh
+$ porto --path /work/empty list
+Project: /work/empty
+No supported manifests found.
+```
+
+
+Un manifiesto sin dependencias directas muestra:
+
+```text
+JavaScript (package.json): no direct dependencies.
+```
+
+
+Filtros contradictorios como `--php --js` son rechazados por el parser de argumentos.
+
+## Comandos relacionados
+
+- [porto add](../add/) — añade una dependencia directa con el gestor nativo.
+- [porto outdated](../outdated/) — pregunta al gestor nativo qué actualizaciones hay.
+- [Proyectos de ejemplo](../../examples/) — manifiestos ficticios usados en estos ejemplos.

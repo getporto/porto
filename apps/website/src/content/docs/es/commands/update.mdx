@@ -1,0 +1,146 @@
+---
+title: porto update
+description: Delega la actualización de dependencias en el gestor de paquetes nativo dentro de las restricciones declaradas.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto update` delega la actualización de dependencias en el gestor nativo seleccionado y respeta la semántica de actualización de ese gestor. Porto no calcula versiones ni fuerza actualizaciones de versión mayor. Usa `--dry-run` para inspeccionar primero el comando nativo.
+
+## Sintaxis
+
+```sh
+porto [--path <DIR>] update [--php | --js | --rust | --go] [--manager <MGR>] [--dry-run]
+```
+
+
+## Comandos nativos de actualización
+
+| Gestor | Comando nativo |
+| --- | --- |
+| Composer | `composer update` |
+| npm | `npm update` |
+| pnpm | `pnpm update` |
+| Yarn 1 | `yarn upgrade` |
+| Yarn 2+/Berry | `yarn up` |
+| Bun | `bun update` |
+| Cargo | `cargo update` |
+| Go Modules | `go get -u ./...` |
+
+`--dry-run` solo imprime el comando nativo y no ejecuta el modo simulado propio del gestor.
+
+## Ejemplos
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop update --php --dry-run
+Would run in /work/harbor-shop: composer update
+```
+
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk update --js --dry-run
+Would run in /work/signal-desk: pnpm update
+```
+
+
+**Fleet Console (npm)**
+
+```sh
+$ porto --path /work/fleet-console update --js --dry-run
+Would run in /work/fleet-console: npm update
+```
+
+
+**Beacon Docs (Yarn 4 / Berry)**
+
+```sh
+$ porto --path /work/beacon-docs update --js --dry-run
+Would run in /work/beacon-docs: yarn up
+```
+
+
+**Beacon Blog (Yarn 1 / Classic)**
+
+```sh
+$ porto --path /work/beacon-blog update --js --dry-run
+Would run in /work/beacon-blog: yarn upgrade
+```
+
+
+**Harbor Lab (Bun)**
+
+```sh
+$ porto --path /work/harbor-lab update --js --dry-run
+Would run in /work/harbor-lab: bun update
+```
+
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer update --rust --dry-run
+Would run in /work/tide-indexer: cargo update
+```
+
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+```sh
+$ porto --path /work/pilot-sync update --go --dry-run
+Would run in /work/pilot-sync: go get -u ./...
+```
+
+
+</TabItem>
+</Tabs>
+
+## Proyectos mixtos y selección interactiva
+
+En un proyecto mixto, Porto pide un ecosistema cuando no se pasa filtro:
+
+```text
+$ porto --path /work/atlas-monorepo update --dry-run
+Select an ecosystem:
+  1. PHP (composer, --php)
+  2. JavaScript (npm, --js)
+Choice (Enter to cancel): 1
+Would run in /work/atlas-monorepo: composer update
+```
+
+
+Pasar `--php` o `--js` omite el menú.
+
+## Ejecutar el comando nativo
+
+Sin `--dry-run`, Porto escribe `Running in <project>: <command>` en stderr, ejecuta el gestor nativo en el directorio del proyecto, reenvía su salida y propaga el código de salida nativo. Por ejemplo:
+
+```text
+$ porto --path /work/fleet-console update --js
+Running in /work/fleet-console: npm update
+
+...native npm output...
+```
+
+
+## Comandos relacionados
+
+- [porto outdated](../outdated/) — consulta actualizaciones disponibles sin cambiar archivos.
+- [porto install](../install/) — restaura dependencias desde manifiestos y lockfiles.
+- [porto list](../list/) — inspecciona las restricciones de dependencias directas.
+- [Proyectos de ejemplo](../../examples/) — proyectos ficticios usados en estos ejemplos.

@@ -1,0 +1,156 @@
+---
+title: porto add
+description: Validate a package selector and delegate installation to the project's native package manager.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto add` validates a package name and version selector, selects the right native manager for the project, and delegates the installation to that manager. Porto does not resolve dependency graphs or edit manifests itself.
+
+## Syntax
+
+```sh
+porto [--path <DIR>] add <PACKAGE>[@<VERSION>|@<TAG>] [--php | --js | --rust | --go] [--manager <MGR>] [--dry-run]
+```
+
+
+| Option | Meaning |
+| --- | --- |
+| `--php`, `--js`, `--rust`, `--go` | Select an ecosystem explicitly |
+| `--manager composer\|npm\|pnpm\|yarn\|bun\|cargo\|go` | Select a native manager explicitly |
+| `--dry-run` | Print the native command without running it |
+
+When a project has more than one candidate, Porto prompts for an ecosystem and, if needed, a manager in an interactive terminal. In non-interactive mode, pass the flags explicitly.
+
+## Package formats and aliases
+
+| Ecosystem | Accepted input | Native command example |
+| --- | --- | --- |
+| PHP | Canonical `vendor/package`, or alias `stripe` | `composer require stripe/stripe-php` |
+| JavaScript | Registry name, `@scope/name`, alias `tailwind` | `pnpm add tailwindcss@3.3.2` |
+| Rust | Crate name | `cargo add serde` |
+| Go | Import path with a domain in the host segment | `go get example.com/lib@v1.2.3` |
+
+Version and tag selectors use `@` in Porto's argument, for example `stripe@dev-main` or `tailwind@3.3.2`. Porto converts the selector to `:` for Composer and keeps `@` for the other managers. Local paths, URLs, archive filenames, and malformed names are rejected before the native tool starts.
+
+## Examples
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop add stripe --php --dry-run
+Would run in /work/harbor-shop: composer require stripe/stripe-php
+```
+
+```sh
+$ porto --path /work/harbor-shop add stripe@dev-main --php --dry-run
+Would run in /work/harbor-shop: composer require stripe/stripe-php:dev-main
+```
+
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk add tailwind@3.3.2 --js --dry-run
+Would run in /work/signal-desk: pnpm add tailwindcss@3.3.2
+```
+
+
+**Fleet Console (npm)**
+
+```sh
+$ porto --path /work/fleet-console add zod --js --dry-run
+Would run in /work/fleet-console: npm install zod
+```
+
+
+**Beacon Docs (Yarn)**
+
+```sh
+$ porto --path /work/beacon-docs add astro --js --dry-run
+Would run in /work/beacon-docs: yarn add astro
+```
+
+
+**Harbor Lab (Bun)**
+
+```sh
+$ porto --path /work/harbor-lab add elysia --js --dry-run
+Would run in /work/harbor-lab: bun add elysia
+```
+
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer add serde --rust --dry-run
+Would run in /work/tide-indexer: cargo add serde
+```
+
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+```sh
+$ porto --path /work/pilot-sync add golang.org/x/sync@v0.10.0 --go --dry-run
+Would run in /work/pilot-sync: go get golang.org/x/sync@v0.10.0
+```
+
+
+</TabItem>
+</Tabs>
+
+## Mixed projects
+
+**Atlas Monorepo**
+
+```text
+$ porto --path /work/atlas-monorepo add zod --dry-run
+Select an ecosystem:
+  1. PHP (composer, --php)
+  2. JavaScript (npm, --js)
+Choice (Enter to cancel): 2
+Would run in /work/atlas-monorepo: npm install zod
+```
+
+Passing `--js` skips the prompt.
+
+## Running the native command
+
+Without `--dry-run`, Porto prints its progress line to stderr, runs the native command in the project directory, streams its output, and returns the native exit status:
+
+```text
+Running in /work/fleet-console: npm install zod
+
+...native npm output...
+```
+
+
+## Errors
+
+Invalid package names fail before any native command runs:
+
+```text
+Invalid package name for pnpm: "./local-package". Use a registry package name (name or @scope/name).
+```
+
+
+Selecting an ecosystem and a manager from different ecosystems fails, and a JavaScript project with conflicting manager evidence requires `--manager npm`, `--manager pnpm`, `--manager yarn`, or `--manager bun`.
+
+## Related commands
+
+- [porto remove](../remove/) — remove a direct dependency.
+- [porto list](../list/) — inspect existing direct dependencies.
+- [porto integrate](../integrate/) — configure a package for a framework after installation.
+- [Example projects](../../examples/) — fictional projects used in these examples.

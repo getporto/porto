@@ -1,0 +1,164 @@
+---
+title: porto install
+description: Restore dependencies with the project's native package manager, optionally in locked mode.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto install` delegates dependency restoration to the native manager selected for the project. With `--locked`, it uses the manager's frozen or locked mode where one exists and reports unsupported cases explicitly.
+
+## Syntax
+
+```sh
+porto [--path <DIR>] install [--php | --js | --rust | --go] [--manager <MGR>] [--locked] [--dry-run]
+```
+
+
+## Native commands
+
+| Manager | Normal | With `--locked` |
+| --- | --- | --- |
+| Composer | `composer install` | `composer install` (requires `composer.lock`) |
+| npm | `npm install` | `npm ci` |
+| pnpm | `pnpm install` | `pnpm install --frozen-lockfile` |
+| Yarn 1 | `yarn install` | `yarn install --frozen-lockfile` |
+| Yarn 2+/Berry | `yarn install` | `yarn install --immutable` |
+| Bun | `bun install` | `bun install --frozen-lockfile` |
+| Cargo | `cargo fetch` | `cargo fetch --locked` |
+| Go Modules | `go mod download` | Unsupported |
+
+Yarn version selection comes from project evidence: `packageManager: yarn@<major>` in `package.json`, or `.yarnrc.yml` when no version pin exists.
+
+## Examples
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop install --php --dry-run
+Would run in /work/harbor-shop: composer install
+```
+
+```sh
+$ porto --path /work/harbor-shop install --locked --php --dry-run
+Would run in /work/harbor-shop: composer install
+```
+
+Composer's locked mode requires an existing `composer.lock`:
+
+```sh
+$ porto --path /work/harbor-without-lock install --locked --php --dry-run
+Locked Composer install requires composer.lock in the project directory.
+```
+
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk install --js --dry-run
+Would run in /work/signal-desk: pnpm install
+```
+
+```sh
+$ porto --path /work/signal-desk install --locked --js --dry-run
+Would run in /work/signal-desk: pnpm install --frozen-lockfile
+```
+
+
+**Fleet Console (npm)**
+
+```sh
+$ porto --path /work/fleet-console install --locked --js --dry-run
+Would run in /work/fleet-console: npm ci
+```
+
+
+**Beacon Docs (Yarn 4 / Berry)**
+
+```sh
+$ porto --path /work/beacon-docs install --locked --js --dry-run
+Would run in /work/beacon-docs: yarn install --immutable
+```
+
+
+**Beacon Blog (Yarn 1 / Classic)**
+
+```sh
+$ porto --path /work/beacon-blog install --locked --js --dry-run
+Would run in /work/beacon-blog: yarn install --frozen-lockfile
+```
+
+
+**Harbor Lab (Bun)**
+
+```sh
+$ porto --path /work/harbor-lab install --locked --js --dry-run
+Would run in /work/harbor-lab: bun install --frozen-lockfile
+```
+
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer install --rust --dry-run
+Would run in /work/tide-indexer: cargo fetch
+```
+
+```sh
+$ porto --path /work/tide-indexer install --locked --rust --dry-run
+Would run in /work/tide-indexer: cargo fetch --locked
+```
+
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+```sh
+$ porto --path /work/pilot-sync install --go --dry-run
+Would run in /work/pilot-sync: go mod download
+```
+
+```sh
+$ porto --path /work/pilot-sync install --locked --go --dry-run
+Go Modules does not provide a generic locked mode for go mod download. Omit --locked or run go mod download directly.
+```
+
+
+</TabItem>
+</Tabs>
+
+## Mixed projects
+
+**Atlas Monorepo**
+
+```sh
+$ porto --path /work/atlas-monorepo install --php --dry-run
+Would run in /work/atlas-monorepo: composer install
+```
+
+```sh
+$ porto --path /work/atlas-monorepo install --js --dry-run
+Would run in /work/atlas-monorepo: npm install
+```
+
+
+## Running the native command
+
+Without `--dry-run`, Porto prints `Running in <project>: <command>` to stderr, starts the native manager in the project directory, streams its output, and returns its exit status.
+
+## Related commands
+
+- [porto add](../add/) — add a dependency.
+- [porto update](../update/) — update within declared constraints.
+- [porto list](../list/) — inspect declared direct dependencies.
+- [Example projects](../../examples/) — fictional projects used in these examples.

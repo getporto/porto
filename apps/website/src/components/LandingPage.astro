@@ -1,0 +1,500 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import { landingContent, type LandingLocale } from '../i18n/landing';
+import MaritimeIcon from './MaritimeIcon.astro';
+import PortoMark from './PortoMark.astro';
+import PortoOcean from './PortoOcean.astro';
+
+interface Props {
+  lang: LandingLocale;
+}
+
+const { lang } = Astro.props;
+const t = landingContent[lang];
+const base = lang === 'es' ? '/es' : '';
+
+const buttonBase =
+  'inline-flex min-h-[2.9rem] items-center justify-center gap-[0.55rem] rounded-[0.7rem] border border-transparent px-[1.2rem] py-[0.65rem] text-[0.95rem] font-semibold no-underline transition duration-150 hover:-translate-y-px active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0';
+const copyButtonBase =
+  'inline-flex flex-none cursor-pointer items-center gap-1.5 rounded-full border border-line bg-transparent px-2 py-1 font-mono text-[0.64rem] leading-[1.2] tracking-[0.04em] text-muted transition-colors duration-150 hover:border-accent hover:text-accent-strong [&.is-copied]:border-accent [&.is-copied]:bg-accent-soft [&.is-copied]:text-accent-strong motion-reduce:transition-none';
+const cardShell =
+  'rounded-[0.9rem] p-[1.4rem] transition duration-200 hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0';
+const cardSurface =
+  'border border-line bg-surface/75 hover:border-accent hover:bg-surface-raised/85';
+
+const statClasses = (index: number) => [
+  'flex flex-col gap-0.5 px-3 py-[1.35rem]',
+  index === 0 ? 'pl-0 pr-3' : 'border-l border-line pl-4 pr-3',
+  index === 2 ? 'max-[44rem]:border-l-0 max-[44rem]:pl-0' : '',
+  index >= 2 ? 'max-[44rem]:border-t max-[44rem]:border-line' : '',
+  index === 3 ? 'min-[44rem]:pr-0' : '',
+];
+---
+
+<div class="porto-landing relative isolate text-body leading-[1.6]" lang={lang}>
+  <section
+    class="relative isolate overflow-hidden"
+    aria-labelledby="porto-hero-title"
+  >
+    <div class="pointer-events-none absolute inset-0 z-0" aria-hidden="true">
+      <PortoOcean />
+    </div>
+    <div
+      class="pointer-events-none absolute inset-0 z-[1] [background-image:var(--porto-hero-scrim)] max-[58rem]:[background-image:var(--porto-hero-scrim-mobile)]"
+      aria-hidden="true"
+    >
+    </div>
+
+    <div
+      class="relative z-[2] mx-auto flex min-h-[min(44rem,calc(100dvh_-_var(--sl-nav-height)))] w-full max-w-[76rem] flex-col items-start px-[clamp(1.25rem,4vw,2.5rem)] py-[clamp(3rem,8vw,6.5rem)] max-[58rem]:min-h-[38rem] min-[58rem]:flex-row min-[58rem]:items-center"
+    >
+      <div class="max-w-[42rem] min-w-0">
+        <p class="mb-[1.2rem] inline-flex items-center gap-2.5 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">
+          <span
+            class="size-[0.45rem] rounded-full bg-accent shadow-[0_0_0_0.25rem_var(--porto-accent-soft)]"
+            aria-hidden="true"></span>
+          {t.eyebrow}
+        </p>
+        <h1
+          id="porto-hero-title"
+          class="flex flex-col text-[clamp(2.75rem,1.6rem_+_4.2vw,5rem)] font-bold leading-[0.98] tracking-[-0.055em] text-ink text-balance"
+        >
+          <span>{t.titleLead}</span>
+          <span
+            class="bg-[linear-gradient(120deg,var(--porto-accent),var(--porto-accent-strong))] bg-clip-text text-transparent"
+            >{t.titleAccent}</span
+          >
+        </h1>
+        <p
+          class="mt-6 max-w-[39rem] text-[clamp(1rem,0.95rem_+_0.35vw,1.2rem)] leading-[1.65] text-body text-pretty"
+        >
+          {t.description}
+        </p>
+        <div class="mt-8 flex flex-wrap gap-[0.85rem]">
+          <a
+            class:list={[buttonBase, 'bg-accent text-accent-contrast shadow-[0_14px_36px_-18px_var(--porto-accent)] hover:bg-accent-strong']}
+            href={`${base}/getting-started/`}
+          >
+            {t.primaryCta}
+            <span class="text-[1.05em] leading-none" aria-hidden="true">→</span>
+          </a>
+          <a
+            class:list={[buttonBase, 'border-line-strong bg-surface/75 text-ink backdrop-blur-sm hover:border-accent hover:text-accent-strong']}
+            href={`${base}/integrations/`}
+          >
+            {t.secondaryCta}
+          </a>
+        </div>
+        <ul
+          class="mt-[1.6rem] flex list-none flex-wrap gap-x-[1.2rem] gap-y-[0.55rem] p-0 text-[0.86rem] text-muted"
+          aria-label={lang === 'es' ? 'Principios de Porto' : 'Porto principles'}
+        >
+          {t.meta.map((item) => (
+            <li class="inline-flex items-center gap-[0.45rem]">
+              <span class="text-[0.8rem] text-accent" aria-hidden="true">✓</span>
+              {item}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div
+        class="mt-8 w-full max-w-[36rem] overflow-hidden rounded-[0.85rem] border border-line-strong bg-surface/80 shadow-[var(--porto-code-shadow)] backdrop-blur-md min-[58rem]:absolute min-[58rem]:right-[clamp(1.25rem,4vw,2.5rem)] min-[58rem]:top-1/2 min-[58rem]:-translate-y-1/2 min-[58rem]:mt-0 min-[58rem]:w-[min(29rem,36vw)]"
+      >
+        <div
+          class="flex items-center gap-2.5 border-b border-line bg-surface-raised/85 px-3.5 py-2 font-mono text-[0.66rem] text-muted"
+        >
+          <span class="inline-flex flex-none gap-[0.35rem]" aria-hidden="true">
+            <span class="size-[0.5rem] rounded-full bg-accent"></span>
+            <span class="size-[0.5rem] rounded-full bg-line-strong"></span>
+            <span class="size-[0.5rem] rounded-full bg-line-strong"></span>
+          </span>
+          <span>terminal</span>
+          <button
+            class:list={[copyButtonBase, 'ml-auto']}
+            type="button"
+            data-porto-copy
+            data-copy-text={t.installCommand}
+            data-copied={t.copiedLabel}
+            data-failed={t.copyFailedLabel}
+            aria-label={t.copyInstallLabel}
+            title={t.copyInstallLabel}
+          >
+            <svg
+              viewBox="0 0 20 20"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="7" y="7" width="9" height="9" rx="1.5"></rect>
+              <path
+                d="M5 13H4.5A1.5 1.5 0 0 1 3 11.51v-7A1.5 1.5 0 0 1 4.5 3h7A1.5 1.5 0 0 1 13 4.5V5"
+              ></path>
+            </svg>
+            <span class="porto-copy-text">{t.copyLabel}</span>
+          </button>
+        </div>
+        <pre
+          class="m-0 bg-transparent px-4 py-3 font-mono text-[0.72rem] leading-[1.7] text-body"
+        ><code class="whitespace-pre-wrap font-[inherit] [overflow-wrap:anywhere]"><span class="text-muted">{t.installComment}</span>
+<span class="font-bold text-accent" aria-hidden="true">$</span> {t.installCommand}</code></pre>
+        <div
+          class="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line bg-surface-raised/60 px-3.5 py-2 font-mono text-[0.66rem] text-muted"
+        >
+          <span class="sr-only">{t.platformsLabel}</span>
+          <span class="inline-flex items-center gap-1.5">
+            <Icon name="linux" size="0.95rem" />
+            Linux
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <Icon name="apple" size="0.95rem" />
+            macOS
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <svg
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M1 2.6 7 1.7v5.8H1V2.6Zm7-1 7-1v6.9H8V1.6Zm0 7h7v6.9l-7-1V8.6ZM1 8.6h6v5.8l-6-.9V8.6Z"></path>
+            </svg>
+            Windows x64
+          </span>
+        </div>
+      </div>
+
+      <p class="sr-only">{t.harborAria}</p>
+    </div>
+  </section>
+
+  <section
+    class="mx-auto grid w-full max-w-[76rem] grid-cols-2 border-y border-line px-[clamp(1.25rem,4vw,2.5rem)] min-[44rem]:grid-cols-4"
+    aria-label={lang === 'es' ? 'Porto de un vistazo' : 'Porto at a glance'}
+  >
+    {t.stats.map((stat, index) => (
+      <div class:list={statClasses(index)}>
+        <span
+          class="font-mono text-[clamp(1.55rem,1.25rem_+_1vw,2.1rem)] font-bold tracking-[-0.05em] text-accent"
+          >{stat.value}</span
+        >
+        <span class="text-[0.8rem] leading-[1.4] text-muted">{stat.label}</span>
+      </div>
+    ))}
+  </section>
+
+  <section
+    class="mx-auto w-full max-w-[76rem] px-[clamp(1.25rem,4vw,2.5rem)] py-[clamp(3rem,7vw,5.5rem)]"
+    aria-labelledby="porto-features-title"
+  >
+    <div class="mb-[clamp(1.75rem,4vw,2.75rem)] max-w-[48rem]">
+      <p
+        class="mb-3 inline-flex items-center gap-2.5 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted"
+      >
+        {t.featuresEyebrow}
+      </p>
+      <h2
+        id="porto-features-title"
+        class="text-[clamp(1.8rem,1.45rem_+_1.6vw,2.8rem)] font-bold leading-[1.08] tracking-[-0.045em] text-ink text-balance"
+      >
+        {t.featuresTitle}
+      </h2>
+      <p
+        class="mt-4 max-w-[43rem] text-[clamp(1rem,0.96rem_+_0.2vw,1.1rem)] leading-[1.65] text-body text-pretty"
+      >
+        {t.featuresLead}
+      </p>
+    </div>
+    <div class="grid grid-cols-1 gap-4 min-[40rem]:grid-cols-2 min-[68rem]:grid-cols-4">
+      {t.features.map((feature) => (
+        <article class:list={[cardShell, cardSurface]}>
+          <span
+            class="mb-4 inline-flex size-[2.4rem] items-center justify-center rounded-[0.65rem] border border-accent/30 bg-accent-soft text-accent-strong"
+            aria-hidden="true"
+          >
+            <Icon name={feature.icon} size="1.35rem" />
+          </span>
+          <h3 class="mb-2 text-[1.02rem] font-semibold tracking-[-0.01em] text-ink">
+            {feature.title}
+          </h3>
+          <p class="text-[0.9rem] leading-[1.65] text-muted text-pretty">{feature.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section
+    class="mx-auto w-full max-w-[76rem] px-[clamp(1.25rem,4vw,2.5rem)] py-[clamp(3rem,7vw,5.5rem)]"
+    aria-labelledby="porto-maritime-title"
+  >
+    <div class="mb-[clamp(1.75rem,4vw,2.75rem)] max-w-[48rem]">
+      <p
+        class="mb-3 inline-flex items-center gap-2.5 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted"
+      >
+        {t.maritimeEyebrow}
+      </p>
+      <h2
+        id="porto-maritime-title"
+        class="text-[clamp(1.8rem,1.45rem_+_1.6vw,2.8rem)] font-bold leading-[1.08] tracking-[-0.045em] text-ink text-balance"
+      >
+        {t.maritimeTitle}
+      </h2>
+      <p
+        class="mt-4 max-w-[43rem] text-[clamp(1rem,0.96rem_+_0.2vw,1.1rem)] leading-[1.65] text-body text-pretty"
+      >
+        {t.maritimeLead}
+      </p>
+    </div>
+    <div class="grid grid-cols-1 gap-4 min-[44rem]:grid-cols-2 min-[68rem]:grid-cols-4">
+      {t.maritime.map((item) => (
+        <article
+          class:list={[
+            cardShell,
+            item.icon === 'port'
+              ? 'border border-accent bg-linear-to-b from-accent/10 to-surface'
+              : cardSurface,
+          ]}
+        >
+          <span
+            class="mb-4 inline-flex size-[2.4rem] items-center justify-center rounded-[0.65rem] border border-accent/30 bg-accent-soft text-accent-strong"
+            aria-hidden="true"
+          >
+            <MaritimeIcon name={item.icon} />
+          </span>
+          <h3 class="mb-2 text-[1.02rem] font-semibold tracking-[-0.01em] text-ink">
+            {item.title}
+          </h3>
+          <p class="text-[0.9rem] leading-[1.65] text-muted text-pretty">{item.body}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section
+    class="mx-auto w-full max-w-[76rem] px-[clamp(1.25rem,4vw,2.5rem)] py-[clamp(3rem,7vw,5.5rem)]"
+    aria-labelledby="porto-workflow-title"
+  >
+    <div class="mb-[clamp(1.75rem,4vw,2.75rem)] max-w-[48rem]">
+      <p
+        class="mb-3 inline-flex items-center gap-2.5 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted"
+      >
+        {t.workflowEyebrow}
+      </p>
+      <h2
+        id="porto-workflow-title"
+        class="text-[clamp(1.8rem,1.45rem_+_1.6vw,2.8rem)] font-bold leading-[1.08] tracking-[-0.045em] text-ink text-balance"
+      >
+        {t.workflowTitle}
+      </h2>
+      <p
+        class="mt-4 max-w-[43rem] text-[clamp(1rem,0.96rem_+_0.2vw,1.1rem)] leading-[1.65] text-body text-pretty"
+      >
+        {t.workflowLead}
+      </p>
+    </div>
+    <div class="grid grid-cols-1 gap-4 min-[58rem]:grid-cols-3">
+      {t.workflow.map((step) => (
+        <article
+          class="flex flex-col gap-[0.65rem] rounded-[0.9rem] border border-line bg-surface/75 px-[1.35rem] pb-[1.35rem] pt-6"
+        >
+          <span class="font-mono text-[0.72rem] font-semibold tracking-[0.14em] text-accent"
+            >{step.number}</span
+          >
+          <h3 class="text-[1.05rem] font-semibold text-ink">{step.title}</h3>
+          <p class="flex-1 text-[0.9rem] leading-[1.6] text-muted">{step.body}</p>
+          <code
+            class="block rounded-[0.55rem] border border-line bg-canvas/70 px-3 py-[0.65rem] font-mono text-[0.76rem] text-accent-strong [overflow-wrap:anywhere]"
+            >{step.command}</code
+          >
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section
+    class="mx-auto my-[clamp(2rem,5vw,4rem)] grid w-[min(calc(100%_-_2rem),71rem)] grid-cols-1 items-center gap-[clamp(2rem,5vw,4rem)] rounded-[1.25rem] border border-line bg-linear-to-br from-surface to-accent/5 p-[clamp(1.5rem,4vw,3rem)] min-[58rem]:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]"
+    aria-labelledby="porto-quickstart-title"
+  >
+    <div>
+      <p
+        class="mb-3 inline-flex items-center gap-2.5 font-mono text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted"
+      >
+        {t.quickstartEyebrow}
+      </p>
+      <h2
+        id="porto-quickstart-title"
+        class="text-[clamp(1.75rem,1.4rem_+_1.4vw,2.5rem)] font-bold leading-[1.1] tracking-[-0.04em] text-ink text-balance"
+      >
+        {t.quickstartTitle}
+      </h2>
+      <p
+        class="mt-4 max-w-[43rem] text-[clamp(1rem,0.96rem_+_0.2vw,1.1rem)] leading-[1.65] text-body text-pretty"
+      >
+        {t.quickstartLead}
+      </p>
+    </div>
+    <div class="overflow-hidden rounded-[0.85rem] border border-line-strong bg-canvas/80">
+      <div
+        class="flex items-center gap-3 border-b border-line bg-surface-raised/85 px-[0.9rem] py-[0.65rem] font-mono text-[0.7rem] text-muted"
+      >
+        <span class="inline-flex flex-none gap-[0.35rem]" aria-hidden="true">
+          <span class="size-[0.55rem] rounded-full bg-accent"></span>
+          <span class="size-[0.55rem] rounded-full bg-line-strong"></span>
+          <span class="size-[0.55rem] rounded-full bg-line-strong"></span>
+        </span>
+        <span>terminal</span>
+        <button
+          class:list={[copyButtonBase, 'ml-auto']}
+          type="button"
+          data-porto-copy
+          data-copy-text={t.installCommand}
+          data-copied={t.copiedLabel}
+          data-failed={t.copyFailedLabel}
+          aria-label={t.copyInstallLabel}
+          title={t.copyInstallLabel}
+        >
+          <svg
+            viewBox="0 0 20 20"
+            width="14"
+            height="14"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="7" y="7" width="9" height="9" rx="1.5"></rect>
+            <path
+              d="M5 13H4.5A1.5 1.5 0 0 1 3 11.51v-7A1.5 1.5 0 0 1 4.5 3h7A1.5 1.5 0 0 1 13 4.5V5"
+            ></path>
+          </svg>
+          <span class="porto-copy-text">{t.copyLabel}</span>
+        </button>
+      </div>
+      <pre
+        class="m-0 bg-transparent px-4 py-[1.1rem] font-mono text-[0.76rem] leading-[1.75] text-body"
+      ><code class="whitespace-pre-wrap font-[inherit] [overflow-wrap:anywhere]"><span class="text-muted">{t.installComment}</span>
+<span class="font-bold text-accent" aria-hidden="true">$</span> {t.installCommand}</code></pre>
+    </div>
+  </section>
+
+  <section
+    class="mx-auto w-full max-w-[76rem] px-[clamp(1.25rem,4vw,2.5rem)] pb-[clamp(3rem,6vw,5rem)]"
+    aria-labelledby="porto-docs-title"
+  >
+    <div class="mb-5 max-w-[48rem]">
+      <h2
+        id="porto-docs-title"
+        class="text-[clamp(1.4rem,1.25rem_+_0.8vw,1.85rem)] font-[650] tracking-[-0.03em] text-ink"
+      >
+        {t.docsTitle}
+      </h2>
+    </div>
+    <div class="grid grid-cols-1 gap-4 min-[44rem]:grid-cols-2 min-[68rem]:grid-cols-3">
+      {t.docs.map((doc) => (
+        <a
+          class="group flex items-center justify-between gap-4 rounded-[0.9rem] border border-line bg-surface/75 p-5 text-ink no-underline transition duration-150 hover:-translate-y-0.5 hover:border-accent hover:bg-surface-raised/85 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+          href={doc.href}
+        >
+          <span >
+            <strong class="mb-[0.35rem] block text-base text-ink">{doc.title}</strong>
+            <span class="block text-[0.86rem] leading-[1.55] text-muted">{doc.description}</span>
+          </span>
+          <span
+            class="flex-none text-[1.1rem] text-accent transition-transform duration-150 group-hover:translate-x-[3px] motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
+            aria-hidden="true">→</span
+          >
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <footer
+    class="mx-auto flex w-full max-w-[76rem] flex-wrap items-center justify-between gap-x-8 gap-y-6 border-t border-line px-[clamp(1.25rem,4vw,2.5rem)] py-8"
+  >
+    <div class="flex items-center gap-[0.85rem]">
+      <PortoMark class="[--porto-mark-size:2.2rem]" />
+      <span>
+        <strong class="block text-[0.95rem] text-ink">Porto</strong>
+        <span class="block text-[0.78rem] text-muted">{t.footerNote}</span>
+      </span>
+    </div>
+    <nav
+      class="flex flex-wrap gap-x-5 gap-y-3"
+      aria-label={lang === 'es' ? 'Pie de página' : 'Footer'}
+    >
+      {t.footerLinks.map((link) => (
+        <a class="text-[0.84rem] text-muted no-underline hover:text-accent-strong" href={link.href}>
+          {link.label}
+        </a>
+      ))}
+    </nav>
+  </footer>
+</div>
+
+<script>
+  const copyText = async (text: string): Promise<boolean> => {
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fall back to a temporary selection when clipboard access is denied.
+      }
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.setAttribute('aria-hidden', 'true');
+    textarea.style.position = 'fixed';
+    textarea.style.inset = '0 auto auto -9999px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    }
+    textarea.remove();
+    return copied;
+  };
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-porto-copy]')) {
+    button.addEventListener('click', async () => {
+      const label = button.querySelector<HTMLElement>('.porto-copy-text');
+      const originalLabel = label?.textContent ?? '';
+      const text = button.dataset.copyText ?? '';
+      const timer = button.dataset.copyTimer;
+      if (timer) window.clearTimeout(Number(timer));
+
+      const finish = (message: string, copied: boolean) => {
+        button.classList.toggle('is-copied', copied);
+        if (label) label.textContent = message;
+        const timeout = window.setTimeout(() => {
+          button.classList.remove('is-copied');
+          if (label) label.textContent = originalLabel;
+        }, 1800);
+        button.dataset.copyTimer = String(timeout);
+      };
+
+      const copied = await copyText(text);
+      finish(
+        copied ? (button.dataset.copied ?? 'Copied') : (button.dataset.failed ?? 'Copy failed'),
+        copied,
+      );
+    });
+  }
+</script>

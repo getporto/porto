@@ -1,0 +1,164 @@
+---
+title: porto install
+description: Restaura dependencias con el gestor de paquetes nativo del proyecto, opcionalmente en modo bloqueado.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto install` delega la restauración de dependencias en el gestor nativo seleccionado para el proyecto. Con `--locked`, usa el modo congelado o bloqueado del gestor cuando existe e informa explícitamente de los casos no soportados.
+
+## Sintaxis
+
+```sh
+porto [--path <DIR>] install [--php | --js | --rust | --go] [--manager <MGR>] [--locked] [--dry-run]
+```
+
+
+## Comandos nativos
+
+| Gestor | Normal | Con `--locked` |
+| --- | --- | --- |
+| Composer | `composer install` | `composer install` (requiere `composer.lock`) |
+| npm | `npm install` | `npm ci` |
+| pnpm | `pnpm install` | `pnpm install --frozen-lockfile` |
+| Yarn 1 | `yarn install` | `yarn install --frozen-lockfile` |
+| Yarn 2+/Berry | `yarn install` | `yarn install --immutable` |
+| Bun | `bun install` | `bun install --frozen-lockfile` |
+| Cargo | `cargo fetch` | `cargo fetch --locked` |
+| Go Modules | `go mod download` | No soportado |
+
+La versión de Yarn se deduce de la evidencia del proyecto: `packageManager: yarn@<major>` en `package.json`, o `.yarnrc.yml` cuando no hay versión fijada.
+
+## Ejemplos
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop install --php --dry-run
+Would run in /work/harbor-shop: composer install
+```
+
+```sh
+$ porto --path /work/harbor-shop install --locked --php --dry-run
+Would run in /work/harbor-shop: composer install
+```
+
+El modo bloqueado de Composer requiere un `composer.lock` existente:
+
+```sh
+$ porto --path /work/harbor-without-lock install --locked --php --dry-run
+Locked Composer install requires composer.lock in the project directory.
+```
+
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk install --js --dry-run
+Would run in /work/signal-desk: pnpm install
+```
+
+```sh
+$ porto --path /work/signal-desk install --locked --js --dry-run
+Would run in /work/signal-desk: pnpm install --frozen-lockfile
+```
+
+
+**Fleet Console (npm)**
+
+```sh
+$ porto --path /work/fleet-console install --locked --js --dry-run
+Would run in /work/fleet-console: npm ci
+```
+
+
+**Beacon Docs (Yarn 4 / Berry)**
+
+```sh
+$ porto --path /work/beacon-docs install --locked --js --dry-run
+Would run in /work/beacon-docs: yarn install --immutable
+```
+
+
+**Beacon Blog (Yarn 1 / Classic)**
+
+```sh
+$ porto --path /work/beacon-blog install --locked --js --dry-run
+Would run in /work/beacon-blog: yarn install --frozen-lockfile
+```
+
+
+**Harbor Lab (Bun)**
+
+```sh
+$ porto --path /work/harbor-lab install --locked --js --dry-run
+Would run in /work/harbor-lab: bun install --frozen-lockfile
+```
+
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer install --rust --dry-run
+Would run in /work/tide-indexer: cargo fetch
+```
+
+```sh
+$ porto --path /work/tide-indexer install --locked --rust --dry-run
+Would run in /work/tide-indexer: cargo fetch --locked
+```
+
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+```sh
+$ porto --path /work/pilot-sync install --go --dry-run
+Would run in /work/pilot-sync: go mod download
+```
+
+```sh
+$ porto --path /work/pilot-sync install --locked --go --dry-run
+Go Modules does not provide a generic locked mode for go mod download. Omit --locked or run go mod download directly.
+```
+
+
+</TabItem>
+</Tabs>
+
+## Proyectos mixtos
+
+**Atlas Monorepo**
+
+```sh
+$ porto --path /work/atlas-monorepo install --php --dry-run
+Would run in /work/atlas-monorepo: composer install
+```
+
+```sh
+$ porto --path /work/atlas-monorepo install --js --dry-run
+Would run in /work/atlas-monorepo: npm install
+```
+
+
+## Ejecutar el comando nativo
+
+Sin `--dry-run`, Porto imprime `Running in <project>: <command>` en stderr, inicia el gestor nativo en el directorio del proyecto, reenvía su salida y devuelve su código de salida.
+
+## Comandos relacionados
+
+- [porto add](../add/) — añade una dependencia.
+- [porto update](../update/) — actualiza dentro de las restricciones declaradas.
+- [porto list](../list/) — inspecciona las dependencias directas declaradas.
+- [Proyectos de ejemplo](../../examples/) — proyectos ficticios usados en estos ejemplos.

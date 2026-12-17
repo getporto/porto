@@ -1,0 +1,144 @@
+---
+title: porto outdated
+description: Ask the native package manager for a read-only report of available dependency updates.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto outdated` delegates an update report to the native package manager. It never changes dependencies or lockfiles. Porto preserves the native output and exit behavior, with one normalization: npm, pnpm, and Yarn 1 commonly exit with status 1 when updates are found, and Porto treats that as a successful report when report output was produced.
+
+## Syntax
+
+```sh
+porto [--path <DIR>] outdated [--php | --js | --rust | --go] [--manager <MGR>] [--dry-run]
+```
+
+## Native commands and capability gaps
+
+| Manager | Native command |
+| --- | --- |
+| Composer | `composer outdated --direct --no-interaction` |
+| npm | `npm outdated` |
+| pnpm | `pnpm outdated` |
+| Yarn 1 | `yarn outdated` |
+| Yarn 2+/Berry | Unsupported — no non-interactive outdated command |
+| Bun | `bun outdated` |
+| Cargo | Unsupported — use `cargo-outdated` externally |
+| Go Modules | `go list -u -m all` |
+
+## Examples
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop outdated --php --dry-run
+Would run in /work/harbor-shop: composer outdated --direct --no-interaction
+```
+
+Illustrative native output:
+
+```text
+Direct dependencies required in composer.json are:
+Package            Current  Wanted  Latest
+laravel/framework  13.0.0   13.0.2  13.0.2
+stripe/stripe-php  16.0.0   16.2.0  17.1.0
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk outdated --js --dry-run
+Would run in /work/signal-desk: pnpm outdated
+```
+
+**Fleet Console (npm)**
+
+```sh
+$ porto --path /work/fleet-console outdated --js --dry-run
+Would run in /work/fleet-console: npm outdated
+```
+
+Illustrative native output:
+
+```text
+Package  Current  Wanted  Latest  Location          Depended by
+zod      3.24.0   3.24.1  4.0.0   node_modules/zod  fleet-console
+```
+
+**Beacon Blog (Yarn 1)**
+
+```sh
+$ porto --path /work/beacon-blog outdated --js --dry-run
+Would run in /work/beacon-blog: yarn outdated
+```
+
+**Harbor Lab (Bun)**
+
+```sh
+$ porto --path /work/harbor-lab outdated --js --dry-run
+Would run in /work/harbor-lab: bun outdated
+```
+
+**Beacon Docs (Yarn 4 / Berry)**
+
+```sh
+$ porto --path /work/beacon-docs outdated --js --dry-run
+Yarn 2+/Berry has no non-interactive outdated command. Use yarn upgrade-interactive in a terminal or a compatible external tool.
+```
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer outdated --rust --dry-run
+Cargo has no built-in outdated command. Install and run cargo-outdated directly for this project.
+```
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+```sh
+$ porto --path /work/pilot-sync outdated --go --dry-run
+Would run in /work/pilot-sync: go list -u -m all
+```
+
+Illustrative native output:
+
+```text
+example.com/porto/pilot-sync
+github.com/spf13/cobra v1.8.1 [v1.10.1]
+golang.org/x/sync v0.10.0 [v0.18.0]
+```
+
+</TabItem>
+</Tabs>
+
+## Mixed projects
+
+```sh
+$ porto --path /work/atlas-monorepo outdated --php --dry-run
+Would run in /work/atlas-monorepo: composer outdated --direct --no-interaction
+```
+
+```sh
+$ porto --path /work/atlas-monorepo outdated --js --dry-run
+Would run in /work/atlas-monorepo: npm outdated
+```
+
+Without a filter, Porto prompts for an ecosystem in an interactive terminal.
+
+## Related commands
+
+- [porto update](../update/) — apply updates within native constraints.
+- [porto audit](../audit/) — report security advisories.
+- [Example projects](../../examples/) — fictional projects used in these examples.

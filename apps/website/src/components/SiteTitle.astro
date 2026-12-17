@@ -4,34 +4,10 @@ import PortoMark from './PortoMark.astro';
 const { siteTitle, siteTitleHref } = Astro.locals.starlightRoute;
 ---
 
-<a href={siteTitleHref} class="site-title sl-flex">
-  <PortoMark class="site-logo" />
-  <span class="site-title-text" translate="no">{siteTitle}</span>
+<a
+  href={siteTitleHref}
+  class="site-title sl-flex min-w-0 items-center gap-[var(--sl-nav-gap)] whitespace-nowrap text-[length:var(--sl-text-h4)] font-semibold tracking-[-0.02em] text-[var(--porto-title)] no-underline hover:text-[var(--porto-accent-strong)]"
+>
+  <PortoMark class="[--porto-mark-size:calc(var(--sl-nav-height)_-_2_*_var(--sl-nav-pad-y))]" />
+  <span class="overflow-hidden text-ellipsis" translate="no">{siteTitle}</span>
 </a>
-
-<style>
-  @layer starlight.core {
-    .site-title {
-      align-items: center;
-      gap: var(--sl-nav-gap);
-      font-size: var(--sl-text-h4);
-      font-weight: 600;
-      color: var(--porto-sea-foam);
-      text-decoration: none;
-      white-space: nowrap;
-      min-width: 0;
-    }
-
-    .site-title-text {
-      overflow: hidden;
-    }
-
-    :global(.site-logo) {
-      --porto-mark-size: calc(var(--sl-nav-height) - 2 * var(--sl-nav-pad-y));
-    }
-
-    :global([data-theme='light']) .site-title {
-      color: var(--porto-deep-ocean);
-    }
-  }
-</style>

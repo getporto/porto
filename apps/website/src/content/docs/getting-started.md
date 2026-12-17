@@ -1,46 +1,99 @@
 ---
 title: Getting started
+description: Install Porto, inspect your project, and manage dependencies through native package managers.
 ---
-Compiled release binaries are available through the repository install scripts while `getporto.dev` is not yet hosted:
+
+Porto is a local CLI that keeps your native package managers in charge while adding a predictable workflow for dependency operations and framework integrations.
+
+This guide covers the essentials. The [command reference](../commands/detect/) documents every command with examples across PHP, JavaScript, Rust, and Go, using the fictional projects listed in [Example projects](../examples/).
+
+## Install Porto
+
+Compiled release binaries are available for Linux, macOS, and Windows x64. The install scripts download the matching GitHub Release asset and verify its SHA-256 checksum before installing.
+
+### Linux x86_64 and macOS x86_64/arm64
 
 ```sh
-# Linux x86_64 and macOS x86_64/arm64
 curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | sh
+```
 
-# Windows x64
+### Windows x64 (PowerShell)
+
+```powershell
 powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/getporto/porto/main/install.ps1 | iex"
 ```
 
-The scripts download the matching GitHub Release asset and verify its SHA256 checksum before installation.
-
-From the repository root, using stable Rust, run:
+Verify the installation:
 
 ```sh
-cargo run --locked -p porto-cli -- detect --path /path/to/project
-cargo run --locked -p porto-cli -- doctor
+porto --version
 ```
 
-`detect` checks one directory for PHP, Rust, Go, and JavaScript project files. `doctor` also runs version probes for native tools on your `PATH`. Use a trusted environment; probes have no timeout.
+The Unix installer installs to `$HOME/.local/bin` by default and the Windows installer uses `%LOCALAPPDATA%\Programs\Porto\bin`. Set `PORTO_VERSION=v0.1.0` to pin a release or `PORTO_INSTALL_DIR` to choose another destination.
 
-Preview a native package addition without running the manager:
+## Detect your project
+
+Porto works from the current directory, or from another project with `--path`:
 
 ```sh
-cargo run --locked -p porto-cli -- add stripe --php --dry-run --path /path/to/project
+porto --path /path/to/project detect
+porto --path /path/to/project doctor
 ```
 
-In a PHP and JavaScript project, `porto add stripe` prompts for an ecosystem in a terminal. `--php` and `--js` select it explicitly. The selected native manager resolves and installs the package when you run without `--dry-run`.
+`detect` checks one directory for PHP/Composer, Rust/Cargo, Go Modules, and JavaScript manifests (npm, pnpm, Yarn, and Bun). `doctor` also probes the native tools available on your `PATH`. Tool probes have no timeout, so run them in a trusted environment.
 
-Inspect declared direct dependencies without running native tools with `porto list`; add `--php`, `--js`, `--rust`, or `--go` to filter the report. Check native update reports with `porto outdated`; Cargo and Yarn Berry are reported as unsupported where no non-interactive command exists. Run native vulnerability advisories with `porto audit`; unsupported Cargo and Go audits fail explicitly instead of being reported as clean. Update within native constraints with `porto update`; preview first with `--dry-run`. Check for a newer Porto release with `porto self-update --check`, preview the source build with `--dry-run`, and approve an interactive update or use `--yes`.
+## Work with native package managers
 
-Restore dependencies with `porto install`; add `--locked` for the selected manager's frozen mode where supported. Remove a direct dependency with `porto remove PACKAGE` using the same selector rules as `add`; Go Modules removal is reported as unsupported explicitly. Use `--dry-run` to print the native command without running it.
-
-Use `porto add tailwind@3.3.2 --js` to request that version of `tailwindcss`, or `porto add tailwind@latest --js` to request npm's `latest` tag. An omitted version uses the native manager's default.
-
-Validate a recipe locally before sharing it, optionally against a disposable fixture:
+Porto delegates dependency changes to the native manager selected for the project. Use `--dry-run` to inspect the exact command without running it:
 
 ```sh
-cargo run --locked -p porto-cli -- recipe validate /path/to/recipe.json --fixture /path/to/fixture
-cargo run --locked -p porto-cli -- search tailwind
+porto --path /path/to/project add stripe --php --dry-run
+porto --path /path/to/project add tailwind@3.3.2 --js --dry-run
 ```
 
-The [built-in Tailwind recipe for Astro](/integrations/) supports a read-only preview and interactive application; local JSON recipes can be selected with `integrate --recipe`. `--remote` without a URL uses the signed official GitHub Release catalog and embedded public key; `--remote <url>` selects a custom signed catalog, where custom URLs require `--public-key <hex>`. Verified results are cached locally and `--offline` reuses them.
+In a mixed PHP and JavaScript project, `porto add` prompts for an ecosystem in a terminal. Pass `--php` or `--js` to select it explicitly, and `--manager` when more than one JavaScript manager is detected. An omitted version uses the native manager's default; `@latest` requests its `latest` tag.
+
+| Task | Command |
+| --- | --- |
+| List declared direct dependencies | `porto list` |
+| Remove a direct dependency | `porto remove PACKAGE --php` |
+| Restore dependencies | `porto install` |
+| Restore with a frozen lockfile | `porto install --locked` |
+| Preview dependency updates | `porto update --dry-run` |
+| Report available updates | `porto outdated` |
+| Report security advisories | `porto audit` |
+
+`porto list` reads declared direct dependencies from `composer.json`, `Cargo.toml`, `package.json`, and `go.mod` without running a native manager. Filter with `--php`, `--js`, `--rust`, or `--go`.
+
+Native tools own package resolution, installation, and manifest or lockfile changes. Porto preserves native output and exit status. Capabilities that a manager does not provide are reported explicitly instead of treated as successful — for example, Go Modules removal, Cargo and Go audit, and non-interactive outdated reports for Cargo and Yarn Berry. `porto install --locked` requires an existing `composer.lock` for Composer and uses the manager's frozen mode where supported.
+
+## Recipes and remote catalogs
+
+Recipe discovery works offline from the bundled catalog:
+
+```sh
+porto search tailwind
+```
+
+Load the signed official catalog from GitHub Releases with `--remote` without a URL:
+
+```sh
+porto search tailwind --remote
+porto search filament --remote --offline
+```
+
+The remote bundle and its detached signature are verified with the embedded Ed25519 public key before use. Verified content is cached locally; `--offline` reuses that cache without network access. Custom remote URLs require an explicit `--public-key <hex>`. Continue with the [integration workflow](../integrations/) or validate a local recipe:
+
+```sh
+porto recipe validate /path/to/recipe.json --fixture /path/to/disposable-project
+```
+
+## Updating Porto
+
+Check whether a newer stable GitHub release is available:
+
+```sh
+porto self-update --check
+```
+
+`porto self-update` currently rebuilds Porto from the release commit using Cargo, so it requires a Rust toolchain and network access. Until binary self-updates are available, reinstalling with the install script is the easiest way to update.

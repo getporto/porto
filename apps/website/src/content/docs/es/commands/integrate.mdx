@@ -1,0 +1,168 @@
+---
+title: porto integrate
+description: Previsualiza, aprueba, aplica y verifica una integración de framework desde una receta JSON tipada.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto integrate` planifica y aplica una integración consciente del framework. Resuelve una receta del catálogo incluido, de un archivo local o del catálogo remoto firmado, construye un plan de solo lectura y después ejecuta operaciones nativas y ediciones solo tras la aprobación.
+
+## Sintaxis
+
+```sh
+porto [--path <DIR>] integrate <PACKAGE> [OPTIONS]
+```
+
+| Opción | Significado |
+| --- | --- |
+| `--dry-run` | Imprime el plan sin modificar archivos ni iniciar herramientas nativas |
+| `--recipe <FILE>` | Usa una receta JSON local en lugar del catálogo incluido |
+| `--remote [<URL>]` | Carga una receta del catálogo oficial firmado, o de un bundle firmado personalizado |
+| `--public-key <HEX>` | Clave pública Ed25519 de confianza para una URL remota personalizada |
+| `--offline` | Usa la caché remota verificada previamente sin acceso a red |
+| `--yes` | Aprueba el paso de dependencias y omite los pasos opcionales no seleccionados |
+| `--install-panel` | Aprueba el instalador del panel Filament |
+| `--migrate` | Aprueba las migraciones pendientes de Laravel |
+| `--create-user` | Aprueba la creación de un usuario administrador de Filament |
+| `--user-name`, `--user-email`, `--password-stdin` | Credenciales programadas para el usuario de Filament |
+
+El catálogo oficial contiene actualmente recetas para **Astro (JavaScript)** y **Laravel PHP**. Los proyectos Rust y Go pueden usar los comandos de gestión de paquetes, pero todavía no tienen recetas oficiales de integración.
+
+## Ejemplos
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop · Filament 5 en Laravel PHP**
+
+```sh
+$ porto --path /work/harbor-shop integrate filament/filament --dry-run
+Integration plan
+Project: /work/harbor-shop
+Recipe: filament/laravel-php@0.1.0 (built-in)
+Framework: Laravel PHP (composer.lock: v13.48.0; composer.json PHP requirement: "^8.3")
+Package manager: composer
+
+Planned operations:
+  Run in project: composer require filament/filament:^5.0 --no-interaction --no-scripts --no-plugins
+    May contact registries and update native files; Composer scripts and plugins are disabled.
+  Optional (approval required): php artisan filament:install --panels --no-interaction
+    install the Filament admin panel and publish its assets
+    First run: php artisan package:discover --no-interaction
+  Optional (approval required): php artisan migrate --no-interaction
+    run all pending Laravel migrations against the configured database
+  Optional (approval required): php artisan make:filament-user --panel=admin
+    create a user for the Filament admin panel
+
+Verification (planned, not run):
+  Confirm filament/filament is declared with a compatible ^5.0 constraint.
+  Check the admin login route after panel installation and before user creation.
+
+No files were modified and no commands were executed.
+```
+
+La aplicación interactiva pregunta por el paso de dependencias y por cada paso opcional por separado. Para scripts, combina `--yes` solo con los pasos deseados:
+
+```sh
+porto --path /work/harbor-shop integrate filament/filament \
+  --yes --install-panel --migrate \
+  --create-user --user-name "Ada" --user-email ada@example.test \
+  --password-stdin < .filament-password
+```
+
+`--password-stdin` lee una línea de stdin y requiere `--yes`, `--create-user`, `--user-name` y `--user-email`. La contraseña debe tener entre 8 y 1024 caracteres y quien llama debe mantener el archivo privado.
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk · Tailwind CSS 4 en Astro**
+
+```sh
+$ porto --path /work/signal-desk integrate tailwindcss --dry-run
+Integration plan
+Project: /work/signal-desk
+Recipe: tailwindcss/astro@0.2.0 (built-in)
+Framework: Astro (package.json: ^7.5.2)
+Package manager: pnpm
+
+Planned operations:
+  Run in project: pnpm add tailwindcss@^4 @tailwindcss/vite@^4
+    May contact registries, update native files, and run lifecycle scripts.
+  Edit astro.config.mjs (start of file)
+    - // @ts-check
+    - import { defineConfig } from 'astro/config';
+    - 
+    - // https://astro.build/config
+    - export default defineConfig({});
+    + // @ts-check
+    + import { defineConfig } from 'astro/config';
+    + import tailwindcss from '@tailwindcss/vite';
+    + 
+    + // https://astro.build/config
+    + export default defineConfig({
+    +   vite: { plugins: [tailwindcss()] },
+    + });
+  Create src/styles/global.css
+    + @import "tailwindcss";
+  Edit src/pages/index.astro (start of file)
+    - ---
+    - ---
+    + ---
+    + import '../styles/global.css';
+    + ---
+
+Verification (planned, not run):
+  Confirm tailwindcss is declared with a compatible ^4 constraint.
+  Confirm @tailwindcss/vite is declared with a compatible ^4 constraint.
+  Check astro.config.mjs for: vite: { plugins: [tailwindcss()] },
+  Check src/styles/global.css for: @import "tailwindcss";
+  Check src/pages/index.astro for: import '../styles/global.css';
+
+No files were modified and no commands were executed.
+```
+
+Al aplicarla interactivamente se muestra una confirmación:
+
+```text
+Apply this plan? Type 'yes' to confirm: yes
+```
+
+Después de aplicar, Porto informa de los archivos modificados y verifica el cableado soportado:
+
+```text
+Recipe files updated: astro.config.mjs, src/styles/global.css, src/pages/index.astro
+Integration verified: dependencies are declared and the supported files are configured.
+```
+
+</TabItem>
+</Tabs>
+
+## Recetas remotas y locales
+
+Carga el catálogo oficial firmado con `--remote`, o pasa una URL y clave personalizadas:
+
+```sh
+porto --path /work/signal-desk integrate tailwindcss --remote --dry-run
+porto --path /work/signal-desk integrate tailwindcss --remote https://example.test/porto-recipes-registry.json --public-key <64-hex-key> --dry-run
+```
+
+Usa `--offline` para reutilizar solo la caché verificada previamente para la misma URL. Las recetas locales en desarrollo se seleccionan explícitamente:
+
+```sh
+porto --path /work/signal-desk integrate tailwindcss --recipe path/to/recipe.json --dry-run
+```
+
+## Comportamiento ante fallos
+
+Porto falla cerrado cuando el proyecto no coincide con la receta, falla una precondición de archivo, una receta es ambigua o mal formada, o no se puede verificar una firma o digest remoto. Por ejemplo, una restricción de Filament ya declarada en conflicto produce:
+
+```text
+Cannot plan integration: Existing dependency filament/filament must be locked to a version compatible with ^5.0. Review it in Composer first.
+```
+
+## Comandos relacionados
+
+- [porto search](../search/) — descubre recetas incluidas, locales o remotas.
+- [porto recipe](../recipe/) — valida, indexa, empaqueta y firma recetas.
+- [Flujo de integración](../../integrations/) — guía con detalles de Tailwind y Filament.
+- [Proyectos de ejemplo](../../examples/) — proyectos ficticios usados en estos ejemplos.

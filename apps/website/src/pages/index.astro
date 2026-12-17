@@ -1,0 +1,18 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import LandingPage from '../components/LandingPage.astro';
+---
+
+<StarlightPage
+  frontmatter={{
+    title: 'All packages. One port.',
+    description:
+      'Porto is a local, framework-aware package integration CLI for PHP, JavaScript, Rust, and Go projects.',
+    pagefind: false,
+    prev: false,
+    next: false,
+  }}
+  hasSidebar={false}
+>
+  <LandingPage lang="en" />
+</StarlightPage>

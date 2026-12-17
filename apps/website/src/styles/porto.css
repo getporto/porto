@@ -1,16 +1,473 @@
-:root {
+@layer theme, base, components, starlight.base, starlight.reset, starlight.core, starlight.content, starlight.components, starlight.components.icon, starlight.components.aside, starlight.utils, utilities;
+
+@import "tailwindcss";
+
+@theme inline {
+  --color-canvas: var(--porto-bg);
+  --color-surface: var(--porto-surface);
+  --color-surface-raised: var(--porto-surface-raised);
+  --color-line: var(--porto-border);
+  --color-line-strong: var(--porto-border-strong);
+  --color-ink: var(--porto-text);
+  --color-body: var(--porto-body);
+  --color-muted: var(--porto-muted);
+  --color-accent: var(--porto-accent);
+  --color-accent-strong: var(--porto-accent-strong);
+  --color-accent-contrast: var(--porto-accent-contrast);
+  --color-accent-soft: var(--porto-accent-soft);
+  --color-link: var(--porto-link);
+  --color-focus: var(--porto-focus);
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+}
+
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Porto brand palette */
   --porto-teal: #2dd4bf;
   --porto-deep-ocean: #0d1117;
   --porto-sea-foam: #f0f6fc;
   --porto-harbor-gray: #8b949e;
+
+  /* Semantic tokens — dark theme */
+  --porto-bg: #0d1117;
+  --porto-surface: #111820;
+  --porto-surface-raised: #151e29;
+  --porto-border: rgba(240, 246, 252, 0.1);
+  --porto-border-strong: rgba(240, 246, 252, 0.18);
+  --porto-text: #f0f6fc;
+  --porto-body: #c9d1d9;
+  --porto-muted: #8b949e;
+  --porto-accent: #2dd4bf;
+  --porto-accent-strong: #5eead4;
+  --porto-accent-contrast: #0d1117;
+  --porto-accent-soft: rgba(45, 212, 191, 0.12);
+  --porto-link: #5eead4;
+  --porto-focus: #2dd4bf;
+  --porto-glow: rgba(45, 212, 191, 0.16);
+  --porto-grid: rgba(240, 246, 252, 0.04);
+  --porto-ocean-particle: rgba(45, 212, 191, 0.45);
+  --porto-ocean-line: rgba(45, 212, 191, 0.12);
+  --porto-ocean-wave: rgba(139, 148, 158, 0.18);
+  --porto-mark-color: var(--porto-teal);
+  --porto-title: var(--porto-sea-foam);
+  --porto-terminal-shadow:
+    0 32px 80px -32px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(45, 212, 191, 0.05);
+  --porto-code-shadow: 0 18px 42px -28px rgba(0, 0, 0, 0.55);
+  --porto-hero-scrim: linear-gradient(90deg, rgba(7, 17, 27, 0.95) 0%, rgba(7, 17, 27, 0.88) 36%, rgba(7, 17, 27, 0.34) 64%, rgba(7, 17, 27, 0) 90%);
+  --porto-hero-scrim-mobile: linear-gradient(180deg, rgba(7, 17, 27, 0.94) 0%, rgba(7, 17, 27, 0.8) 58%, rgba(7, 17, 27, 0.5) 100%);
+
+  /* Starlight tokens */
+  --sl-color-white: #f0f6fc;
+  --sl-color-gray-1: #e6edf3;
+  --sl-color-gray-2: #c9d1d9;
+  --sl-color-gray-3: #8b949e;
+  --sl-color-gray-4: #58616b;
+  --sl-color-gray-5: #21262d;
+  --sl-color-gray-6: #111820;
+  --sl-color-black: #0d1117;
+  --sl-color-accent-low: #0c2f2c;
+  --sl-color-accent: #2dd4bf;
+  --sl-color-accent-high: #5eead4;
+  --sl-color-text: #c9d1d9;
+  --sl-color-text-accent: #5eead4;
+  --sl-color-text-invert: #0d1117;
+  --sl-color-bg: #0d1117;
+  --sl-color-bg-nav: #0d1117;
+  --sl-color-bg-sidebar: #0b0f14;
+  --sl-color-bg-inline-code: #161b22;
+  --sl-color-bg-accent: #5eead4;
+  --sl-color-hairline-light: #21262d;
+  --sl-color-hairline: #161b22;
+  --sl-color-hairline-shade: #0b0f14;
+  --sl-color-backdrop-overlay: rgba(5, 8, 12, 0.72);
+  --sl-nav-height: 3.75rem;
+  --sl-nav-pad-y: 0.75rem;
+  --sl-content-width: 54rem;
+  --sl-content-pad-x: clamp(1rem, 2vw, 1.5rem);
+  --sl-sidebar-width: 16rem;
+  --sl-font:
+    ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --sl-font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
 }
 
-.porto-home-logo {
-  display: flex;
-  justify-content: center;
-  margin: 1.5rem auto 2rem;
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --porto-bg: #f0f6fc;
+  --porto-surface: #ffffff;
+  --porto-surface-raised: #f7fafd;
+  --porto-border: rgba(13, 17, 23, 0.1);
+  --porto-border-strong: rgba(13, 17, 23, 0.18);
+  --porto-text: #0d1117;
+  --porto-body: #1f2937;
+  --porto-muted: #57606a;
+  --porto-accent: #0f766e;
+  --porto-accent-strong: #0d9488;
+  --porto-accent-contrast: #ffffff;
+  --porto-accent-soft: rgba(15, 118, 110, 0.1);
+  --porto-link: #0f766e;
+  --porto-focus: #0f766e;
+  --porto-glow: rgba(15, 118, 110, 0.12);
+  --porto-grid: rgba(13, 17, 23, 0.045);
+  --porto-ocean-particle: rgba(15, 118, 110, 0.35);
+  --porto-ocean-line: rgba(15, 118, 110, 0.12);
+  --porto-ocean-wave: rgba(13, 17, 23, 0.12);
+  --porto-mark-color: var(--porto-deep-ocean);
+  --porto-title: var(--porto-deep-ocean);
+  --porto-terminal-shadow: 0 28px 64px -32px rgba(13, 17, 23, 0.28);
+  --porto-code-shadow: 0 18px 42px -28px rgba(13, 17, 23, 0.22);
+  --porto-hero-scrim: linear-gradient(90deg, rgba(240, 246, 252, 0.96) 0%, rgba(240, 246, 252, 0.88) 36%, rgba(240, 246, 252, 0.3) 66%, rgba(240, 246, 252, 0) 92%);
+  --porto-hero-scrim-mobile: linear-gradient(180deg, rgba(240, 246, 252, 0.94) 0%, rgba(240, 246, 252, 0.8) 58%, rgba(240, 246, 252, 0.45) 100%);
+
+  --sl-color-white: #0d1117;
+  --sl-color-gray-1: #0d1117;
+  --sl-color-gray-2: #1f2937;
+  --sl-color-gray-3: #57606a;
+  --sl-color-gray-4: #8b949e;
+  --sl-color-gray-5: #d0d7de;
+  --sl-color-gray-6: #f6f8fa;
+  --sl-color-gray-7: #ffffff;
+  --sl-color-black: #ffffff;
+  --sl-color-accent-low: #ccfbf1;
+  --sl-color-accent: #0f766e;
+  --sl-color-accent-high: #0f5f59;
+  --sl-color-text: #1f2937;
+  --sl-color-text-accent: #0f766e;
+  --sl-color-text-invert: #ffffff;
+  --sl-color-bg: #f0f6fc;
+  --sl-color-bg-nav: #f0f6fc;
+  --sl-color-bg-sidebar: #ffffff;
+  --sl-color-bg-inline-code: #e6eef7;
+  --sl-color-bg-accent: #0f766e;
+  --sl-color-hairline-light: #d8e3ee;
+  --sl-color-hairline: #e2ebf3;
+  --sl-color-hairline-shade: #e2ebf3;
+  --sl-color-backdrop-overlay: rgba(13, 17, 23, 0.38);
 }
 
-.porto-home-logo .porto-mark {
-  --porto-mark-size: min(55vw, 11rem);
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--sl-color-bg);
+  background-image:
+    radial-gradient(68rem 34rem at 78% -10%, var(--porto-glow), transparent 66%),
+    linear-gradient(var(--porto-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--porto-grid) 1px, transparent 1px);
+  background-size:
+    auto,
+    56px 56px,
+    56px 56px;
+  background-position:
+    top center,
+    center top,
+    center top;
+  color: var(--porto-body);
+  font-family: var(--sl-font);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--porto-accent) 35%, transparent);
+  color: var(--porto-text);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--porto-focus);
+  outline-offset: 3px;
+}
+
+/* Header */
+header.header {
+  background-color: color-mix(in srgb, var(--sl-color-bg) 82%, transparent);
+  border-bottom: 1px solid var(--porto-border);
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+}
+
+site-search button {
+  border: 1px solid var(--porto-border);
+  border-radius: 0.6rem;
+  background-color: var(--porto-surface);
+  color: var(--porto-muted);
+  box-shadow: none;
+}
+
+site-search button:hover {
+  border-color: var(--porto-border-strong);
+  color: var(--porto-text);
+}
+
+site-search button kbd {
+  border-color: var(--porto-border);
+  background: transparent;
+  color: var(--porto-muted);
+}
+
+/* Sidebar and table of contents */
+.sidebar-pane {
+  background-color: var(--sl-color-bg-sidebar);
+  border-inline-end: 1px solid var(--porto-border);
+}
+
+.sidebar-content {
+  gap: 1.15rem;
+  padding-top: 1.15rem;
+}
+
+.sidebar-content a {
+  border-radius: 0.5rem;
+  padding-block: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: var(--porto-muted);
+  text-decoration: none;
+}
+
+.sidebar-content a:hover {
+  color: var(--porto-text);
+  background: var(--porto-surface-raised);
+}
+
+.sidebar-content a[aria-current='page'] {
+  color: var(--porto-accent-strong);
+  background: var(--porto-accent-soft);
+  box-shadow: inset 2px 0 0 var(--porto-accent);
+}
+
+.sidebar-content .large {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.right-sidebar-panel a {
+  color: var(--porto-muted);
+  text-decoration: none;
+}
+
+.right-sidebar-panel a:hover,
+.right-sidebar-panel a[aria-current='true'] {
+  color: var(--porto-accent-strong);
+}
+
+/* Documentation pages */
+body:not(:has(.porto-landing)) main h1 {
+  letter-spacing: -0.04em;
+  color: var(--porto-text);
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content {
+  color: var(--porto-body);
+  font-size: 1rem;
+  line-height: 1.72;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content :is(h2, h3, h4) {
+  color: var(--porto-text);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content h2 {
+  margin-top: 2.6rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--porto-border);
+  font-size: clamp(1.35rem, 1.2rem + 0.55vw, 1.65rem);
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content h3 {
+  margin-top: 2rem;
+  font-size: 1.15rem;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content a {
+  color: var(--porto-link);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content a:hover {
+  color: var(--porto-accent-strong);
+  text-decoration-thickness: 2px;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content :not(pre) > code {
+  border: 1px solid var(--porto-border);
+  border-radius: 0.35rem;
+  background: var(--porto-surface-raised);
+  color: var(--porto-accent-strong);
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content pre {
+  border: 1px solid var(--porto-border);
+  border-radius: 0.8rem;
+  box-shadow: var(--porto-code-shadow);
+}
+
+body:not(:has(.porto-landing)) .expressive-code .frame {
+  border: 1px solid var(--porto-border);
+  border-radius: 0.85rem;
+  box-shadow: var(--porto-code-shadow);
+  overflow: hidden;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content blockquote {
+  border-inline-start: 3px solid var(--porto-accent);
+  border-radius: 0 0.5rem 0.5rem 0;
+  background: var(--porto-accent-soft);
+  padding: 0.85rem 1rem;
+  color: var(--porto-body);
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content table {
+  display: table;
+  width: 100%;
+  border: 1px solid var(--porto-border-strong);
+  border-radius: 0.75rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  background: var(--porto-surface);
+  box-shadow: var(--porto-code-shadow);
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content :is(th, td) {
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--porto-border);
+  vertical-align: top;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content :is(th:first-child, td:first-child) {
+  padding-inline-start: 1rem;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content :is(th:last-child, td:last-child) {
+  padding-inline-end: 1rem;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content th {
+  background: var(--porto-surface-raised);
+  color: var(--porto-text);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content td {
+  background: var(--porto-surface);
+  color: var(--porto-body);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content td code {
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content tbody tr:nth-child(even) td {
+  background: var(--porto-surface-raised);
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+body:not(:has(.porto-landing)) .sl-markdown-content tr:hover td {
+  background: color-mix(in oklab, var(--porto-accent) 6%, var(--porto-surface));
+}
+
+body:not(:has(.porto-landing)) footer .pagination-links a {
+  border: 1px solid var(--porto-border);
+  background: var(--porto-surface);
+  color: var(--porto-body);
+  box-shadow: none;
+  transition:
+    border-color 160ms ease,
+    translate 160ms ease;
+}
+
+body:not(:has(.porto-landing)) footer .pagination-links a:hover {
+  border-color: var(--porto-accent);
+  color: var(--porto-text);
+  translate: 0 -1px;
+}
+
+body:not(:has(.porto-landing)) footer .pagination-links .link-title {
+  color: var(--porto-text);
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+
+/* Landing page shell: Starlight layout overrides */
+body:has(.porto-landing) main {
+  padding: 0;
+}
+
+body:has(.porto-landing) main > .content-panel:first-child {
+  display: none;
+}
+
+body:has(.porto-landing) main > .content-panel {
+  padding: 0;
+  border: 0;
+}
+
+body:has(.porto-landing) main > .content-panel .sl-container {
+  max-width: none;
+  margin-inline: 0;
+}
+
+body:has(.porto-landing) .sl-markdown-content {
+  margin-top: 0;
+}
+
+body:has(.porto-landing) .sl-markdown-content > :first-child {
+  margin-top: 0;
+}
+
+body:has(.porto-landing) .sl-markdown-content > footer.sl-flex {
+  display: none;
+}
+
+body:has(.porto-landing) .right-sidebar-container {
+  display: none;
+}
+
+body:has(.porto-landing) .main-pane {
+  width: 100%;
+}
+
+
+@media (max-width: 48rem) {
+  body:not(:has(.porto-landing)) .sl-markdown-content table {
+    display: block;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  body:not(:has(.porto-landing)) footer .pagination-links a {
+    transition: none;
+  }
+
+  body:not(:has(.porto-landing)) footer .pagination-links a:hover {
+    translate: none;
+  }
 }

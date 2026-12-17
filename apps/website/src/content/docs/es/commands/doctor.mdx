@@ -1,0 +1,136 @@
+---
+title: porto doctor
+description: Diagnostica la detección del proyecto y comprueba qué gestores de paquetes nativos están disponibles en PATH.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+`porto doctor` combina la detección del proyecto con sondas de versión para los gestores de paquetes nativos a los que Porto puede delegar. Informa de su disponibilidad, pero no repara el entorno.
+
+## Sintaxis
+
+```sh
+porto [--path <DIR>] doctor
+```
+
+## Qué comprueba
+
+Primero, Porto imprime el mismo informe de ecosistemas que `porto detect`. Después sondea cada herramienta nativa soportada que esté en `PATH`:
+
+| Herramienta | Sonda |
+| --- | --- |
+| Composer | `composer --version` |
+| Cargo | `cargo --version` |
+| Go | `go version` |
+| Node.js | `node --version` |
+| npm | `npm --version` |
+| pnpm | `pnpm --version` |
+| Yarn | `yarn --version` |
+| Bun | `bun --version` |
+
+Las sondas se ejecutan directamente sin shell, no tienen timeout y descartan la salida. Ejecuta `doctor` solo en un entorno cuyo `PATH` sea de confianza.
+
+## Ejemplos
+
+<Tabs syncKey="ecosystem">
+<TabItem label="PHP">
+
+**Harbor Shop (Composer)**
+
+```sh
+$ porto --path /work/harbor-shop doctor
+Project: /work/harbor-shop
+PHP: composer
+
+Native tools (version probes):
+  composer: available
+  cargo: available
+  go: available
+  node: available
+  npm: available
+  pnpm: available
+  yarn: available
+  bun: available
+```
+
+</TabItem>
+<TabItem label="JavaScript">
+
+**Signal Desk (pnpm)**
+
+```sh
+$ porto --path /work/signal-desk doctor
+Project: /work/signal-desk
+JavaScript: pnpm
+
+Native tools (version probes):
+  composer: unavailable or probe failed
+  cargo: available
+  go: available
+  node: available
+  npm: available
+  pnpm: available
+  yarn: available
+  bun: available
+```
+
+En Fleet Console (npm), Beacon Docs (Yarn) y Harbor Lab (Bun), solo cambia la segunda línea a `JavaScript: npm`, `JavaScript: yarn` o `JavaScript: bun`.
+
+</TabItem>
+<TabItem label="Rust">
+
+**Tide Indexer (Cargo)**
+
+```sh
+$ porto --path /work/tide-indexer doctor
+Project: /work/tide-indexer
+Rust: cargo
+
+Native tools (version probes):
+  composer: available
+  cargo: available
+  go: available
+  node: available
+  npm: available
+  pnpm: available
+  yarn: available
+  bun: available
+```
+
+</TabItem>
+<TabItem label="Go">
+
+**Pilot Sync (Go Modules)**
+
+```sh
+$ porto --path /work/pilot-sync doctor
+Project: /work/pilot-sync
+Go: go
+
+Native tools (version probes):
+  composer: available
+  cargo: available
+  go: available
+  node: available
+  npm: available
+  pnpm: available
+  yarn: available
+  bun: available
+```
+
+</TabItem>
+</Tabs>
+
+Las herramientas ausentes aparecen como `unavailable or probe failed`. Una herramienta opcional ausente es un informe, no un fallo; el comando termina con éxito salvo que la ruta del proyecto no sea válida.
+
+## Fallos habituales
+
+- Directorio incorrecto: pasa `--path /work/your-project`.
+- Un gestor aparece como no disponible aunque esté instalado: su lanzador no está en el `PATH` actual o su sonda `--version` termina con código distinto de cero.
+- El gestor JavaScript aparece como `undetermined`: añade un lockfile o un campo `packageManager` a `package.json`.
+
+## Comandos relacionados
+
+- [porto detect](../detect/) — detección del proyecto sin sondas de herramientas.
+- [porto install](../install/) — restaura dependencias con un gestor nativo detectado.
+- [Proyectos de ejemplo](../../examples/) — los proyectos ficticios usados en estos ejemplos.
