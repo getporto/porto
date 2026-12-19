@@ -105,6 +105,8 @@ porto list
 | Preview a framework integration | `porto integrate tailwindcss --dry-run` |
 | Apply a framework integration | `porto integrate tailwindcss` |
 | Check for a new Porto release | `porto self-update --check` |
+| Preview uninstalling Porto | `porto uninstall --dry-run` |
+| Uninstall Porto | `porto uninstall` |
 
 Global behavior worth knowing:
 
@@ -164,6 +166,23 @@ Do not point recipe validation fixtures at a real project you care about.
 ### Updating Porto
 
 `porto self-update --check` checks the latest stable GitHub release. Running `porto self-update` currently rebuilds the CLI from the release commit with Cargo and requires a Rust toolchain and network access. Downloading a prebuilt binary for self-updates is planned. Reinstalling with the install script is the easiest way to get a prebuilt update today.
+
+### Uninstalling Porto
+
+Preview what will be removed, then uninstall the running binary:
+
+```sh
+porto uninstall --dry-run
+porto uninstall
+```
+
+Use `--yes` for scripts. Porto keeps its recipe cache by default; add `--purge` to remove it as well:
+
+```sh
+porto uninstall --yes --purge
+```
+
+The command removes only the running Porto executable (and, with `--purge`, the local `<cache>/porto` directory). In shells that cache command locations, restart the shell or run `hash -r`. On Windows, close other Porto processes before uninstalling and remove the installer-created PATH entry manually if needed.
 
 ## Documentation
 

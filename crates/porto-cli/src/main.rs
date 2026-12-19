@@ -12,6 +12,7 @@ mod remove;
 mod search;
 mod self_update;
 mod target;
+mod uninstall;
 mod update;
 
 #[derive(Parser)]
@@ -50,6 +51,8 @@ enum Action {
     Recipe(recipe::Args),
     /// Search the static recipe catalog
     Search(search::Args),
+    /// Uninstall the Porto CLI from this machine
+    Uninstall(uninstall::Args),
 }
 fn main() -> std::process::ExitCode {
     let cli = Cli::parse();
@@ -57,6 +60,7 @@ fn main() -> std::process::ExitCode {
         Action::Recipe(args) => return recipe::run(args),
         Action::Search(args) => return search::run(args),
         Action::SelfUpdate(args) => return self_update::run(args),
+        Action::Uninstall(args) => return uninstall::run(args),
         _ => {}
     }
     let root = match cli.path.canonicalize() {
@@ -76,7 +80,7 @@ fn main() -> std::process::ExitCode {
         Action::Update(args) => return update::run(&root, args),
         Action::Integrate(args) => return integrate::run(&root, args),
         Action::Detect | Action::Doctor => {}
-        Action::Recipe(_) | Action::Search(_) | Action::SelfUpdate(_) => {
+        Action::Recipe(_) | Action::Search(_) | Action::SelfUpdate(_) | Action::Uninstall(_) => {
             unreachable!("commands without a project directory were handled earlier")
         }
     }

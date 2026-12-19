@@ -93,7 +93,10 @@ export default defineConfig({
             {
               label: 'Maintenance',
               translations: { es: 'Mantenimiento' },
-              items: [{ label: 'self-update', slug: 'commands/self-update' }],
+              items: [
+                { label: 'self-update', slug: 'commands/self-update' },
+                { label: 'uninstall', slug: 'commands/uninstall' },
+              ],
             },
           ],
         },

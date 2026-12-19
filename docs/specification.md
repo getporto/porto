@@ -2,7 +2,7 @@
 
 ## Implemented bootstrap
 
-`porto --help`, `porto --version`, `porto detect`, `porto doctor`, and global `--path` (default `.`) are available. An invalid project directory exits 1. For a valid directory, `detect` and `doctor` exit 0 even when no manifests are found or probes fail. Output is human-readable text.
+`porto --help`, `porto --version`, `porto detect`, `porto doctor`, `porto uninstall`, and global `--path` (default `.`) are available. An invalid project directory exits 1. For a valid directory, `detect` and `doctor` exit 0 even when no manifests are found or probes fail. Output is human-readable text.
 
 Detection reads one directory: `composer.json` indicates Composer, `Cargo.toml` Cargo, `go.mod` Go Modules, and `package.json` JavaScript. JavaScript evidence includes `packageManager` (supported name followed by `@` and a nonempty value; the bootstrap does not validate the version range) and native lockfile names: `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`, `yarn.lock`, `bun.lock`, and `bun.lockb`. Conflicting candidates are listed in npm, pnpm, Yarn, Bun order with warnings. Missing or invalid JavaScript manager evidence can produce warnings. Detection does not execute project code.
 
@@ -124,6 +124,10 @@ Capability gaps remain explicit: for example, `go mod tidy` is not a generic rem
 ### Updating Porto itself
 
 `porto self-update` checks the latest stable release of `getporto/porto` through the GitHub API, resolves the release tag to an immutable commit SHA, and compares it with the compiled version. `--check` reports whether an update exists; `--dry-run` prints the source-build command; actual execution requires an interactive confirmation or `--yes`. It runs `cargo install --git https://github.com/getporto/porto.git --rev <commit> --locked --force porto-cli`, so Cargo, a Rust toolchain, network access, and normal Cargo build-script execution are required. It does not download an unsigned release binary. If no stable release exists or the API cannot resolve a valid tag, the command fails without changing anything.
+
+### Uninstalling Porto
+
+`porto uninstall` removes the currently running Porto executable and does not need a project directory. `--dry-run` prints the binary and cache paths without deleting anything; removal requires an interactive `[y/N]` confirmation or `--yes`. By default the recipe cache at `<cache base>/porto` (using `PORTO_CACHE_DIR`, `XDG_CACHE_HOME`, `HOME/.cache`, or `LOCALAPPDATA` as in remote recipe caching) is kept; `--purge` also removes it. The binary is removed with a regular file unlink/delete and the purge refuses a symlinked cache path or a cache path containing the running binary. Empty install directories and shell PATH entries are left untouched; on Windows, where a running executable may be locked, the command reports the manual removal path and the installer-managed PATH entry must be removed manually.
 
 ### Listing dependencies
 

@@ -97,3 +97,5 @@ porto self-update --check
 ```
 
 `porto self-update` todavía recompila Porto desde el commit del release con Cargo, así que necesita la toolchain de Rust y acceso a la red. Mientras no exista autoactualización con binarios, reinstalar con el script es la forma más sencilla de actualizar.
+
+Para quitar Porto de esta máquina, ejecuta `porto uninstall`; consulta [porto uninstall](../commands/uninstall/) para `--dry-run`, `--yes` y `--purge`.
