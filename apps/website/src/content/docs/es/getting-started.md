@@ -9,9 +9,9 @@ Esta guía cubre lo esencial. La [referencia de comandos](../commands/detect/) d
 
 ## Instalar Porto
 
-Hay binarios compilados para Linux, macOS y Windows x64. Los scripts de instalación descargan el asset correspondiente de GitHub Releases y verifican su checksum SHA-256 antes de instalar.
+Hay binarios compilados para Linux x86_64/arm64, macOS x86_64/arm64 y Windows x64. Los scripts de instalación descargan el asset correspondiente de GitHub Releases y verifican su checksum SHA-256 antes de instalar.
 
-### Linux x86_64 y macOS x86_64/arm64
+### Linux x86_64/arm64 y macOS x86_64/arm64
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | sh
@@ -29,7 +29,7 @@ Verifica la instalación:
 porto --version
 ```
 
-Antes de descargar, ambos instaladores comprueban si existe un binario `porto` en el destino de instalación o en tu `PATH` y leen su versión. Si coincide con la versión objetivo o es más reciente, el instalador termina sin cambiar nada; si es anterior, actualiza el binario; si no existe, instala desde cero. Usa `PORTO_VERSION=v0.2.2` para fijar una versión o `PORTO_INSTALL_DIR` para elegir otro destino. El instalador de Unix instala por defecto en `$HOME/.local/bin` y el de Windows en `%LOCALAPPDATA%\Programs\Porto\bin`.
+Antes de descargar, ambos instaladores comprueban si existe un binario `porto` en el destino de instalación o en tu `PATH` y leen su versión. Si coincide con la versión objetivo o es más reciente, el instalador termina sin cambiar nada; si es anterior, actualiza el binario; si no existe, instala desde cero. Usa `PORTO_VERSION=v0.2.2` para fijar una versión o `PORTO_INSTALL_DIR` para elegir otro destino. El instalador de Unix instala por defecto en `$HOME/.local/bin` y el de Windows en `%LOCALAPPDATA%\Programs\Porto\bin`. Los binarios de Linux requieren glibc 2.34 o posterior.
 
 ## Detectar tu proyecto
 

@@ -30,7 +30,7 @@ Compiled release binaries are the recommended way to install Porto. The install 
 curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | sh
 ```
 
-Supported platforms: Linux x86_64 and macOS x86_64/arm64. The default install location is `$HOME/.local/bin`.
+Supported platforms: Linux x86_64/arm64 (glibc 2.34+) and macOS x86_64/arm64. The default install location is `$HOME/.local/bin`.
 
 ### Windows
 

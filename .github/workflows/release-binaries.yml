@@ -23,6 +23,9 @@ jobs:
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             archive: tar.gz
+          - os: ubuntu-22.04
+            target: aarch64-unknown-linux-gnu
+            archive: tar.gz
           - os: macos-latest
             target: aarch64-apple-darwin
             archive: tar.gz
@@ -41,7 +44,18 @@ jobs:
       - run: rustup show
       - name: Add Rust target
         run: rustup target add ${{ matrix.target }}
+      - name: Install ARM64 cross compiler
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
       - name: Build release binary
+        env:
+          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+          AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
+          RANLIB_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ranlib
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_AR: aarch64-linux-gnu-ar
         run: cargo build --locked --release --target ${{ matrix.target }} -p porto-cli
       - name: Package archive
         if: runner.os != 'Windows'
@@ -113,7 +127,7 @@ jobs:
           else
             : > merged-SHA256SUMS
           fi
-          (cd dist && sha256sum *.tar.gz *.zip porto-aarch64-apple-darwin porto-x86_64-apple-darwin porto-x86_64-pc-windows-msvc.exe porto-x86_64-unknown-linux-gnu) >> merged-SHA256SUMS
+          (cd dist && sha256sum *.tar.gz *.zip porto-aarch64-apple-darwin porto-aarch64-unknown-linux-gnu porto-x86_64-apple-darwin porto-x86_64-pc-windows-msvc.exe porto-x86_64-unknown-linux-gnu) >> merged-SHA256SUMS
           awk 'NF >= 2 && !seen[$2]++' merged-SHA256SUMS > dist/SHA256SUMS
           ls -la dist
           cat dist/SHA256SUMS
@@ -126,10 +140,12 @@ jobs:
           set -euo pipefail
           gh release upload "$TAG" \
             dist/porto-aarch64-apple-darwin.tar.gz \
+            dist/porto-aarch64-unknown-linux-gnu.tar.gz \
             dist/porto-x86_64-apple-darwin.tar.gz \
             dist/porto-x86_64-pc-windows-msvc.zip \
             dist/porto-x86_64-unknown-linux-gnu.tar.gz \
             dist/porto-aarch64-apple-darwin \
+            dist/porto-aarch64-unknown-linux-gnu \
             dist/porto-x86_64-apple-darwin \
             dist/porto-x86_64-pc-windows-msvc.exe \
             dist/porto-x86_64-unknown-linux-gnu

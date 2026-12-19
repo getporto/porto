@@ -349,8 +349,9 @@ fn fetch_with_accept(
 
 const LATEST_RELEASE_API_URL: &str = "https://api.github.com/repos/getporto/porto/releases/latest";
 const RELEASE_DOWNLOAD_BASE_URL: &str = "https://github.com/getporto/porto/releases/download";
-const RELEASE_TARGETS: [&str; 4] = [
+const RELEASE_TARGETS: [&str; 5] = [
     "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
     "aarch64-apple-darwin",
     "x86_64-apple-darwin",
     "x86_64-pc-windows-msvc",
@@ -705,6 +706,10 @@ mod tests {
             .unwrap_err();
         assert!(error.contains("checksum verification failed"), "{error}");
         handle.join().unwrap();
+        assert_eq!(
+            release_asset_name("aarch64-unknown-linux-gnu").unwrap(),
+            "porto-aarch64-unknown-linux-gnu"
+        );
         assert_eq!(
             release_asset_name("x86_64-pc-windows-msvc").unwrap(),
             "porto-x86_64-pc-windows-msvc.exe"

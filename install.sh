@@ -185,9 +185,10 @@ os="$(uname -s)"
 arch="$(uname -m)"
 case "$os:$arch" in
   Linux:x86_64|Linux:amd64) target="x86_64-unknown-linux-gnu" ;;
+  Linux:aarch64|Linux:arm64) target="aarch64-unknown-linux-gnu" ;;
   Darwin:x86_64) target="x86_64-apple-darwin" ;;
   Darwin:arm64|Darwin:aarch64) target="aarch64-apple-darwin" ;;
-  *) fail "Unsupported platform: $os/$arch. Supported: Linux x86_64, macOS x86_64/arm64. Use install.ps1 on Windows x64." ;;
+  *) fail "Unsupported platform: $os/$arch. Supported: Linux x86_64/arm64, macOS x86_64/arm64. Use install.ps1 on Windows x64." ;;
 esac
 
 display_install_dir="$install_dir"

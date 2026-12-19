@@ -19,7 +19,7 @@ porto self-update [--check | --dry-run | --yes]
 
 Las opciones son mutuamente excluyentes. Cuando hace falta actualizar y no se pasa `--check`, `--dry-run` ni `--yes`, Porto pide confirmación en una terminal interactiva. El uso no interactivo requiere `--yes`.
 
-Las plataformas soportadas son Linux x86_64, macOS x86_64/arm64 y Windows x64. Las actualizaciones se publican como ejecutables crudos (`porto-<target>` o `.exe`) junto a los archivos de instalación y `SHA256SUMS`.
+Las plataformas soportadas son Linux x86_64/arm64, macOS x86_64/arm64 y Windows x64. Las actualizaciones se publican como ejecutables crudos (`porto-<target>` o `.exe`) junto a los archivos de instalación y `SHA256SUMS`.
 
 ## Ejemplos
 

@@ -9,9 +9,9 @@ This guide covers the essentials. The [command reference](../commands/detect/) d
 
 ## Install Porto
 
-Compiled release binaries are available for Linux, macOS, and Windows x64. The install scripts download the matching GitHub Release asset and verify its SHA-256 checksum before installing.
+Compiled release binaries are available for Linux x86_64/arm64, macOS x86_64/arm64, and Windows x64. The install scripts download the matching GitHub Release asset and verify its SHA-256 checksum before installing.
 
-### Linux x86_64 and macOS x86_64/arm64
+### Linux x86_64/arm64 and macOS x86_64/arm64
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | sh
@@ -29,7 +29,7 @@ Verify the installation:
 porto --version
 ```
 
-Before downloading, both installers check for an existing `porto` binary at the install destination or on your `PATH` and read its version. If it matches the target release or is newer, the installer exits without changing anything; if it is older, it updates the binary; if none is found, it installs fresh. Set `PORTO_VERSION=v0.2.2` to pin a release or `PORTO_INSTALL_DIR` to choose another destination. The Unix installer installs to `$HOME/.local/bin` by default and the Windows installer uses `%LOCALAPPDATA%\Programs\Porto\bin`.
+Before downloading, both installers check for an existing `porto` binary at the install destination or on your `PATH` and read its version. If it matches the target release or is newer, the installer exits without changing anything; if it is older, it updates the binary; if none is found, it installs fresh. Set `PORTO_VERSION=v0.2.2` to pin a release or `PORTO_INSTALL_DIR` to choose another destination. The Unix installer installs to `$HOME/.local/bin` by default and the Windows installer uses `%LOCALAPPDATA%\Programs\Porto\bin`. Linux builds require glibc 2.34 or newer.
 
 ## Detect your project
 
