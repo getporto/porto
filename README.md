@@ -58,7 +58,7 @@ curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | PO
 
 On Windows, set `$env:PORTO_VERSION` or `$env:PORTO_INSTALL_DIR` before running `install.ps1`. You can also download the archives directly from [GitHub Releases](https://github.com/getporto/porto/releases/latest).
 
-Once `getporto.dev` is hosted, the install scripts will be available at `https://getporto.dev/install.sh` and `https://getporto.dev/install.ps1`. Until then, use the GitHub raw URLs above.
+The documentation site is live at https://getporto-dev.vercel.app while the `getporto.dev` custom domain is pending. The install scripts remain at the GitHub raw URLs above until they are hosted on the custom domain.
 
 Verify the installation:
 
@@ -188,7 +188,7 @@ The command removes only the running Porto executable (and, with `--purge`, the 
 
 ## Documentation
 
-The public documentation site is planned for `getporto.dev`. Until it is hosted, the documentation lives in this repository:
+The public documentation site is live at [getporto-dev.vercel.app](https://getporto-dev.vercel.app) while the `getporto.dev` custom domain is pending. The repository documentation lives in this repository:
 
 - [Vision and non-goals](docs/vision.md)
 - [Architecture](docs/architecture.md)

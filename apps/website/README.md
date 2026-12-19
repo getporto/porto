@@ -10,4 +10,8 @@ pnpm build
 
 Output is written to `dist/`. The project supplies `pnpm-lock.yaml` for frozen installs. `pnpm-workspace.yaml` disables sharp's optional source-build script so sharp uses prebuilt binaries. It pins Starlight's transitive MDX to 8.1.5 while Starlight uses Satteri 0.4; MDX 8.2 requires Satteri 0.5. Remove the pin once Starlight supports that peer range. The pnpm release-age exception covers only Astro 7.5.2 and can be removed once that release satisfies the policy.
 
-Planned hosting at `getporto.dev`: Cloudflare Pages, root directory `apps/website`, build command `pnpm build`, output directory `dist`. Deployment requires explicit approval.
+Current hosting: Vercel (Hobby plan) at https://getporto-dev.vercel.app, project `getporto-dev` in the `daljomars-projects` team, with `getporto.dev` as the planned custom domain. Vercel detects Astro and runs `pnpm build` with output directory `dist` from `apps/website`. Deployment requires explicit approval:
+
+```sh
+pnpm dlx vercel@latest deploy --prod --project getporto-dev --scope daljomars-projects
+```
