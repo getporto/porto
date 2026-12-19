@@ -1,5 +1,4 @@
 use std::{
-    fs,
     io::{Read, Write},
     net::{TcpListener, TcpStream},
     path::PathBuf,
@@ -129,7 +128,9 @@ fn command(binary: &PathBuf, args: &[&str], server: &Server) -> Output {
         .unwrap()
 }
 
+#[cfg(unix)]
 fn temp_dir(prefix: &str) -> PathBuf {
+    use std::fs;
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     loop {
         let path = std::env::temp_dir().join(format!(
@@ -176,6 +177,7 @@ fn check_and_dry_run_describe_binary_release_update() {
 #[cfg(unix)]
 #[test]
 fn replaces_copied_binary_with_verified_release_asset() {
+    use std::fs;
     use std::os::unix::fs::PermissionsExt;
 
     let server = Server::start(false);
@@ -195,6 +197,7 @@ fn replaces_copied_binary_with_verified_release_asset() {
 #[cfg(unix)]
 #[test]
 fn checksum_mismatch_leaves_existing_binary_unchanged() {
+    use std::fs;
     use std::os::unix::fs::PermissionsExt;
 
     let server = Server::start(true);
