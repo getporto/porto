@@ -141,10 +141,9 @@ export const landingContent: Record<LandingLocale, LandingContent> = {
     quickstartEyebrow: 'Quick start',
     quickstartTitle: 'Install Porto and try a preview.',
     quickstartLead:
-      'Compiled binaries are available for Linux, macOS, and Windows x64. The installer verifies the SHA-256 checksum before installing.',
-    installComment: '# Linux x86_64 and macOS',
-    installCommand:
-      'curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | sh',
+      'Compiled binaries are available for Linux x86_64/arm64, macOS x86_64/arm64, and Windows x64. The installer verifies the SHA-256 checksum before installing.',
+    installComment: '# Linux x86_64/arm64 and macOS x86_64/arm64',
+    installCommand: 'curl -fsSL https://getporto.dev/install | sh',
     docsTitle: 'Read the documentation',
     docs: [
       {
@@ -270,10 +269,9 @@ export const landingContent: Record<LandingLocale, LandingContent> = {
     quickstartEyebrow: 'Inicio rápido',
     quickstartTitle: 'Instala Porto y prueba una previsualización.',
     quickstartLead:
-      'Hay binarios compilados para Linux, macOS y Windows x64. El instalador verifica el checksum SHA-256 antes de instalar.',
-    installComment: '# Linux x86_64 y macOS',
-    installCommand:
-      'curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | sh',
+      'Hay binarios compilados para Linux x86_64/arm64, macOS x86_64/arm64 y Windows x64. El instalador verifica el checksum SHA-256 antes de instalar.',
+    installComment: '# Linux x86_64/arm64 y macOS x86_64/arm64',
+    installCommand: 'curl -fsSL https://getporto.dev/install | sh',
     docsTitle: 'Lee la documentación',
     docs: [
       {

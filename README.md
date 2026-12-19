@@ -27,7 +27,7 @@ Compiled release binaries are the recommended way to install Porto. The install 
 ### Linux and macOS
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | sh
+curl -fsSL https://getporto.dev/install | sh
 ```
 
 Supported platforms: Linux x86_64/arm64 (glibc 2.34+) and macOS x86_64/arm64. The default install location is `$HOME/.local/bin`.
@@ -35,7 +35,7 @@ Supported platforms: Linux x86_64/arm64 (glibc 2.34+) and macOS x86_64/arm64. Th
 ### Windows
 
 ```powershell
-powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/getporto/porto/main/install.ps1 | iex"
+powershell -ExecutionPolicy Bypass -c "irm https://getporto.dev/install | iex"
 ```
 
 Supported platform: Windows x64. The default install location is `%LOCALAPPDATA%\Programs\Porto\bin`, and the script adds it to your user `PATH`.
@@ -45,7 +45,7 @@ Supported platform: Windows x64. The default install location is `%LOCALAPPDATA%
 Pin a specific release:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | PORTO_VERSION=v0.2.2 sh
+curl -fsSL https://getporto.dev/install | PORTO_VERSION=v0.2.2 sh
 ```
 
 If the installed version is already equal to or newer than the pinned release, the script exits without downloading or changing the binary. Without `PORTO_VERSION`, it resolves the latest stable release first.
@@ -53,12 +53,12 @@ If the installed version is already equal to or newer than the pinned release, t
 Choose another install directory:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | PORTO_INSTALL_DIR="$HOME/bin" sh
+curl -fsSL https://getporto.dev/install | PORTO_INSTALL_DIR="$HOME/bin" sh
 ```
 
-On Windows, set `$env:PORTO_VERSION` or `$env:PORTO_INSTALL_DIR` before running `install.ps1`. You can also download the archives directly from [GitHub Releases](https://github.com/getporto/porto/releases/latest).
+On Windows, set `$env:PORTO_VERSION` or `$env:PORTO_INSTALL_DIR` before running the installer. You can also download the archives directly from [GitHub Releases](https://github.com/getporto/porto/releases/latest).
 
-The documentation site is live at https://getporto.dev. The install scripts remain at the GitHub raw URLs above until they are hosted on the custom domain.
+The documentation site is live at https://getporto.dev. `https://getporto.dev/install` redirects to `install.sh` on Unix and to `install.ps1` when called from PowerShell; the direct `/install.sh` and `/install.ps1` URLs are also available.
 
 Verify the installation:
 
