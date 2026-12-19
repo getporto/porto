@@ -83,11 +83,23 @@ impl Drop for Server {
 
 fn respond(mut stream: TcpStream, asset: &str, checksum: &str) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
-    let mut request = [0_u8; 4096];
-    let Ok(count) = stream.read(&mut request) else {
-        return;
-    };
-    let text = String::from_utf8_lossy(&request[..count]);
+    let mut request = Vec::new();
+    let mut buffer = [0_u8; 4096];
+    loop {
+        match stream.read(&mut buffer) {
+            Ok(0) => break,
+            Ok(count) => {
+                request.extend_from_slice(&buffer[..count]);
+                if request.windows(4).any(|window| window == b"\r\n\r\n")
+                    || request.len() >= 16 * 1024
+                {
+                    break;
+                }
+            }
+            Err(_) => return,
+        }
+    }
+    let text = String::from_utf8_lossy(&request);
     let target = text
         .lines()
         .next()
@@ -128,7 +140,7 @@ fn command(binary: &PathBuf, args: &[&str], server: &Server) -> Output {
         .unwrap()
 }
 
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 fn temp_dir(prefix: &str) -> PathBuf {
     use std::fs;
     static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
@@ -153,7 +165,7 @@ fn check_and_dry_run_describe_binary_release_update() {
     let check = command(&binary, &["self-update", "--check"], &server);
     assert!(check.status.success(), "{check:?}");
     let text = String::from_utf8_lossy(&check.stdout);
-    assert!(text.contains("Update available: 0.2.1 -> v9.9.9"), "{text}");
+    assert!(text.contains("Update available: 0.2.2 -> v9.9.9"), "{text}");
     assert!(
         text.contains(&format!("Asset: {}", current_asset())),
         "{text}"
@@ -191,6 +203,49 @@ fn replaces_copied_binary_with_verified_release_asset() {
     assert!(text.contains("Downloading Porto v9.9.9"), "{text}");
     assert!(text.contains("Self-update completed."), "{text}");
     assert_eq!(fs::read(&binary).unwrap(), FAKE_BINARY);
+    let _ = fs::remove_dir_all(directory);
+}
+
+#[cfg(windows)]
+#[test]
+fn replaces_copied_binary_with_verified_release_asset_on_windows() {
+    use std::{
+        fs, thread,
+        time::{Duration, Instant},
+    };
+
+    let server = Server::start(false);
+    let directory = temp_dir("self-update-real");
+    let binary = directory.join("porto.exe");
+    fs::copy(env!("CARGO_BIN_EXE_porto"), &binary).unwrap();
+    let output = command(&binary, &["self-update", "--yes"], &server);
+    assert!(output.status.success(), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("Downloading Porto v9.9.9"), "{text}");
+    assert!(text.contains("Self-update completed."), "{text}");
+    assert_eq!(fs::read(&binary).unwrap(), FAKE_BINARY);
+
+    let deadline = Instant::now() + Duration::from_secs(20);
+    loop {
+        let pending = fs::read_dir(&directory)
+            .unwrap()
+            .filter_map(Result::ok)
+            .any(|entry| {
+                entry
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with(".porto-update-")
+            });
+        if !pending {
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "timed out waiting for Windows self-update cleanup in {}",
+            directory.display()
+        );
+        thread::sleep(Duration::from_millis(100));
+    }
     let _ = fs::remove_dir_all(directory);
 }
 

@@ -18,7 +18,7 @@ Porto aims to make that last mile predictable:
 - **Local-first by design.** Porto needs no account, backend, database, or telemetry. Remote recipe catalogs are optional and signed.
 - **Small and inspectable.** The CLI is written in Rust, with a thin command layer over reusable libraries.
 
-Porto is early-stage software. The `0.2.1` source tree provides native package-manager delegation, recipe validation and search, signed remote recipe catalogs, a 320-recipe official catalog, framework wiring for Astro integrations/Tailwind, Next.js App Router Tailwind and Dashild, and Filament 5 on Laravel PHP. Express, NestJS, Fastify, additional Astro/Laravel packages, Rust, and Go framework recipes are explicitly dependency-only and delegate installation to the native package manager without modifying application code. See the [roadmap](docs/roadmap.md).
+Porto is early-stage software. The `0.2.2` source tree provides native package-manager delegation, recipe validation and search, signed remote recipe catalogs, a 320-recipe official catalog, framework wiring for Astro integrations/Tailwind, Next.js App Router Tailwind and Dashild, and Filament 5 on Laravel PHP. Express, NestJS, Fastify, additional Astro/Laravel packages, Rust, and Go framework recipes are explicitly dependency-only and delegate installation to the native package manager without modifying application code. See the [roadmap](docs/roadmap.md).
 
 ## Install
 
@@ -45,7 +45,7 @@ Supported platform: Windows x64. The default install location is `%LOCALAPPDATA%
 Pin a specific release:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | PORTO_VERSION=v0.2.1 sh
+curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | PORTO_VERSION=v0.2.2 sh
 ```
 
 If the installed version is already equal to or newer than the pinned release, the script exits without downloading or changing the binary. Without `PORTO_VERSION`, it resolves the latest stable release first.

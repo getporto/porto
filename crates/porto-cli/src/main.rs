@@ -14,6 +14,8 @@ mod self_update;
 mod target;
 mod uninstall;
 mod update;
+#[cfg(windows)]
+mod windows_cleanup;
 
 #[derive(Parser)]
 #[command(name = "porto", version, about = "All packages. One port.")]

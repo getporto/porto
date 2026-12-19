@@ -193,11 +193,19 @@ fn replace_staged(path: &Path, temporary: &Path) -> io::Result<()> {
     match fs::rename(temporary, path) {
         Ok(()) => Ok(()),
         Err(first_error) => {
-            let name = path
-                .file_name()
-                .and_then(|name| name.to_str())
-                .unwrap_or("porto.exe");
-            let backup = path.with_file_name(format!("{name}.old-{}", std::process::id()));
+            let parent = path.parent().ok_or_else(|| {
+                io::Error::new(
+                    io::ErrorKind::InvalidInput,
+                    "Porto binary has no parent directory",
+                )
+            })?;
+            static NEXT: AtomicU64 = AtomicU64::new(0);
+            let backup_name = format!(
+                ".porto-update-old-{}-{}.tmp",
+                std::process::id(),
+                NEXT.fetch_add(1, Ordering::Relaxed)
+            );
+            let backup = parent.join(&backup_name);
             fs::rename(path, &backup).map_err(|error| {
                 io::Error::new(
                     error.kind(),
@@ -208,7 +216,7 @@ fn replace_staged(path: &Path, temporary: &Path) -> io::Result<()> {
             })?;
             match fs::rename(temporary, path) {
                 Ok(()) => {
-                    let _ = fs::remove_file(&backup);
+                    let _ = crate::windows_cleanup::schedule_delete(parent, &backup_name);
                     Ok(())
                 }
                 Err(error) => {

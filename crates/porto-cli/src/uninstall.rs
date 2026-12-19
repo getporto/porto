@@ -100,13 +100,7 @@ fn remove_binary(binary: &Path) -> Result<(), String> {
 
 #[cfg(windows)]
 fn remove_binary(binary: &Path) -> Result<(), String> {
-    use std::{
-        os::windows::process::CommandExt,
-        process::{Command, Stdio},
-        sync::atomic::{AtomicU64, Ordering},
-    };
-
-    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    use std::sync::atomic::{AtomicU64, Ordering};
 
     let parent = binary
         .parent()
@@ -124,18 +118,7 @@ fn remove_binary(binary: &Path) -> Result<(), String> {
             binary.display()
         )
     })?;
-    let cleanup = format!(
-        "for /L %i in (1,1,15) do @if exist {aside_name} (ping -n 2 127.0.0.1 >nul & del /F /Q {aside_name} >nul 2>&1)"
-    );
-    let spawn = Command::new(windows_command())
-        .args(["/D", "/Q", "/S", "/C", cleanup.as_str()])
-        .current_dir(windows_current_dir(parent))
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .creation_flags(CREATE_NO_WINDOW)
-        .spawn();
-    if let Err(error) = spawn {
+    if let Err(error) = crate::windows_cleanup::schedule_delete(parent, &aside_name) {
         let _ = fs::rename(&aside, binary);
         return Err(format!(
             "Could not schedule removal of the running binary {} ({error}). Close all Porto processes and delete it manually.",
@@ -145,29 +128,6 @@ fn remove_binary(binary: &Path) -> Result<(), String> {
     println!("Binary removal scheduled: {}", binary.display());
     println!("The running executable will be deleted shortly after this process exits.");
     Ok(())
-}
-
-#[cfg(windows)]
-fn windows_command() -> PathBuf {
-    if let Some(root) = env::var_os("SystemRoot") {
-        let candidate = PathBuf::from(root).join("System32").join("cmd.exe");
-        if candidate.is_file() {
-            return candidate;
-        }
-    }
-    PathBuf::from("cmd.exe")
-}
-
-#[cfg(windows)]
-fn windows_current_dir(path: &Path) -> PathBuf {
-    let text = path.to_string_lossy();
-    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
-        PathBuf::from(format!(r"\\{rest}"))
-    } else if let Some(rest) = text.strip_prefix(r"\\?\") {
-        PathBuf::from(rest)
-    } else {
-        path.to_path_buf()
-    }
 }
 
 struct CacheInfo {

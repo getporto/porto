@@ -29,14 +29,14 @@ Cuando la versión instalada está al día:
 
 ```sh
 $ porto self-update --check
-Porto is up to date (current 0.2.1, latest v0.2.1).
+Porto is up to date (current 0.2.2, latest v0.2.2).
 ```
 
 Cuando existe un release estable más reciente:
 
 ```sh
 $ porto self-update --check
-Update available: 0.2.1 -> v0.2.2
+Update available: 0.2.2 -> v0.2.3
 Asset: porto-x86_64-unknown-linux-gnu
 ```
 
@@ -44,8 +44,8 @@ Asset: porto-x86_64-unknown-linux-gnu
 
 ```sh
 $ porto self-update --dry-run
-Would download: https://github.com/getporto/porto/releases/download/v0.2.2/porto-x86_64-unknown-linux-gnu
-Would verify SHA-256 from: https://github.com/getporto/porto/releases/download/v0.2.2/SHA256SUMS
+Would download: https://github.com/getporto/porto/releases/download/v0.2.3/porto-x86_64-unknown-linux-gnu
+Would verify SHA-256 from: https://github.com/getporto/porto/releases/download/v0.2.3/SHA256SUMS
 Would replace: /home/ada/.local/bin/porto
 ```
 
@@ -53,11 +53,11 @@ Would replace: /home/ada/.local/bin/porto
 
 ```sh
 $ porto self-update --yes
-Downloading Porto v0.2.2 (porto-x86_64-unknown-linux-gnu)...
+Downloading Porto v0.2.3 (porto-x86_64-unknown-linux-gnu)...
 Self-update completed. Restart your terminal and verify with porto --version.
 ```
 
-Porto prepara el ejecutable descargado como archivo temporal hermano con los permisos existentes y reemplaza el binario actual de forma atómica en Unix. En Windows usa un fallback de renombrado si el ejecutable en ejecución está bloqueado. `--check` y `--dry-run` no descargan el binario. No se requiere Cargo ni la toolchain de Rust.
+Porto prepara el ejecutable descargado como archivo temporal hermano con los permisos existentes y reemplaza el binario actual de forma atómica en Unix. En Windows usa un fallback de renombrado si el ejecutable en ejecución está bloqueado y elimina el binario antiguo con una limpieza oculta breve después de salir. `--check` y `--dry-run` no descargan el binario. No se requiere Cargo ni la toolchain de Rust.
 
 Las versiones anteriores a `0.2.1` usaban una autoactualización desde código que compilaba con Cargo. Su antiguo `self-update` todavía llega a `0.2.1`; después se usa la autoactualización con binarios.
 

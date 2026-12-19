@@ -29,14 +29,14 @@ When the installed version is current:
 
 ```sh
 $ porto self-update --check
-Porto is up to date (current 0.2.1, latest v0.2.1).
+Porto is up to date (current 0.2.2, latest v0.2.2).
 ```
 
 When a newer stable release exists:
 
 ```sh
 $ porto self-update --check
-Update available: 0.2.1 -> v0.2.2
+Update available: 0.2.2 -> v0.2.3
 Asset: porto-x86_64-unknown-linux-gnu
 ```
 
@@ -44,8 +44,8 @@ Asset: porto-x86_64-unknown-linux-gnu
 
 ```sh
 $ porto self-update --dry-run
-Would download: https://github.com/getporto/porto/releases/download/v0.2.2/porto-x86_64-unknown-linux-gnu
-Would verify SHA-256 from: https://github.com/getporto/porto/releases/download/v0.2.2/SHA256SUMS
+Would download: https://github.com/getporto/porto/releases/download/v0.2.3/porto-x86_64-unknown-linux-gnu
+Would verify SHA-256 from: https://github.com/getporto/porto/releases/download/v0.2.3/SHA256SUMS
 Would replace: /home/ada/.local/bin/porto
 ```
 
@@ -53,11 +53,11 @@ Would replace: /home/ada/.local/bin/porto
 
 ```sh
 $ porto self-update --yes
-Downloading Porto v0.2.2 (porto-x86_64-unknown-linux-gnu)...
+Downloading Porto v0.2.3 (porto-x86_64-unknown-linux-gnu)...
 Self-update completed. Restart your terminal and verify with porto --version.
 ```
 
-Porto stages the downloaded executable as a sibling temporary file with the existing permissions and replaces the current binary atomically on Unix. On Windows it uses a rename-aside fallback if the running executable is locked. `--check` and `--dry-run` do not download the binary. No Cargo or Rust toolchain is required.
+Porto stages the downloaded executable as a sibling temporary file with the existing permissions and replaces the current binary atomically on Unix. On Windows it uses a rename-aside fallback if the running executable is locked and removes the old binary with a short hidden cleanup after exit. `--check` and `--dry-run` do not download the binary. No Cargo or Rust toolchain is required.
 
 Versions before `0.2.1` used a source-build self-update that compiled the update with Cargo. Running their old `self-update` still reaches `0.2.1`; after that, binary self-update is used.
 
