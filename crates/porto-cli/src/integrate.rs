@@ -82,9 +82,9 @@ pub fn run(root: &Path, args: Args) -> ExitCode {
         eprintln!("These approval flags are currently supported only for Laravel PHP recipes.");
         return ExitCode::FAILURE;
     }
-    if !laravel && !dashild && (args.yes || args.migrate) {
+    if !laravel && !dashild && args.migrate {
         eprintln!(
-            "These approval flags are currently supported only for Laravel PHP and Next.js Dashild recipes."
+            "--migrate is currently supported only for Laravel PHP and Next.js Dashild recipes."
         );
         return ExitCode::FAILURE;
     }
@@ -112,7 +112,12 @@ pub fn run(root: &Path, args: Args) -> ExitCode {
         };
     }
 
-    match approve().and_then(|()| porto_recipes::apply(&plan)) {
+    let applied = if args.yes {
+        porto_recipes::apply(&plan)
+    } else {
+        approve().and_then(|()| porto_recipes::apply(&plan))
+    };
+    match applied {
         Ok(paths) => {
             if !paths.is_empty() {
                 println!("\nRecipe files updated: {}", paths.join(", "));

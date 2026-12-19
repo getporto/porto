@@ -100,6 +100,8 @@ porto list
 | Check outdated packages | `porto outdated` |
 | Audit dependencies | `porto audit` |
 | Search integration recipes | `porto search tailwind --remote` |
+| Filter recipes by ecosystem/framework | `porto search serde --rust --framework axum` |
+| Search Ferry Go/Rust ports and alternatives | `porto search filament --go` or `porto search filament --go --ferry` |
 | Preview a framework integration | `porto integrate tailwindcss --dry-run` |
 | Apply a framework integration | `porto integrate tailwindcss` |
 | Check for a new Porto release | `porto self-update --check` |
@@ -111,7 +113,7 @@ Global behavior worth knowing:
 - **Versions are passed through.** `porto add tailwind@3.3.2 --js` asks the native manager for that version. The Tailwind integration recipe configures Tailwind CSS 4, so use it with a compatible project.
 - **Removal follows native behavior.** Go Modules removal is reported as unsupported because it depends on imports; the other supported managers have native removal commands.
 - **Audit and outdated reports are native reports.** Porto preserves the native tool's output and exit behavior. Cargo and Go do not have built-in audit commands, and Cargo plus Yarn Berry do not have a built-in non-interactive outdated command; Porto reports those gaps explicitly instead of pretending the result is clean.
-- **Integrations are planned first.** `porto integrate` shows the planned native commands, file edits, and verification steps. Sensitive steps such as installing a panel, running migrations, or creating a user require separate approval. For scripts, `--yes` combined with explicit action flags approves them non-interactively.
+- **Integrations are planned first.** `porto integrate` shows the planned native commands, file edits, and verification steps. Sensitive steps such as installing a panel, running migrations, or creating a user require separate approval. For scripts, `--yes` approves required operations non-interactively and never substitutes for explicit optional flags such as `--migrate` or `--install-panel`.
 
 ### Integrations and recipes
 
@@ -141,7 +143,7 @@ porto integrate github.com/google/uuid --dry-run
 
 Recipes are independent JSON files. Official recipes live in `recipes/official/` in this repository, and community recipes live in the separate [getporto/recipes](https://github.com/getporto/recipes) repository.
 
-`porto search tailwind` searches the bundled catalog offline. To load the official signed catalog from GitHub Releases, use `--remote` without a URL:
+`porto search tailwind` searches the bundled catalog offline and supports `--php`, `--js`, `--rust`, `--go`, and `--framework <FRAMEWORK>` filters. When no recipe matches a compatible lookup, Porto also consults the optional Ferry directory for Laravel Go/Rust ports and alternatives; `--ferry` skips recipes and queries Ferry directly. Ferry results are third-party metadata and are never installed automatically. To load the official signed catalog from GitHub Releases, use `--remote` without a URL:
 
 ```sh
 porto search tailwind --remote

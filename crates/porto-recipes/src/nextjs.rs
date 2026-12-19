@@ -368,12 +368,6 @@ fn plan_dashild(
         .filter(|name| schema_models.iter().any(|model| model == *name))
         .map(|name| (*name).to_owned())
         .collect();
-    if better_auth && !existing_auth_models.is_empty() {
-        return Err(format!(
-            "Collision in prisma/schema.prisma: existing auth models ({}) overlap with Dashild Better Auth models. Porto will not modify existing auth models; connect your authentication manually.",
-            existing_auth_models.join(", ")
-        ));
-    }
     let prisma_module = PRISMA_MODULE_CANDIDATES
         .into_iter()
         .find_map(|candidate| match project_file(root, candidate) {
@@ -454,6 +448,12 @@ fn plan_dashild(
         return Err(format!(
             "Collision: existing files overlap Dashild integration outputs ({}). Porto will not overwrite panel, auth, or Prisma files; move or remove them first.",
             existing.join(", ")
+        ));
+    }
+    if !all_exist && better_auth && !existing_auth_models.is_empty() {
+        return Err(format!(
+            "Collision in prisma/schema.prisma: existing auth models ({}) overlap with Dashild Better Auth models. Porto will not modify existing auth models; connect your authentication manually.",
+            existing_auth_models.join(", ")
         ));
     }
     let mut complete_init = all_exist;

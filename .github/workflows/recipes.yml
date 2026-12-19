@@ -5,9 +5,12 @@ on:
     paths:
       - 'recipes/**'
       - 'tests/fixtures/recipes/**'
+      - 'tests/fake-bin/**'
       - 'tests/validate-recipe-fixtures.sh'
+      - 'tests/apply-recipe-fixtures.sh'
       - 'crates/porto-recipes/**'
       - 'crates/porto-cli/**'
+      - 'crates/porto-registry/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - '.github/workflows/recipes.yml'
@@ -16,9 +19,12 @@ on:
     paths:
       - 'recipes/**'
       - 'tests/fixtures/recipes/**'
+      - 'tests/fake-bin/**'
       - 'tests/validate-recipe-fixtures.sh'
+      - 'tests/apply-recipe-fixtures.sh'
       - 'crates/porto-recipes/**'
       - 'crates/porto-cli/**'
+      - 'crates/porto-registry/**'
       - 'Cargo.toml'
       - 'Cargo.lock'
       - '.github/workflows/recipes.yml'
@@ -26,14 +32,21 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: recipes-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  validate:
+  build-and-validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: rustup show
+      - run: cargo fmt --all -- --check
+      - run: cargo test --workspace --locked
       - run: cargo build --locked -p porto-cli
       - name: Validate recipe JSON files
         shell: bash
@@ -63,3 +76,36 @@ jobs:
         env:
           PORTO_BIN: ${{ github.workspace }}/target/debug/porto
         run: bash tests/validate-recipe-fixtures.sh
+      - name: Upload Porto binary for recipe matrix
+        uses: actions/upload-artifact@v4
+        with:
+          name: porto-linux-debug
+          path: target/debug/porto
+          retention-days: 1
+          if-no-files-found: error
+
+  apply-recipes:
+    needs: build-and-validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [js, rust, go, laravel]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download Porto binary
+        uses: actions/download-artifact@v4
+        with:
+          name: porto-linux-debug
+          path: target/debug
+      - name: Apply and re-plan ${{ matrix.family }} recipe fixtures
+        shell: bash
+        env:
+          PORTO_BIN: ${{ github.workspace }}/target/debug/porto
+        run: |
+          set -euo pipefail
+          chmod +x "$PORTO_BIN"
+          bash tests/apply-recipe-fixtures.sh "${{ matrix.family }}"

@@ -6,7 +6,7 @@ Porto supports a committed static recipe index and signed remote recipe bundles 
 
 A **Registry Provider** obtains metadata from Packagist, crates.io, npm Registry, Go module infrastructure, or another native source. Registry and ecosystem qualify a canonical package ID. Porto does not mirror registries, host artifacts, replace native source settings, or resolve dependency graphs. It must not bypass configured private sources or send their identifiers or credentials to public services by default.
 
-[Ferry](https://github.com/PrevailExcel/ferry) is a possible optional Registry Provider for Laravel-related PHP, Go, and Rust mappings. Validate the API contract, licensing, provenance, and freshness before adoption. Treat declared parity and inferred lineage as evidence for review, not authority to substitute packages.
+[Ferry](https://github.com/PrevailExcel/ferry) is implemented as an optional discovery provider for Laravel Go and Laravel Rust packages and ports, using its public API at `https://ferrypkg.xyz` (or `PORTO_FERRY_URL` for a mirror/tests). Ferry metadata is untrusted third-party evidence: declared parity and inferred lineage are for review and never authorize substituting or installing a package. See [Ferry discovery provider](specification.md#ferry-discovery-provider) for filters, fallback, limits, and output rules.
 
 ## Local and bundled catalog
 
@@ -24,15 +24,17 @@ flowchart TD
 
 `recipes/index.json` is committed alongside official recipe JSON files in this repository. Community recipes live in [getporto/recipes](https://github.com/getporto/recipes) with their own catalog, validation CI, and signed release assets. The index is schema version 1 and contains entries sorted by recipe ID. Paths are relative to the recipe catalog root; the SHA-256 digest covers the exact recipe file bytes. Duplicate recipe IDs, invalid schema, unsafe relative paths, and malformed digests are rejected. Multiple recipes may target the same package for different frameworks; each has its own ID and compatibility context.
 
-Search works offline by recipe ID, package, alias, or framework:
+Search works offline by recipe ID, package, alias, or framework, with optional ecosystem and framework filters:
 
 ```sh
-porto search tailwind
-porto search filament
+porto search tailwind --js
+porto search filament --php
+porto search serde --rust --framework axum
+porto search uuid --go --framework gin
 porto search --index path/to/index.json laravel
 ```
 
-`--index` reads a local metadata index file (a directory containing `index.json` is accepted). It reads metadata only and does not install or execute recipes.
+`--index` reads a local metadata index file (a directory containing `index.json` is accepted). It reads metadata only and does not install or execute recipes. If no recipe matches, Porto may query the optional Ferry provider for Laravel Go/Rust ports and alternatives; `--ferry` skips recipes and queries Ferry directly. Use `--ferry` with `--go` or `--rust` (or neither for both); `--ferry` never installs anything.
 
 ## Signed remote bundle
 
@@ -77,7 +79,7 @@ The cache defaults to `<user cache dir>/porto/recipes`, or `$PORTO_CACHE_DIR/por
 
 ## Distribution and publication
 
-The `Recipes` GitHub Actions workflow validates official recipe files in this repository, checks that `recipes/index.json` is current, and runs fixture-based plan validation for official recipes on relevant pushes and pull requests. Community recipes use equivalent validation and publication workflows in [getporto/recipes](https://github.com/getporto/recipes). The manual `Real Integration` workflow runs disposable real-tool Astro/Tailwind and Laravel/Filament integration tests opt-in.
+The `Recipes` GitHub Actions workflow builds and tests Porto, validates official recipe files in this repository, checks that `recipes/index.json` is current, runs fixture-based plan validation for all official recipes, and runs a four-family (`js`, `rust`, `go`, `laravel`) apply-smoke matrix with deterministic mock native managers to confirm every recipe applies and re-plans cleanly without network installs or exceeding free-tier limits. Community recipes use equivalent validation and publication workflows in [getporto/recipes](https://github.com/getporto/recipes). The manual `Real Integration` workflow runs disposable real-tool Astro/Tailwind, Laravel/Filament, and Next.js/Dashild integration tests opt-in.
 
 The manual `Publish Recipes` workflow is the approved publication path. A maintainer selects an existing release tag after review and runs it in the `recipes-publish` environment; configure that environment with required reviewers and set the `RECIPES_SIGNING_KEY` secret to the hex private key seed. The workflow checks out the tag, regenerates and verifies the index, validates recipes, builds the unsigned registry bundle, signs it using a temporary protected key file, generates checksum entries, and attaches these assets to the existing release without overwriting the recipe assets:
 

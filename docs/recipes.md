@@ -71,7 +71,7 @@ JSON **does not support comments**, so these diagnostic examples are shown separ
 
 ## Validation and local use
 
-Validation is offline and does not read recipe URLs or invoke native managers:
+Validation is offline and does not read recipe URLs or invoke native managers. `porto search` supports ecosystem/framework filters and an optional Ferry discovery fallback; Ferry results are third-party metadata, never Porto recipes, and are never auto-installed. CI additionally runs `tests/apply-recipe-fixtures.sh` by language family with mock native managers to verify every recipe applies and re-plans cleanly.
 
 ```sh
 porto recipe validate recipes/official/tailwindcss-astro/recipe.json

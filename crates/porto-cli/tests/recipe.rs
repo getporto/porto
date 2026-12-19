@@ -50,7 +50,12 @@ fn porto(args: &[&str], path: Option<&Path>) -> Output {
     if let Some(path) = path {
         command.arg("--path").arg(path);
     }
-    command.args(args).env("PATH", "").output().unwrap()
+    command
+        .args(args)
+        .env("PATH", "")
+        .env("PORTO_FERRY_URL", "http://127.0.0.1:1")
+        .output()
+        .unwrap()
 }
 
 fn astro_fixture() -> Project {

@@ -11,7 +11,7 @@ Porto ships JSON recipes, loads local recipe files, and can consume signed remot
 
 ## Repository layout
 
-Official recipes in this repository (320 recipes at the time of writing):
+Official recipes in this repository (320 recipes at the time of writing). `tests/apply-recipe-fixtures.sh <js|rust|go|laravel>` applies every fixture in a disposable copy with the deterministic mock managers in `tests/fake-bin/` and checks that the post-apply plan has no required operations; the `Recipes` workflow runs this matrix by family in addition to building/testing Porto and validating the catalog and fixtures.
 
 ```text
 recipes/

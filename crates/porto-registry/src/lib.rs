@@ -9,6 +9,8 @@ use std::{
 };
 
 use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
+pub mod ferry;
+
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 
