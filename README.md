@@ -22,7 +22,7 @@ Porto is early-stage software. The `0.2.1` source tree provides native package-m
 
 ## Install
 
-Compiled release binaries are the recommended way to install Porto. The install scripts pick the correct binary for your platform, verify its SHA-256 checksum, and install it without requiring administrator privileges.
+Compiled release binaries are the recommended way to install Porto. The install scripts pick the correct binary for your platform, verify its SHA-256 checksum, and install it without requiring administrator privileges. Before downloading, they check for an existing `porto` binary at the install destination or on your `PATH` and read its version: a matching or newer installation is left untouched, an older one is updated, and a missing one is installed fresh.
 
 ### Linux and macOS
 
@@ -47,6 +47,8 @@ Pin a specific release:
 ```sh
 curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | PORTO_VERSION=v0.2.1 sh
 ```
+
+If the installed version is already equal to or newer than the pinned release, the script exits without downloading or changing the binary. Without `PORTO_VERSION`, it resolves the latest stable release first.
 
 Choose another install directory:
 

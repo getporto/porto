@@ -134,27 +134,49 @@ download_job() {
   return "$status"
 }
 
+
+valid_version_number() {
+  case "$1" in
+    ''|*[!0-9.]*|*..*|*.|.*) return 1 ;;
+  esac
+  old_ifs="$IFS"
+  IFS=.
+  # shellcheck disable=SC2086
+  set -- $1
+  IFS="$old_ifs"
+  [ "$#" -eq 3 ] && [ -n "${1:-}" ] && [ -n "${2:-}" ] && [ -n "${3:-}" ]
+}
+
+compare_versions() {
+  a="$1"
+  b="$2"
+  old_ifs="$IFS"
+  IFS=.
+  # shellcheck disable=SC2086
+  set -- $a
+  a1="${1:-0}"; a2="${2:-0}"; a3="${3:-0}"
+  # shellcheck disable=SC2086
+  set -- $b
+  b1="${1:-0}"; b2="${2:-0}"; b3="${3:-0}"
+  IFS="$old_ifs"
+  if [ "$a1" -gt "$b1" ]; then printf '1\n'; return; fi
+  if [ "$a1" -lt "$b1" ]; then printf '%s\n' '-1'; return; fi
+  if [ "$a2" -gt "$b2" ]; then printf '1\n'; return; fi
+  if [ "$a2" -lt "$b2" ]; then printf '%s\n' '-1'; return; fi
+  if [ "$a3" -gt "$b3" ]; then printf '1\n'; return; fi
+  if [ "$a3" -lt "$b3" ]; then printf '%s\n' '-1'; return; fi
+  printf '0\n'
+}
+
 print_banner
 
 case "$version" in
   latest) ;;
   v[0-9]*.[0-9]*.[0-9]*)
     number="${version#v}"
-    case "$number" in
-      ''|*[!0-9.]*|*..*|*.|.*) fail "PORTO_VERSION must be latest or vX.Y.Z (got: $version)" ;;
-    esac
-    old_ifs="$IFS"
-    IFS=.
-    set -- $number
-    IFS="$old_ifs"
-    if [ "$#" -ne 3 ]; then
+    if ! valid_version_number "$number"; then
       fail "PORTO_VERSION must be latest or vX.Y.Z (got: $version)"
     fi
-    for part in "$@"; do
-      if [ -z "$part" ]; then
-        fail "PORTO_VERSION must be latest or vX.Y.Z (got: $version)"
-      fi
-    done
     ;;
   *) fail "PORTO_VERSION must be latest or vX.Y.Z (got: $version)" ;;
 esac
@@ -168,27 +190,12 @@ case "$os:$arch" in
   *) fail "Unsupported platform: $os/$arch. Supported: Linux x86_64, macOS x86_64/arm64. Use install.ps1 on Windows x64." ;;
 esac
 
-asset="porto-${target}.tar.gz"
-if [ "$version" = "latest" ]; then
-  base_url="https://github.com/${repo}/releases/latest/download"
-else
-  base_url="https://github.com/${repo}/releases/download/${version}"
-fi
-
 display_install_dir="$install_dir"
 case "$install_dir" in
   "$HOME") display_install_dir="~" ;;
   "$HOME"/*) display_install_dir="~/${install_dir#"$HOME"/}" ;;
 esac
-
-section "01/04" "Detecting environment"
-field "Architecture" "$arch"
-field "Target" "$target"
-field "Install directory" "$display_install_dir"
-field "Release channel" "Stable"
-field "Version" "$version"
-ok "Environment detected successfully"
-printf '\n'
+destination="${install_dir}/porto"
 
 fetcher=""
 if command -v curl >/dev/null 2>&1; then
@@ -202,9 +209,100 @@ fi
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/porto-install.XXXXXX")"
 cleanup() { rm -rf "$tmp"; }
 trap cleanup EXIT INT TERM
+error_file="${tmp}/download.err"
 
+if [ "$version" = "latest" ]; then
+  latest_json="${tmp}/latest-release.json"
+  if [ "$fetcher" = "curl" ]; then
+    if ! curl -fsSL --retry 3 -H "Accept: application/vnd.github+json" -o "$latest_json" "https://api.github.com/repos/${repo}/releases/latest" 2>"$error_file"; then
+      fail "Could not determine the latest Porto release: $(error_text "$error_file")"
+    fi
+  else
+    if ! wget -q --header="Accept: application/vnd.github+json" -O "$latest_json" "https://api.github.com/repos/${repo}/releases/latest" 2>"$error_file"; then
+      fail "Could not determine the latest Porto release: $(error_text "$error_file")"
+    fi
+  fi
+  target_tag="$(sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$latest_json" | head -n 1)"
+  case "$target_tag" in
+    v[0-9]*.[0-9]*.[0-9]*) ;;
+    *) fail "Could not determine a valid latest Porto release tag." ;;
+  esac
+  if ! valid_version_number "${target_tag#v}"; then
+    fail "Could not determine a valid latest Porto release tag: $target_tag"
+  fi
+else
+  target_tag="$version"
+fi
+target_version="${target_tag#v}"
+asset="porto-${target}.tar.gz"
+base_url="https://github.com/${repo}/releases/download/${target_tag}"
 archive_url="${base_url}/${asset}"
 checksum_url="${base_url}/SHA256SUMS"
+
+existing_binary=""
+if [ -x "$destination" ]; then
+  existing_binary="$destination"
+elif command -v porto >/dev/null 2>&1; then
+  candidate="$(command -v porto)"
+  if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+    existing_binary="$candidate"
+  fi
+fi
+
+existing_version=""
+if [ -n "$existing_binary" ]; then
+  if installed_line="$("$existing_binary" --version 2>/dev/null)"; then
+    case "$installed_line" in
+      porto\ *)
+        found_version="${installed_line#porto }"
+        found_version="${found_version#v}"
+        if valid_version_number "$found_version"; then
+          existing_version="$found_version"
+        fi
+        ;;
+    esac
+  fi
+fi
+
+section "01/04" "Detecting environment"
+field "Architecture" "$arch"
+field "Target" "$target"
+field "Install directory" "$display_install_dir"
+if [ -n "$existing_version" ]; then
+  field "Installed" "v${existing_version} (${existing_binary})"
+elif [ -n "$existing_binary" ]; then
+  field "Installed" "unknown version (${existing_binary})"
+else
+  field "Installed" "not installed"
+fi
+field "Target version" "v${target_version}"
+field "Release channel" "Stable"
+ok "Environment detected successfully"
+
+action="install"
+action_title="Installing Porto"
+previous_version=""
+if [ -n "$existing_version" ]; then
+  version_cmp="$(compare_versions "$existing_version" "$target_version")"
+  if [ "$version_cmp" -ge 0 ]; then
+    if [ "$version_cmp" -eq 0 ]; then
+      ok "Porto v${existing_version} is already installed at ${existing_binary}. Nothing to do."
+    else
+      ok "Installed Porto v${existing_version} is newer than v${target_version}. Nothing to do."
+    fi
+    printf '\n'
+    exit 0
+  fi
+  action="update"
+  action_title="Updating Porto"
+  previous_version="$existing_version"
+  ok "Update available: v${existing_version} -> v${target_version}"
+elif [ -n "$existing_binary" ]; then
+  ok "Existing Porto binary at ${existing_binary} has an unknown version; installing v${target_version}"
+else
+  ok "No existing Porto installation detected"
+fi
+printf '\n'
 
 section "02/04" "Downloading Porto"
 printf '    %sFetching release from GitHub...%s\n' "$dim" "$reset"
@@ -296,7 +394,7 @@ fi
 ok "Release archive extracted"
 printf '\n'
 
-section "04/04" "Installing Porto"
+section "04/04" "$action_title"
 if ! mkdir -p "$install_dir"; then
   fail "Could not create install directory: ${install_dir}"
 fi
@@ -329,10 +427,14 @@ if [ -z "$installed_version" ]; then
   fail "Installed binary did not report a version."
 fi
 reported_version="${installed_version#porto }"
-case "$reported_version" in
-  v*) display_version="$reported_version" ;;
-  *) display_version="v${reported_version}" ;;
-esac
+reported_version="${reported_version#v}"
+if [ "$reported_version" != "$target_version" ]; then
+  fail "Installed Porto reported v${reported_version}, expected v${target_version}."
+fi
+display_version="v${reported_version}"
+if [ -n "$existing_binary" ] && [ "$existing_binary" != "$destination" ]; then
+  warn "Existing binary at ${existing_binary} was not replaced; ensure ${display_install_dir} is earlier in PATH."
+fi
 
 path_in_path=0
 case ":${PATH:-}:" in
@@ -352,9 +454,17 @@ if [ "$elapsed_seconds" -lt 0 ]; then
   elapsed_seconds=0
 fi
 
+if [ "$action" = "update" ]; then
+  success_text="  ✓ PORTO UPDATED SUCCESSFULLY                  "
+else
+  success_text="  ✓ PORTO INSTALLED SUCCESSFULLY                "
+fi
 printf '%s\n' "${green}  ╭────────────────────────────────────────────────╮${reset}"
-printf '%s\n' "${green}  │${bold}  ✓ PORTO INSTALLED SUCCESSFULLY                ${green}│${reset}"
+printf '%s\n' "${green}  │${bold}${success_text}${green}│${reset}"
 printf '%s\n' "${green}  ╰────────────────────────────────────────────────╯${reset}"
+if [ -n "$previous_version" ]; then
+  summary_field "Previous" "v${previous_version}"
+fi
 summary_field "Version" "$display_version"
 summary_field "Location" "${display_install_dir}/porto"
 summary_field "Privileges" "No root required"

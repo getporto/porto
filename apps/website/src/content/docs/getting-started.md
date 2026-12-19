@@ -29,7 +29,7 @@ Verify the installation:
 porto --version
 ```
 
-The Unix installer installs to `$HOME/.local/bin` by default and the Windows installer uses `%LOCALAPPDATA%\Programs\Porto\bin`. Set `PORTO_VERSION=v0.2.1` to pin a release or `PORTO_INSTALL_DIR` to choose another destination.
+Before downloading, both installers check for an existing `porto` binary at the install destination or on your `PATH` and read its version. If it matches the target release or is newer, the installer exits without changing anything; if it is older, it updates the binary; if none is found, it installs fresh. Set `PORTO_VERSION=v0.2.1` to pin a release or `PORTO_INSTALL_DIR` to choose another destination. The Unix installer installs to `$HOME/.local/bin` by default and the Windows installer uses `%LOCALAPPDATA%\Programs\Porto\bin`.
 
 ## Detect your project
 

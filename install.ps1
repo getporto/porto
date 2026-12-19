@@ -89,6 +89,15 @@ function Fail {
     throw $Message
 }
 
+function Compare-PortoVersion {
+    param([string]$Left, [string]$Right)
+    $leftVersion = [System.Version]::Parse($Left)
+    $rightVersion = [System.Version]::Parse($Right)
+    if ($leftVersion -gt $rightVersion) { return 1 }
+    if ($leftVersion -lt $rightVersion) { return -1 }
+    return 0
+}
+
 function Show-ProgressBar {
     param(
         [long]$Downloaded,
@@ -184,8 +193,16 @@ $exitCode = 0
 try {
     Write-Banner
 
+    if ($PSVersionTable.PSEdition -eq "Desktop") {
+        try {
+            [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
+        } catch {
+        }
+    }
+
     $repo = "getporto/porto"
     $version = if ($env:PORTO_VERSION) { $env:PORTO_VERSION } else { "latest" }
+    $targetTag = $null
     if ($version -ne "latest") {
         if ($version -notmatch '^v?\d+\.\d+\.\d+$') {
             Fail "PORTO_VERSION must be latest or vX.Y.Z (got: $version)"
@@ -193,6 +210,7 @@ try {
         if (-not $version.StartsWith("v")) {
             $version = "v$version"
         }
+        $targetTag = $version
     }
 
     $architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture
@@ -200,13 +218,6 @@ try {
         Fail "Unsupported Windows architecture: $architecture. Only Windows x64 is currently supported."
     }
 
-    $target = "x86_64-pc-windows-msvc"
-    $asset = "porto-$target.zip"
-    $baseUrl = if ($version -eq "latest") {
-        "https://github.com/$repo/releases/latest/download"
-    } else {
-        "https://github.com/$repo/releases/download/$version"
-    }
     $installDir = if ($env:PORTO_INSTALL_DIR) {
         $env:PORTO_INSTALL_DIR
     } else {
@@ -214,15 +225,93 @@ try {
     }
     $destination = Join-Path $installDir "porto.exe"
 
+    if (-not $targetTag) {
+        try {
+            $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest" -Headers @{ Accept = "application/vnd.github+json"; "User-Agent" = "porto-installer" }
+        } catch {
+            Fail "Could not determine the latest Porto release: $($_.Exception.Message)"
+        }
+        $candidateTag = [string]$release.tag_name
+        if ($candidateTag -notmatch '^v?\d+\.\d+\.\d+$') {
+            Fail "Could not determine a valid latest Porto release tag."
+        }
+        if (-not $candidateTag.StartsWith("v")) {
+            $candidateTag = "v$candidateTag"
+        }
+        $targetTag = $candidateTag
+    }
+    $targetVersion = $targetTag.TrimStart("v")
+
+    $target = "x86_64-pc-windows-msvc"
+    $asset = "porto-$target.zip"
+    $baseUrl = "https://github.com/$repo/releases/download/$targetTag"
+
+    $existingPath = $null
+    if (Test-Path -LiteralPath $destination -PathType Leaf) {
+        $existingPath = $destination
+    } else {
+        $portoCommand = Get-Command porto -ErrorAction SilentlyContinue
+        if ($portoCommand) {
+            $candidatePath = if ($portoCommand.Source) { $portoCommand.Source } else { $portoCommand.Path }
+            if ($candidatePath -and (Test-Path -LiteralPath $candidatePath -PathType Leaf)) {
+                $existingPath = $candidatePath
+            }
+        }
+    }
+    $installedVersion = $null
+    if ($existingPath) {
+        try {
+            $installedLine = (& $existingPath --version 2>&1 | Out-String).Trim()
+            if ($LASTEXITCODE -eq 0 -and $installedLine -match '^porto\s+v?(\d+\.\d+\.\d+)$') {
+                $installedVersion = $Matches[1]
+            }
+        } catch {
+        }
+    }
+
     Write-Section "01/04" "Detecting environment"
     Write-Field "Architecture" "x86_64"
     Write-Field "Target" $target
     Write-Field "Install directory" $installDir
+    if ($installedVersion) {
+        Write-Field "Installed" "v$installedVersion ($existingPath)"
+    } elseif ($existingPath) {
+        Write-Field "Installed" "unknown version ($existingPath)"
+    } else {
+        Write-Field "Installed" "not installed"
+    }
+    Write-Field "Target version" $targetTag
     Write-Field "Release channel" "Stable"
-    Write-Field "Version" $version
     Write-Ok "Environment detected successfully"
     Write-Host ""
 
+    $action = "install"
+    $actionTitle = "Installing Porto"
+    $previousVersion = $null
+    $upToDate = $false
+    if ($installedVersion) {
+        $versionCmp = Compare-PortoVersion -Left $installedVersion -Right $targetVersion
+        if ($versionCmp -ge 0) {
+            if ($versionCmp -eq 0) {
+                Write-Ok "Porto v$installedVersion is already installed at $existingPath. Nothing to do."
+            } else {
+                Write-Ok "Installed Porto v$installedVersion is newer than v$targetVersion. Nothing to do."
+            }
+            $upToDate = $true
+        } else {
+            $action = "update"
+            $actionTitle = "Updating Porto"
+            $previousVersion = $installedVersion
+            Write-Ok "Update available: v$installedVersion -> v$targetVersion"
+        }
+    } elseif ($existingPath) {
+        Write-Ok "Existing Porto binary at $existingPath has an unknown version; installing v$targetVersion"
+    } else {
+        Write-Ok "No existing Porto installation detected"
+    }
+    Write-Host ""
+
+    if (-not $upToDate) {
     $temp = Join-Path ([System.IO.Path]::GetTempPath()) ("porto-install-" + [Guid]::NewGuid().ToString("N"))
     New-Item -ItemType Directory -Path $temp -Force | Out-Null
 
@@ -231,12 +320,6 @@ try {
         Write-Host "    Fetching release from GitHub..." -ForegroundColor DarkGray
     } else {
         Write-Host "    Fetching release from GitHub..."
-    }
-    if ($PSVersionTable.PSEdition -eq "Desktop") {
-        try {
-            [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.SecurityProtocolType]::Tls12
-        } catch {
-        }
     }
     Invoke-Download -Url "$baseUrl/$asset" -Destination (Join-Path $temp $asset) -ShowProgress $true
     Invoke-WebRequest -UseBasicParsing -Uri "$baseUrl/SHA256SUMS" -OutFile (Join-Path $temp "SHA256SUMS")
@@ -269,7 +352,7 @@ try {
     Write-Ok "Release archive extracted"
     Write-Host ""
 
-    Write-Section "04/04" "Installing Porto"
+    Write-Section "04/04" "$actionTitle"
     New-Item -ItemType Directory -Path $installDir -Force | Out-Null
     Copy-Item -LiteralPath $binary -Destination $destination -Force
     if (-not (Test-Path -LiteralPath $destination -PathType Leaf)) {
@@ -283,8 +366,13 @@ try {
         Fail "Installed binary failed to run."
     }
     $reportedVersion = $versionLine -replace '^porto\s+', ''
-    if (-not $reportedVersion.StartsWith("v")) {
-        $reportedVersion = "v$reportedVersion"
+    $reportedVersion = $reportedVersion.TrimStart("v")
+    if ($reportedVersion -ne $targetVersion) {
+        Fail "Installed Porto reported v$reportedVersion, expected v$targetVersion."
+    }
+    $displayVersion = "v$reportedVersion"
+    if ($existingPath -and $existingPath -ne $destination) {
+        Write-Warn "Existing binary at $existingPath was not replaced; ensure $installDir is earlier in PATH."
     }
 
     $currentPathEntries = @()
@@ -307,23 +395,31 @@ try {
     } else {
         Write-Warn "Installation directory is not in PATH"
     }
-    Write-Ok "Porto $reportedVersion is ready"
+    Write-Ok "Porto $displayVersion is ready"
     Write-Host ""
 
+    $successText = if ($action -eq "update") {
+        "  ✓ PORTO UPDATED SUCCESSFULLY                  "
+    } else {
+        "  ✓ PORTO INSTALLED SUCCESSFULLY                "
+    }
     if ($useColor) {
         Write-Host "  ╭────────────────────────────────────────────────╮" -ForegroundColor Green
         Write-Host -NoNewline "  │" -ForegroundColor Green
-        Write-Host -NoNewline "  ✓ PORTO INSTALLED SUCCESSFULLY                " -ForegroundColor Green
+        Write-Host -NoNewline $successText -ForegroundColor Green
         Write-Host "│" -ForegroundColor Green
         Write-Host "  ╰────────────────────────────────────────────────╯" -ForegroundColor Green
     } else {
         Write-Host "  ╭────────────────────────────────────────────────╮"
-        Write-Host "  │  ✓ PORTO INSTALLED SUCCESSFULLY                │"
+        Write-Host "  │$successText│"
         Write-Host "  ╰────────────────────────────────────────────────╯"
     }
 
     $elapsed = [math]::Round(([DateTime]::UtcNow - $startTime).TotalSeconds, 1)
-    Write-Field "Version" $reportedVersion -Width 14
+    if ($previousVersion) {
+        Write-Field "Previous" "v$previousVersion" -Width 14
+    }
+    Write-Field "Version" $displayVersion -Width 14
     Write-Field "Location" $destination -Width 14
     Write-Field "Privileges" "No root required" -Width 14
     Write-Field "Time elapsed" ("{0}s" -f $elapsed) -Width 14
@@ -401,6 +497,7 @@ try {
         Write-Host "  Your next integration starts here."
     }
     Write-Host ""
+    }
 } catch {
     Write-ErrorLine $_.Exception.Message
     $exitCode = 1
