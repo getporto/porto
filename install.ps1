@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 
 $interactive = -not [Console]::IsOutputRedirected
 $useColor = $interactive -and (-not $env:NO_COLOR) -and ($env:TERM -ne "dumb")

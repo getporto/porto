@@ -2,6 +2,12 @@
 set -eu
 
 repo_root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+for script in install.sh install.ps1; do
+  if [ "$(head -c 3 "$repo_root/$script" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
+    printf 'FAIL: %s must not start with a UTF-8 BOM; PowerShell 5.1 irm | iex fails on it\n' "$script" >&2
+    exit 1
+  fi
+done
 case "$(uname -s):$(uname -m)" in
   Linux:x86_64|Linux:amd64) target="x86_64-unknown-linux-gnu" ;;
   Darwin:x86_64) target="x86_64-apple-darwin" ;;
