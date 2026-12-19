@@ -63,7 +63,7 @@ La ubicación de la caché sigue `PORTO_CACHE_DIR`, `XDG_CACHE_HOME`, `HOME/.cac
 ## Notas
 
 - Solo se elimina el ejecutable de Porto en ejecución; los directorios de instalación vacíos y las entradas del PATH del shell no se tocan.
-- En Windows, un binario en ejecución puede estar bloqueado. Cierra otros procesos de Porto y elimina manualmente la ruta indicada si hace falta, y quita la entrada PATH de usuario creada por el instalador si existe.
+- En Windows, un binario en ejecución no se puede eliminar mientras está activo. Porto lo renombra a un archivo temporal y lanza una limpieza oculta breve que lo elimina poco después de que el comando termina; no hace falta una terminal de administrador. En el plan se muestra `Binary removal scheduled:` en Windows. Quita manualmente la entrada PATH de usuario creada por el instalador si existe.
 - En Unix, ejecuta `hash -r` o abre una terminal nueva si el shell guardó en caché la ruta antigua.
 - `--purge` rechaza eliminar una ruta de caché que sea un enlace simbólico o que contenga el binario en ejecución.
 

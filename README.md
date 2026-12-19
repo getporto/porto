@@ -184,7 +184,7 @@ Use `--yes` for scripts. Porto keeps its recipe cache by default; add `--purge` 
 porto uninstall --yes --purge
 ```
 
-The command removes only the running Porto executable (and, with `--purge`, the local `<cache>/porto` directory). In shells that cache command locations, restart the shell or run `hash -r`. On Windows, close other Porto processes before uninstalling and remove the installer-created PATH entry manually if needed.
+The command removes only the running Porto executable (and, with `--purge`, the local `<cache>/porto` directory). In shells that cache command locations, restart the shell or run `hash -r`. On Windows, the running executable is renamed and deleted by a short hidden cleanup shortly after the command exits, so no administrator terminal is needed; remove the installer-created user PATH entry manually if you want it gone.
 
 ## Documentation
 

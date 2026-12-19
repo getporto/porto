@@ -97,6 +97,52 @@ fn removes_copied_binary_and_purges_cache() {
     assert!(!cache.0.join("porto").exists());
 }
 
+#[cfg(windows)]
+#[test]
+fn removes_copied_binary_and_purges_cache_on_windows() {
+    use std::{
+        thread,
+        time::{Duration, Instant},
+    };
+
+    let temp = TempDir::new("uninstall-windows");
+    let cache = TempDir::new("uninstall-cache");
+    let binary = temp.0.join("porto.exe");
+    fs::copy(env!("CARGO_BIN_EXE_porto"), &binary).unwrap();
+    let recipe_file = cache.0.join("porto/recipes/example.json");
+    fs::create_dir_all(recipe_file.parent().unwrap()).unwrap();
+    fs::write(&recipe_file, "{}").unwrap();
+
+    let output = porto(&binary, &["uninstall", "--yes", "--purge"], &cache);
+    assert!(output.status.success(), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("Binary removal scheduled:"), "{text}");
+    assert!(text.contains("Porto uninstalled."), "{text}");
+    assert!(!cache.0.join("porto").exists());
+
+    let deadline = Instant::now() + Duration::from_secs(20);
+    loop {
+        let pending = fs::read_dir(&temp.0)
+            .unwrap()
+            .filter_map(Result::ok)
+            .any(|entry| {
+                entry
+                    .file_name()
+                    .to_string_lossy()
+                    .starts_with(".porto-uninstall-")
+            });
+        if !binary.exists() && !pending {
+            break;
+        }
+        assert!(
+            Instant::now() < deadline,
+            "timed out waiting for Windows cleanup of {}",
+            binary.display()
+        );
+        thread::sleep(Duration::from_millis(100));
+    }
+}
+
 #[cfg(unix)]
 #[test]
 fn keeps_cache_without_purge() {

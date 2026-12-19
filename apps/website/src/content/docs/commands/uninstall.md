@@ -63,7 +63,7 @@ The cache location follows `PORTO_CACHE_DIR`, `XDG_CACHE_HOME`, `HOME/.cache`, o
 ## Notes
 
 - Only the currently running Porto executable is deleted; empty install directories and shell PATH entries are left alone.
-- On Windows, a running binary may be locked. Close other Porto processes and remove the reported path manually if needed, and remove the installer-created user PATH entry if present.
+- On Windows, a running binary cannot be deleted while active. Porto renames it to a temporary file and runs a short hidden cleanup that deletes it shortly after the command exits; no administrator terminal is required. The plan prints `Binary removal scheduled:` on Windows. Remove the installer-created user PATH entry manually if present.
 - On Unix, run `hash -r` or open a new terminal if the shell cached the old command path.
 - `--purge` refuses to remove a symlinked cache path or a cache path that contains the running binary.
 
