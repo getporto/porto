@@ -81,11 +81,23 @@ impl Drop for Server {
 
 fn respond(mut stream: TcpStream, directory: &Path) {
     let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
-    let mut request = [0_u8; 2048];
-    let Ok(count) = stream.read(&mut request) else {
-        return;
-    };
-    let text = String::from_utf8_lossy(&request[..count]);
+    let mut request = Vec::new();
+    let mut buffer = [0_u8; 2048];
+    loop {
+        match stream.read(&mut buffer) {
+            Ok(0) => break,
+            Ok(count) => {
+                request.extend_from_slice(&buffer[..count]);
+                if request.windows(4).any(|window| window == b"\r\n\r\n")
+                    || request.len() >= 16 * 1024
+                {
+                    break;
+                }
+            }
+            Err(_) => return,
+        }
+    }
+    let text = String::from_utf8_lossy(&request);
     let name = text
         .lines()
         .next()
