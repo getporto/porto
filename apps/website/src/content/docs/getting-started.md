@@ -29,7 +29,7 @@ Verify the installation:
 porto --version
 ```
 
-The Unix installer installs to `$HOME/.local/bin` by default and the Windows installer uses `%LOCALAPPDATA%\Programs\Porto\bin`. Set `PORTO_VERSION=v0.1.0` to pin a release or `PORTO_INSTALL_DIR` to choose another destination.
+The Unix installer installs to `$HOME/.local/bin` by default and the Windows installer uses `%LOCALAPPDATA%\Programs\Porto\bin`. Set `PORTO_VERSION=v0.2.1` to pin a release or `PORTO_INSTALL_DIR` to choose another destination.
 
 ## Detect your project
 
@@ -94,8 +94,9 @@ Check whether a newer stable GitHub release is available:
 
 ```sh
 porto self-update --check
+porto self-update
 ```
 
-`porto self-update` currently rebuilds Porto from the release commit using Cargo, so it requires a Rust toolchain and network access. Until binary self-updates are available, reinstalling with the install script is the easiest way to update.
+`porto self-update` downloads the prebuilt executable for your platform from the latest stable GitHub release, verifies its SHA-256 checksum against the release `SHA256SUMS`, and replaces the running binary. Use `--dry-run` to preview the asset URL and checksum source, or `--yes` for non-interactive updates. Versions before `0.2.1` still compile the update with Cargo once; after reaching `0.2.1`, updates use verified release binaries.
 
 To remove Porto from this machine, run `porto uninstall`; see [porto uninstall](../commands/uninstall/) for `--dry-run`, `--yes`, and `--purge`.

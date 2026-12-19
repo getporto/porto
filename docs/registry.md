@@ -85,7 +85,7 @@ The manual `Publish Recipes` workflow is the approved publication path. A mainta
 
 - `porto-recipes-registry.json` — validated recipes with metadata and embedded content
 - `porto-recipes-registry.json.sig` — detached Ed25519 signature over the exact bundle bytes
-- `SHA256SUMS` — combined release checksum manifest, including entries for those two assets; later binary publication merges its entries into the same manifest
+- `SHA256SUMS` — combined release checksum manifest, including entries for the recipe assets, archives, and raw executables used by `self-update`; later binary publication merges its entries into the same manifest
 
 The workflow never runs on push and does not create releases, tags, or deploy infrastructure. Creating the release tag and triggering publication remain explicit maintainer actions. The official default asset URL and public key are embedded in the CLI for the official repository releases; custom URLs still require `--public-key`.
 

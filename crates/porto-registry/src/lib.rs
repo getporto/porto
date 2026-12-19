@@ -310,6 +310,15 @@ fn validate_url(url: &str) -> Result<(), String> {
 }
 
 fn fetch(url: &str, limit: u64, description: &str) -> Result<Vec<u8>, String> {
+    fetch_with_accept(url, limit, description, "application/vnd.github+json")
+}
+
+fn fetch_with_accept(
+    url: &str,
+    limit: u64,
+    description: &str,
+    accept: &str,
+) -> Result<Vec<u8>, String> {
     let agent = ureq::AgentBuilder::new()
         .user_agent(concat!("porto/", env!("CARGO_PKG_VERSION")))
         .timeout_connect(Duration::from_secs(10))
@@ -318,7 +327,7 @@ fn fetch(url: &str, limit: u64, description: &str) -> Result<Vec<u8>, String> {
         .build();
     let response = agent
         .get(url)
-        .set("Accept", "application/vnd.github+json")
+        .set("Accept", accept)
         .call()
         .map_err(|error| match error {
             ureq::Error::Status(code, _) => {
@@ -338,88 +347,152 @@ fn fetch(url: &str, limit: u64, description: &str) -> Result<Vec<u8>, String> {
     Ok(bytes)
 }
 
+const LATEST_RELEASE_API_URL: &str = "https://api.github.com/repos/getporto/porto/releases/latest";
+const RELEASE_DOWNLOAD_BASE_URL: &str = "https://github.com/getporto/porto/releases/download";
+const RELEASE_TARGETS: [&str; 4] = [
+    "x86_64-unknown-linux-gnu",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+];
+const MAX_CHECKSUM_BYTES: u64 = 256 * 1024;
+const MAX_RELEASE_BINARY_BYTES: u64 = 64 * 1024 * 1024;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Release {
     pub tag: String,
-    pub commit: String,
 }
 
 #[derive(Debug, Deserialize)]
 struct GithubRelease {
     tag_name: String,
+    #[serde(default)]
+    draft: bool,
+    #[serde(default)]
+    prerelease: bool,
 }
 
-#[derive(Debug, Deserialize)]
-struct GitReference {
-    object: GitObject,
-}
-
-#[derive(Debug, Deserialize)]
-struct GitTag {
-    object: GitObject,
-}
-
-#[derive(Debug, Deserialize)]
-struct GitObject {
-    #[serde(rename = "type")]
-    kind: String,
-    sha: String,
-}
-
-/// Resolve the latest stable Porto release and its immutable commit.
+/// Resolve the latest stable Porto release tag.
 pub fn latest_porto_release() -> Result<Release, String> {
-    let bytes = fetch(
-        "https://api.github.com/repos/getporto/porto/releases/latest",
-        256 * 1024,
-        "Porto release metadata",
-    )?;
+    let url = latest_release_api_url()?;
+    let bytes = fetch(&url, 256 * 1024, "Porto release metadata")?;
     let release: GithubRelease = serde_json::from_slice(&bytes)
         .map_err(|error| format!("Invalid Porto release metadata: {error}"))?;
+    if release.draft || release.prerelease {
+        return Err("Latest Porto release is not a stable published release.".into());
+    }
     release_version(&release.tag_name)
         .ok_or_else(|| format!("Invalid Porto release tag: {:?}.", release.tag_name))?;
-    let reference_bytes = fetch(
-        &format!(
-            "https://api.github.com/repos/getporto/porto/git/ref/tags/{}",
-            release.tag_name
-        ),
-        64 * 1024,
-        "Porto release tag reference",
-    )?;
-    let reference: GitReference = serde_json::from_slice(&reference_bytes)
-        .map_err(|error| format!("Invalid Porto release tag reference: {error}"))?;
-    let commit = match reference.object.kind.as_str() {
-        "commit" => reference.object.sha,
-        "tag" => {
-            let tag_bytes = fetch(
-                &format!(
-                    "https://api.github.com/repos/getporto/porto/git/tags/{}",
-                    reference.object.sha
-                ),
-                64 * 1024,
-                "Porto annotated release tag",
-            )?;
-            let tag: GitTag = serde_json::from_slice(&tag_bytes)
-                .map_err(|error| format!("Invalid Porto annotated release tag: {error}"))?;
-            tag.object.sha
-        }
-        other => {
-            return Err(format!(
-                "Unsupported Porto release tag object type: {other:?}."
-            ));
-        }
-    };
-    let commit = commit.to_ascii_lowercase();
-    if commit.len() != 40
-        || !commit
-            .bytes()
-            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-    {
-        return Err("Porto release tag did not resolve to a valid commit SHA.".into());
-    }
     Ok(Release {
         tag: release.tag_name,
-        commit,
     })
+}
+
+fn latest_release_api_url() -> Result<String, String> {
+    if cfg!(debug_assertions) {
+        if let Ok(value) = env::var("PORTO_RELEASE_API_URL") {
+            validate_url(&value)?;
+            return Ok(value);
+        }
+    }
+    Ok(LATEST_RELEASE_API_URL.to_owned())
+}
+
+fn release_download_base_url() -> Result<String, String> {
+    let raw = if cfg!(debug_assertions) {
+        env::var("PORTO_RELEASE_BASE_URL").unwrap_or_else(|_| RELEASE_DOWNLOAD_BASE_URL.to_owned())
+    } else {
+        RELEASE_DOWNLOAD_BASE_URL.to_owned()
+    };
+    let base = raw.trim().trim_end_matches('/').to_owned();
+    validate_url(&base)?;
+    Ok(base)
+}
+
+/// Name of the raw executable asset attached to official Porto releases.
+pub fn release_asset_name(target: &str) -> Result<String, String> {
+    if !RELEASE_TARGETS.contains(&target) {
+        return Err(format!(
+            "Unsupported Porto release target: {target:?}. Supported targets: {}.",
+            RELEASE_TARGETS.join(", ")
+        ));
+    }
+    if target.contains("windows") {
+        Ok(format!("porto-{target}.exe"))
+    } else {
+        Ok(format!("porto-{target}"))
+    }
+}
+
+/// Download URL for a raw release binary asset.
+pub fn release_asset_url(tag: &str, target: &str) -> Result<String, String> {
+    validate_release_tag(tag)?;
+    let asset = release_asset_name(target)?;
+    Ok(format!("{}/{tag}/{asset}", release_download_base_url()?))
+}
+
+/// Fetch and checksum-verify the raw Porto executable for the given release target.
+pub fn fetch_porto_release_binary(tag: &str, target: &str) -> Result<Vec<u8>, String> {
+    validate_release_tag(tag)?;
+    let base = release_download_base_url()?;
+    fetch_porto_release_binary_from(&base, tag, target)
+}
+
+fn validate_release_tag(tag: &str) -> Result<(), String> {
+    release_version(tag)
+        .map(|_| ())
+        .ok_or_else(|| format!("Invalid Porto release tag: {tag:?}."))
+}
+
+fn fetch_porto_release_binary_from(
+    base_url: &str,
+    tag: &str,
+    target: &str,
+) -> Result<Vec<u8>, String> {
+    validate_url(base_url)?;
+    validate_release_tag(tag)?;
+    let asset = release_asset_name(target)?;
+    let base = base_url.trim_end_matches('/');
+    let checksum_url = format!("{base}/{tag}/SHA256SUMS");
+    let checksum_bytes = fetch_with_accept(
+        &checksum_url,
+        MAX_CHECKSUM_BYTES,
+        "Porto release checksums",
+        "*/*",
+    )?;
+    let checksum_text = std::str::from_utf8(&checksum_bytes)
+        .map_err(|_| "Porto release checksums are not valid UTF-8.".to_owned())?;
+    let expected = expected_sha256(checksum_text, &asset)
+        .ok_or_else(|| format!("No SHA-256 checksum found for {asset} in SHA256SUMS."))?;
+    let binary_url = format!("{base}/{tag}/{asset}");
+    let bytes = fetch_with_accept(
+        &binary_url,
+        MAX_RELEASE_BINARY_BYTES,
+        "Porto release binary",
+        "application/octet-stream",
+    )?;
+    let actual = encode_hex(&Sha256::digest(&bytes));
+    if actual != expected {
+        return Err(format!("SHA-256 checksum verification failed for {asset}."));
+    }
+    Ok(bytes)
+}
+
+fn expected_sha256(checksums: &str, asset: &str) -> Option<String> {
+    for line in checksums.lines() {
+        let mut parts = line.split_whitespace();
+        let Some(hash) = parts.next() else {
+            continue;
+        };
+        let Some(name) = parts.next() else {
+            continue;
+        };
+        let name = name.strip_prefix('*').unwrap_or(name);
+        if name == asset && hash.len() == 64 && hash.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            return Some(hash.to_ascii_lowercase());
+        }
+    }
+    None
 }
 
 /// Parse a stable release tag such as `v0.1.0` into numeric components.
@@ -521,7 +594,14 @@ fn decode_hex<const N: usize>(value: &str) -> Result<[u8; N], String> {
 #[cfg(test)]
 mod tests {
     use super::{
-        OFFICIAL_REGISTRY_PUBLIC_KEY, OFFICIAL_REGISTRY_URL, release_version, resolve_public_key,
+        OFFICIAL_REGISTRY_PUBLIC_KEY, OFFICIAL_REGISTRY_URL, encode_hex, expected_sha256,
+        fetch_porto_release_binary_from, release_asset_name, release_version, resolve_public_key,
+    };
+    use sha2::{Digest, Sha256};
+    use std::{
+        io::{Read, Write},
+        net::TcpListener,
+        thread,
     };
 
     #[test]
@@ -557,5 +637,90 @@ mod tests {
         assert_eq!(release_version("v1.2"), None);
         assert_eq!(release_version("v1.2.3-rc.1"), None);
         assert_eq!(release_version("main"), None);
+    }
+    fn serve_release(
+        tag: &str,
+        asset: &str,
+        binary: &[u8],
+        checksum_override: Option<&str>,
+    ) -> (String, thread::JoinHandle<()>) {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+        let checksum = checksum_override
+            .map(str::to_owned)
+            .unwrap_or_else(|| format!("{}  {asset}\n", encode_hex(&Sha256::digest(binary))));
+        let tag = tag.to_owned();
+        let asset = asset.to_owned();
+        let binary = binary.to_vec();
+        let handle = thread::spawn(move || {
+            for _ in 0..2 {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut request = [0_u8; 4096];
+                let count = stream.read(&mut request).unwrap();
+                let text = String::from_utf8_lossy(&request[..count]);
+                let path = text
+                    .lines()
+                    .next()
+                    .and_then(|line| line.split_whitespace().nth(1))
+                    .unwrap_or("");
+                let body: &[u8] = if path == format!("/{tag}/SHA256SUMS") {
+                    checksum.as_bytes()
+                } else if path == format!("/{tag}/{asset}") {
+                    &binary
+                } else {
+                    b"not found"
+                };
+                let header = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                let _ = stream.write_all(header.as_bytes());
+                let _ = stream.write_all(body);
+            }
+        });
+        (format!("http://{address}"), handle)
+    }
+
+    #[test]
+    fn downloads_and_verifies_raw_release_binary() {
+        let bytes = b"verified-porto-binary";
+        let (base, handle) = serve_release("v9.9.9", "porto-x86_64-unknown-linux-gnu", bytes, None);
+        let fetched =
+            fetch_porto_release_binary_from(&base, "v9.9.9", "x86_64-unknown-linux-gnu").unwrap();
+        assert_eq!(fetched, bytes);
+        handle.join().unwrap();
+    }
+
+    #[test]
+    fn rejects_checksum_mismatch_and_invalid_targets() {
+        let bytes = b"tampered-binary";
+        let other = format!("{}  porto-x86_64-unknown-linux-gnu\n", "0".repeat(64));
+        let (base, handle) = serve_release(
+            "v9.9.9",
+            "porto-x86_64-unknown-linux-gnu",
+            bytes,
+            Some(&other),
+        );
+        let error = fetch_porto_release_binary_from(&base, "v9.9.9", "x86_64-unknown-linux-gnu")
+            .unwrap_err();
+        assert!(error.contains("checksum verification failed"), "{error}");
+        handle.join().unwrap();
+        assert_eq!(
+            release_asset_name("x86_64-pc-windows-msvc").unwrap(),
+            "porto-x86_64-pc-windows-msvc.exe"
+        );
+        assert_eq!(
+            release_asset_name("aarch64-apple-darwin").unwrap(),
+            "porto-aarch64-apple-darwin"
+        );
+        assert!(release_asset_name("x86_64-unknown-freebsd").is_err());
+        assert_eq!(
+            expected_sha256(
+                "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa *porto-test\n",
+                "porto-test"
+            )
+            .as_deref(),
+            Some("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+        );
     }
 }

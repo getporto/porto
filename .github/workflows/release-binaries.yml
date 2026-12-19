@@ -63,10 +63,19 @@ jobs:
           Copy-Item "target/${{ matrix.target }}/release/porto.exe" "package/porto.exe"
           Copy-Item LICENSE, README.md "package/"
           Compress-Archive -Path "package/*" -DestinationPath "porto-${{ matrix.target }}.zip" -Force
+      - name: Stage raw executable for self-update
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cp "target/${{ matrix.target }}/release/porto.exe" "porto-${{ matrix.target }}.exe"
+          else
+            cp "target/${{ matrix.target }}/release/porto" "porto-${{ matrix.target }}"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: porto-${{ matrix.target }}
-          path: porto-${{ matrix.target }}.${{ matrix.archive }}
+          path: porto-${{ matrix.target }}*
           if-no-files-found: error
 
   publish:
@@ -104,7 +113,7 @@ jobs:
           else
             : > merged-SHA256SUMS
           fi
-          (cd dist && sha256sum *.tar.gz *.zip) >> merged-SHA256SUMS
+          (cd dist && sha256sum *.tar.gz *.zip porto-aarch64-apple-darwin porto-x86_64-apple-darwin porto-x86_64-pc-windows-msvc.exe porto-x86_64-unknown-linux-gnu) >> merged-SHA256SUMS
           awk 'NF >= 2 && !seen[$2]++' merged-SHA256SUMS > dist/SHA256SUMS
           ls -la dist
           cat dist/SHA256SUMS
@@ -119,5 +128,9 @@ jobs:
             dist/porto-aarch64-apple-darwin.tar.gz \
             dist/porto-x86_64-apple-darwin.tar.gz \
             dist/porto-x86_64-pc-windows-msvc.zip \
-            dist/porto-x86_64-unknown-linux-gnu.tar.gz
+            dist/porto-x86_64-unknown-linux-gnu.tar.gz \
+            dist/porto-aarch64-apple-darwin \
+            dist/porto-x86_64-apple-darwin \
+            dist/porto-x86_64-pc-windows-msvc.exe \
+            dist/porto-x86_64-unknown-linux-gnu
           gh release upload "$TAG" dist/SHA256SUMS --clobber

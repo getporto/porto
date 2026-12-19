@@ -18,7 +18,7 @@ Porto aims to make that last mile predictable:
 - **Local-first by design.** Porto needs no account, backend, database, or telemetry. Remote recipe catalogs are optional and signed.
 - **Small and inspectable.** The CLI is written in Rust, with a thin command layer over reusable libraries.
 
-Porto is early-stage software. The `0.2.0` source tree provides native package-manager delegation, recipe validation and search, signed remote recipe catalogs, a 320-recipe official catalog, framework wiring for Astro integrations/Tailwind, Next.js App Router Tailwind and Dashild, and Filament 5 on Laravel PHP. Express, NestJS, Fastify, additional Astro/Laravel packages, Rust, and Go framework recipes are explicitly dependency-only and delegate installation to the native package manager without modifying application code. See the [roadmap](docs/roadmap.md).
+Porto is early-stage software. The `0.2.1` source tree provides native package-manager delegation, recipe validation and search, signed remote recipe catalogs, a 320-recipe official catalog, framework wiring for Astro integrations/Tailwind, Next.js App Router Tailwind and Dashild, and Filament 5 on Laravel PHP. Express, NestJS, Fastify, additional Astro/Laravel packages, Rust, and Go framework recipes are explicitly dependency-only and delegate installation to the native package manager without modifying application code. See the [roadmap](docs/roadmap.md).
 
 ## Install
 
@@ -45,7 +45,7 @@ Supported platform: Windows x64. The default install location is `%LOCALAPPDATA%
 Pin a specific release:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | PORTO_VERSION=v0.1.0 sh
+curl -fsSL https://raw.githubusercontent.com/getporto/porto/main/install.sh | PORTO_VERSION=v0.2.1 sh
 ```
 
 Choose another install directory:
@@ -165,7 +165,7 @@ Do not point recipe validation fixtures at a real project you care about.
 
 ### Updating Porto
 
-`porto self-update --check` checks the latest stable GitHub release. Running `porto self-update` currently rebuilds the CLI from the release commit with Cargo and requires a Rust toolchain and network access. Downloading a prebuilt binary for self-updates is planned. Reinstalling with the install script is the easiest way to get a prebuilt update today.
+`porto self-update --check` checks the latest stable GitHub release. `porto self-update` downloads the raw prebuilt executable for the current platform from the official release, verifies its SHA-256 checksum against the release `SHA256SUMS`, and atomically replaces the running binary; it does not require Cargo or a Rust toolchain. Use `--dry-run` to see the asset URL and replacement target without downloading, and `--yes` for non-interactive approval. Versions before `0.2.1` used a source-build self-update that compiled the next release with Cargo; running `self-update` from them reaches `0.2.1`, after which binary self-update is used.
 
 ### Uninstalling Porto
 
